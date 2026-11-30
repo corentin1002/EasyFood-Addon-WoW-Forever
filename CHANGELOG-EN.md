@@ -1,0 +1,47 @@
+# EasyFood — Changelog
+
+## 1.0.0 — first public release
+
+EasyFood is the new name of **BienNourri**, an addon originally written by Levie and reworked by Matsu, now published by Levie & Matsu.
+This first public version is a full rewrite of the original.
+
+### Macros
+- **7 self-updating macros**, created in your general macro tab: **EasyFood** (your chosen "well fed" buff food),
+  **Food**, **Drink**, **Eat & Drink**, **Mana Potion**, **Healing Potion**, **Bandage**. Drag them onto your
+  action bar once; they update themselves whenever your bags change (outside of combat).
+- **Smart order**: conjured (mage) food and drink first, then the weakest item, and when two items restore the
+  same amount, the one you have fewest of (to free up bag space).
+- **Healing Potion** uses the warlock **Healthstone** first, then healing potions.
+- **Bandage** is used on your friendly target, otherwise on yourself.
+- **Eat & Drink** eats your first food and drinks your first drink in a single click.
+- Alcohol, recipes and pet food are ignored.
+
+### Tooltips and counters
+- Hovering a macro lists the items it will use, **in order**, with how many you have and how much health or
+  mana each one restores. For the EasyFood macro: a short summary of the buff (e.g. "+5 Stamina",
+  "+5% experience", duration) and the foods that give it.
+- The number on the action button is the **total** of all those items, not just the next one.
+
+### "Well fed" buff
+- Choice window (`/easyfood` or left-click the minimap button) listing every buff food you have seen, with how
+  many you have in your bags and in your bank. Buffs you have no food for are listed last.
+- Reminder in chat when the food for your chosen buff runs out.
+
+### Settings
+- Options > AddOns > EasyFood: choose the buff food, show/hide the minimap button, update the macros, list of
+  commands.
+- Movable minimap button (left-click: choice window, right-click: settings).
+
+### Languages
+- English, French, German, Spanish (Spain and Latin America), Brazilian Portuguese. Tooltip texts are based on
+  WoW Forever data; French is tested in game.
+
+### Reliability
+- Waits for item data to load at login, so the macros are right as soon as you log in.
+- Handles the different ways numbers are written in each language (decimals, thousands separators).
+
+### Upgrading from BienNourri
+- Delete the old `Interface\AddOns\BienNourri` folder before installing EasyFood.
+- The old "BienNourri" macro is renamed "EasyFood" automatically and keeps its place on your action bar.
+- Settings are stored under the new name: choose your buff once again with `/easyfood`. The old `/biennourri`
+  command still works.

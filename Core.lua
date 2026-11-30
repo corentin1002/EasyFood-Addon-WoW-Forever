@@ -1,0 +1,86 @@
+-- EasyFood : état partagé, commandes du jeu, outils.
+local _, ns = ...
+
+-- Commandes du jeu (leur nom change selon la version)
+ns.GetCount = GetItemCount or (C_Item and C_Item.GetItemCount) or function() return 0 end
+ns.GetInfo  = GetItemInfo or (C_Item and C_Item.GetItemInfo) or function() return nil end
+ns.GetIcon  = GetItemIcon or (C_Item and C_Item.GetItemIconByID) or function() return nil end
+ns.NumSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+ns.ItemLink = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
+
+-- État de la session (rien de tout ça n'est sauvegardé)
+ns.state = {
+  ready           = false, -- vrai après PLAYER_LOGIN (données sauvegardées prêtes)
+  bankOpen        = false,
+  afterCombat     = false, -- une mise à jour attend la fin du combat
+  updateQueued    = false,
+  incompleteSince = nil,   -- depuis quand des objets des sacs ne sont pas chargés
+  waitingForItems = false, -- on attend encore leur chargement (l'infobulle affiche "chargement en cours")
+  scan            = nil,   -- résultat du dernier scan des sacs
+  current         = {},    -- macro -> objets qu'elle utilisera, dans l'ordre (infobulle, compteur)
+  xpBonus         = {},    -- résumé du buff choisi (infobulle de la macro EasyFood)
+  lastIcon        = {},    -- dernière icône posée sur chaque macro
+  warned          = {},    -- messages d'erreur déjà affichés cette session
+  silentErrors    = {},    -- erreurs sans gravité, affichées par /easyfood maj
+  tipCache        = {},    -- infobulles déjà lues, par numéro d'objet
+  firstSeen       = {},    -- numéro d'objet -> quand on a vu son infobulle sans effet chargé pour la 1re fois
+  wasMissing      = false, -- la nourriture du buff choisi manquait au dernier passage
+  reminderTicker  = nil,
+}
+local state = ns.state
+
+local PREFIX = "|cff33ff99EasyFood|r : "
+
+function ns.Print(msg)
+  print(PREFIX .. msg)
+end
+
+-- Un message d'erreur une seule fois par session (sinon il reviendrait à chaque changement dans les sacs)
+function ns.WarnOnce(key, msg)
+  if state.warned[key] then return end
+  state.warned[key] = true
+  ns.Print(msg)
+end
+
+-- Appelle fn et affiche l'erreur dans le chat au lieu de la fenêtre d'erreur du jeu
+function ns.SafeCall(what, fn, ...)
+  local ok, err = pcall(fn, ...)
+  if not ok then ns.Print(string.format(ns.L.errorFmt, what, tostring(err))) end
+  return ok
+end
+
+-- Comme pcall, mais garde l'erreur pour /easyfood maj au lieu de l'ignorer
+function ns.TryQuietly(what, fn, ...)
+  local ok, err = pcall(fn, ...)
+  if not ok then table.insert(state.silentErrors, what .. " : " .. tostring(err)) end
+  return ok
+end
+
+-- Un réglage de langue peut être un texte ou une liste de textes : on renvoie toujours une liste
+function ns.AsList(x)
+  if type(x) == "table" then return x end
+  return { x }
+end
+
+-- Le texte contient-il un de ces mots ? (words : un mot ou une liste ; recherche simple, sans motif)
+function ns.ContainsAny(txt, words)
+  for _, w in ipairs(ns.AsList(words)) do
+    if txt:find(w, 1, true) then return true end
+  end
+  return false
+end
+
+function ns.Trim(s)
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+function ns.Joined(lines, field)
+  local t = {}
+  for _, l in ipairs(lines) do t[#t + 1] = l[field] end
+  return table.concat(t, " ")
+end
+
+function ns.InfoVersion()
+  local version, build, _, interface = GetBuildInfo()
+  return version, build, interface
+end

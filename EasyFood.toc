@@ -1,0 +1,33 @@
+## Interface: 16001
+## Title: EasyFood
+## Author: Levie & Matsu
+## Version: 1.0.0
+## Notes: Keeps your food, drink, potion, healthstone and bandage macros up to date, and your "well fed" food.
+## Notes-frFR: Garde à jour tes macros de nourriture, boisson, potions, pierre de soins et bandages, et ta nourriture « bien nourri ».
+## Notes-deDE: Hält deine Makros für Essen, Trinken, Tränke, Gesundheitsstein und Verbände aktuell, und dein Buff-Essen.
+## Notes-esES: Mantiene al día tus macros de comida, bebida, pociones, piedra de salud y vendas, y tu comida con bufo.
+## Notes-esMX: Mantiene al día tus macros de comida, bebida, pociones, piedra de salud y vendas, y tu comida con bufo.
+## Notes-ptBR: Mantém atualizadas suas macros de comida, bebida, poções, pedra de vida e bandagens, e sua comida com bônus.
+## SavedVariablesPerCharacter: EasyFoodDB
+
+# Ordre de chargement : langues, puis reglages et outils, evenements en dernier
+# Ajouter une langue : un fichier Locales\<langue>.lua, a lister ici avant Config.lua (voir Locale.lua)
+Locale.lua
+Locales\fr.lua
+Locales\en.lua
+Locales\de.lua
+Locales\es.lua
+Locales\pt.lua
+Config.lua
+Core.lua
+Parse.lua
+DB.lua
+Scan.lua
+Buffs.lua
+Macros.lua
+Update.lua
+ActionBar.lua
+ChoiceUI.lua
+Options.lua
+Commands.lua
+Events.lua

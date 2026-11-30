@@ -1,0 +1,71 @@
+-- EasyFood : mise à jour. Une seule entrée : ns.RequestUpdate.
+local _, ns = ...
+local state = ns.state
+
+-- Demande une mise à jour un peu plus tard. Les demandes qui arrivent entre-temps sont regroupées :
+-- un seul scan des sacs, même si le jeu envoie des dizaines de "sacs changés" d'un coup.
+function ns.RequestUpdate(delay)
+  if state.updateQueued then return end
+  state.updateQueued = true
+  C_Timer.After(delay or ns.DELAY.update, function()
+    state.updateQueued = false
+    ns.SafeCall("Update", ns.Update)
+  end)
+end
+
+function ns.Update()
+  if not state.ready then return end
+  if InCombatLockdown() then
+    state.afterCombat = true -- les macros ne peuvent pas être modifiées en combat
+    return
+  end
+  if not ns.NumSlots or not ns.ItemLink then
+    local version, _, interface = ns.InfoVersion()
+    ns.WarnOnce("api", string.format(ns.L.apiChanged, version, interface))
+    return
+  end
+
+  local scan = ns.ScanBags()
+  state.scan = scan
+
+  -- Des objets des sacs ne sont pas encore chargés (surtout au lancement de WoW) : leur infobulle est vide,
+  -- la nourriture semblerait absente. On ne touche à rien et on réessaie, pendant DELAY.loadTimeout au plus.
+  -- (Le délai se compte en temps et pas en essais : le jeu envoie beaucoup de "sacs changés" à la connexion.)
+  if scan.incomplete then
+    state.incompleteSince = state.incompleteSince or GetTime()
+    if GetTime() - state.incompleteSince < ns.DELAY.loadTimeout then
+      -- en attendant, l'infobulle et le compteur montrent déjà ce qui est lu (avec "chargement en cours")
+      local db = EasyFoodDB
+      state.waitingForItems = true
+      ns.SetCurrentLists(scan, (db.buff and scan.buffLists[db.buff]) or {})
+      ns.RefreshCounts()
+      ns.RequestUpdate(ns.DELAY.retry)
+      return
+    end
+    -- au-delà : on met à jour avec ce qu'on a ; GET_ITEM_INFO_RECEIVED relancera quand l'objet arrivera
+  else
+    state.incompleteSince = nil
+  end
+  state.waitingForItems = false
+
+  local db = EasyFoodDB
+  ns.ChooseDefaultBuff(scan)
+  for key in pairs(db.known) do ns.CountsFor(key) end
+  ns.MigrateMacros()
+
+  local buffList = (db.buff and scan.buffLists[db.buff]) or {}
+  if db.buff and #buffList == 0 then
+    if not state.wasMissing then
+      state.wasMissing = true
+      ns.StartReminder()
+      ns.OpenChoiceUI(true)
+    end
+  else
+    state.wasMissing = false
+    ns.StopReminder()
+  end
+
+  ns.UpdateMacros(scan, buffList)
+  ns.RefreshCounts()
+  ns.RefreshOpenUI() -- fenêtre de choix ouverte : quantités et message "il te manque" à jour
+end

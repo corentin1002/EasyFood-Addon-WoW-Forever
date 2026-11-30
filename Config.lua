@@ -1,0 +1,60 @@
+-- EasyFood : réglages. Les noms des macros et les textes (selon la langue du jeu) sont dans Locales\*.lua.
+local _, ns = ...
+
+-- Toutes les langues sont chargées (voir EasyFood.toc) : on choisit celle du client
+ns.SelectLocale()
+
+-- Ordre des macros (diagnostic, paramètres, nettoyage)
+ns.MACRO_ORDER = { ns.MACRO.buff, ns.MACRO.food, ns.MACRO.drink, ns.MACRO.foodDrink, ns.MACRO.mana,
+  ns.MACRO.heal, ns.MACRO.bandage }
+
+-- Icônes des macros. Les potions prennent l'icône de la potion utilisée ; celles-ci servent quand il n'y en a plus.
+ns.ICON = {
+  buff     = 133943, -- inv_misc_food_01
+  food     = 133979, -- inv_misc_food_23
+  drink    = 132789, -- inv_drink_02
+  foodDrink = "INV_Misc_Food_15", -- macro "Mange et boit" (choix de l'auteur d'origine)
+  bandage  = 135966, -- spell_holy_sealofsacrifice (Premiers soins)
+  mana     = "INV_Potion_76",
+  heal     = "INV_Potion_54",
+  question = 134400, -- si le jeu refuse une icône
+}
+
+-- Délais (secondes)
+ns.DELAY = {
+  login            = 3,   -- première mise à jour après la connexion
+  update           = 0.2, -- regroupe les "sacs changés" qui arrivent en rafale
+  retry            = 1,   -- nouvel essai quand des objets ne sont pas encore chargés
+  loadTimeout      = 20,  -- au-delà, on met à jour avec ce qu'on a
+  reminderInterval = 60,  -- rappel "il te manque la nourriture" : toutes les minutes...
+  reminderRepeats  = 5,   -- ...pendant 5 minutes
+}
+
+-- Versions des données : format de la sauvegarde, et nettoyage des anciennes macros (fait une seule fois)
+ns.DB_FORMAT = 3
+ns.MACRO_MIGRATION = 2 -- 2 : renommage de la macro "BienNourri" (ancien nom de l'addon)
+
+-- Sacs et banque
+ns.MAX_ACCOUNT     = MAX_ACCOUNT_MACROS or 120
+ns.BAGS_LAST       = NUM_BAG_SLOTS or 4
+ns.BANK_MAIN       = BANK_CONTAINER or -1
+ns.BANK_BAGS_FIRST = ns.BAGS_LAST + 1
+ns.BANK_BAGS_LAST  = ns.BAGS_LAST + (NUM_BANKBAGSLOTS or 7)
+
+-- Catégories d'objets du jeu (GetItemInfo : 12e et 13e valeurs)
+ns.ITEM = { consumable = 0, recipe = 9, potion = 1, foodDrink = 5, bandage = 7 }
+
+-- Fenêtre de choix
+ns.UI = {
+  width      = 420,
+  rows       = 3,    -- buffs affichés en même temps
+  rowX       = 22,
+  rowsTop    = -90,
+  textWidth  = 320,
+  minRowH    = 30,
+  rowPadding = 16,
+  bottom     = 60,   -- place sous la liste (texte de défilement + bouton)
+  barX       = -18,
+  barTop     = -86,
+  barBottom  = 68,
+}

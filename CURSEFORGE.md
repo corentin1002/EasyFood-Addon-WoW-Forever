@@ -1,0 +1,87 @@
+# Texts for the CurseForge project page
+
+(Fichier de travail : à copier dans les champs de la page CurseForge. Il ne va ni dans le jeu ni dans les
+paquets publiés.)
+
+## Name
+
+EasyFood
+
+## Summary (one sentence)
+
+One click to eat, drink, heal or bandage: seven self-updating macros always pick the right item from your bags.
+
+## Description
+
+---
+
+**EasyFood** keeps your consumable macros up to date for you. It reads the tooltips of the items in your bags
+and rewrites seven macros so that each one always uses the right item — no item names to type, nothing to
+configure. Drag the macros onto your action bar once, and forget about them.
+
+**For WoW Forever.**
+
+### The macros
+
+| Macro | What it uses |
+|---|---|
+| **EasyFood** | the "well fed" buff food you chose |
+| **Food** | food that restores health |
+| **Drink** | drink that restores mana |
+| **Eat & Drink** | your first food **and** your first drink, in one click |
+| **Mana Potion** | mana potions |
+| **Healing Potion** | the warlock **Healthstone** first, then healing potions |
+| **Bandage** | bandages, on your friendly target, otherwise on yourself |
+
+Macros are created in the general macro tab and updated automatically whenever your bags change (outside of
+combat, as the game requires).
+
+### Which item is used first?
+
+- **Conjured** food and drink (from a mage) first.
+- Then the **weakest** item, so your best food and potions are kept for when you really need them.
+- When two items restore the same amount, the one you have **fewest** of, to free up bag space.
+- The Healthstone always comes before healing potions.
+- Alcohol, recipes and pet food are never used.
+
+### Know what you are about to use
+
+- **Hover a macro** to see the list of items it will use, in order, with how many you have and how much
+  health or mana each one restores.
+- The **number on the button** is the total of all those items, so you know at a glance how much food or how
+  many potions you have left.
+
+### Your "well fed" buff, your choice
+
+Type `/easyfood` (or left-click the minimap button) to open the buff window. It lists every buff food you have
+seen, with a short summary of the bonus (e.g. "+5 Stamina", duration) and how many you have in your bags and
+in your bank. Tick the buff you want: the **EasyFood** macro will eat the matching food. If you run out, a
+reminder appears in chat.
+
+### Settings and commands
+
+- **Options > AddOns > EasyFood** (or right-click the minimap button): choose the buff food, show or hide the
+  minimap button, update the macros, list of commands.
+- `/easyfood` — open or close the buff window.
+- `/easyfood update` — rescan your bags, rewrite all the macros and print what was found.
+- `/easyfood dump` — print the full tooltip text of buff foods and of items whose health or mana could not be
+  read (useful to report a problem).
+
+### Languages
+
+English, French, German, Spanish (Spain and Latin America), Brazilian Portuguese. The macro names follow your
+game language. French is tested in game; the other languages are based on WoW Forever tooltip data — if
+something is not recognized in your language, please report it with the output of `/easyfood dump`.
+
+### Notes
+
+- Only items in your bags are used; items in your bank are only counted.
+- The counter on the action button works with the default action bars (not with Bartender or ElvUI).
+
+### Credits
+
+Created by **Levie** as *BienNourri*, reworked by **Matsu**, and published as **EasyFood** by **Levie & Matsu**.
+
+---
+
+<!-- Liens (GitHub, signalement de bugs…) : seulement ici, en bas de page, en petit (règle CurseForge). -->
