@@ -81,6 +81,7 @@ something is not recognized in your language, please report it with the output o
 ### Credits
 
 Created by **Levie** as *BienNourri*, reworked by **Matsu**, and published as **EasyFood** by **Levie & Matsu**.
+License: MIT.
 
 ---
 

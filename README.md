@@ -27,7 +27,10 @@ The number on the button is the total of all those items.
 French is tested in game; the other languages are based on WoW Forever tooltip data and still need testing —
 `/easyfood dump` shows the real tooltip text if something is not recognized.
 
-See [CHANGELOG.md](CHANGELOG.md) for the history (in French).
+See [CHANGELOG-EN.md](CHANGELOG-EN.md) for the release notes ([CHANGELOG.md](CHANGELOG.md): detailed history, in French).
+
+**License:** [MIT](LICENSE) — © 2026 Levie & Matsu. Free to use, modify and share, as long as the copyright
+notice is kept.
 
 ---
 

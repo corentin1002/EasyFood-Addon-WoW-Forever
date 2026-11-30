@@ -7,6 +7,13 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 30/11/2026 — « Ajoute la licence MIT au nom de Levie & Matsu »
+
+- L'addon est sous **licence MIT** (fichier `LICENSE`, © 2026 Levie & Matsu) : chacun peut l'utiliser, le
+  modifier et le partager, à condition de garder cette mention. Elle est citée dans le `README.md` et dans les
+  textes de la page CurseForge, et incluse dans le zip et dans le paquet publié.
+- Aucun changement de fonctionnement de l'addon.
+
 ## 30/11/2026 — « On est à la V1.0.0, car c'est la première version bien fonctionnelle et publique »
 
 - Numéro de version **1.0.0** (au lieu de 2.0.0) dans le `.toc` et dans le journal anglais `CHANGELOG-EN.md`.
