@@ -7,6 +7,13 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/12/2026 — « On fait une release, c'est que du fixe, donc je dirais 1.0.1 »
+
+- **Version 1.0.1** publiée (`## Version:` du `.toc`, étiquette git `v1.0.1`) : correctifs seulement, ceux des
+  entrées du 01/12/2026 ci-dessous. Journal anglais pour les joueurs : `CHANGELOG-EN.md`.
+- Zip fabriqué par `tools\package.ps1` ; release GitHub créée. CurseForge : à mettre en ligne à la main.
+- `.toc` modifié : **relancer WoW**.
+
 ## 01/12/2026 — « Ajoute aussi dans les docs la procédure pour packager l'addon »
 
 - `CLAUDE.md` : nouvelle section **« Publier une version »**, étape par étape : tests, numéro de version,

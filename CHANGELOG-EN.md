@@ -1,5 +1,26 @@
 # EasyFood — Changelog
 
+## 1.0.1 — bug fixes
+
+### Fixed
+- **Food** and **Eat & Drink** could sometimes eat a "well fed" buff food instead of plain food (replacing the
+  buff you chose). These macros now only use food **without** a "well fed" buff, even when the game loads an
+  item's tooltip in several steps at login.
+- **English**: *Greater Healing Potion* was treated as food (and *Greater Mana Potion* was ignored).
+- **French**: the default "well fed" buff (+5% experience) was never selected automatically on a new character.
+- Different buffs (spell damage, critical strike, percentage bonuses, Spanish "recibirás") were merged into a
+  single "+5% experience" line in the choice window. They are now listed separately; your chosen buff follows
+  its food automatically.
+- With an alcoholic drink in your bags, macros were only updated 20 seconds after login.
+- Buff foods with an unusual wording (*Blessed Sunfruit*, *Egg Nog*) are now treated as buff foods, never used
+  by the Food macro.
+
+### Changed
+- If you already had a general macro with one of EasyFood's names (e.g. "Bandage"), EasyFood still takes it
+  over, but now prints its previous content once in chat so you can recreate it under another name.
+- Old "Mange" / "Boit" macros are only cleaned up when upgrading from BienNourri (the old addon).
+- `/easyfood update` shows more diagnostic information.
+
 ## 1.0.0 — first public release
 
 EasyFood is the new name of **BienNourri**, an addon originally written by Levie and reworked by Matsu, now published by Levie & Matsu.

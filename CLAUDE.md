@@ -91,7 +91,8 @@ commandes exactes (avec les chemins de la machine) sont dans `CLAUDE.local.md`.
 **À chaque changement, ajouter une entrée en haut de `CHANGELOG.md`** : ce qui a été demandé ou constaté en jeu,
 la cause, ce qui a été changé (en français, avec la date).
 
-Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0`).
+Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0` ;
+1.0.1 au 01/12/2026 : correctifs, `v1.0.1`).
 L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
 
 ## Publier une version (packager l'addon)
@@ -315,7 +316,6 @@ Larder, Pantry, Rations, FeastKeeper (refusés).
 - **Banque principale** (revue du 01/12/2026) : vérifier en jeu, banque ouverte, `/dump C_TooltipInfo.GetBagItem(-1, 1)`.
   Si rien ne revient, une nourriture à buff inconnue rangée dans les emplacements principaux n'est pas découverte ;
   prévoir une lecture par le lien (`GetHyperlink`) dans `TooltipLines`.
-- **Version 1.0.1** à publier avec les corrections du 01/12/2026 (entrée `CHANGELOG-EN.md`, étiquette `v1.0.1`).
 
 - **Langues officielles de WoW Forever pas encore gérées** : russe (ruRU), coréen (koKR), chinois traditionnel
   (zhTW). Textes à relever sur `https://nether.wowhead.com/forever/<ru|ko|tw>/tooltip/item/<id>`.

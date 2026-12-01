@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: EasyFood
 ## Author: Levie & Matsu
-## Version: 1.0.0
+## Version: 1.0.1
 ## Notes: Keeps your food, drink, potion, healthstone and bandage macros up to date, and your "well fed" food.
 ## Notes-frFR: Garde à jour tes macros de nourriture, boisson, potions, pierre de soins et bandages, et ta nourriture « bien nourri ».
 ## Notes-deDE: Hält deine Makros für Essen, Trinken, Tränke, Gesundheitsstein und Verbände aktuell, und dein Buff-Essen.
