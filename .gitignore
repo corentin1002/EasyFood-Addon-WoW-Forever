@@ -12,5 +12,5 @@ Desktop.ini
 # Paquets produits par le BigWigs Packager en local
 .release/
 
-# Notes de travail pour Claude : chemins et infos de la machine, gardées en local (pas sur GitHub)
-CLAUDE.md
+# Notes de Claude propres à la machine (chemins, compte, identité git) : jamais envoyées
+CLAUDE.local.md

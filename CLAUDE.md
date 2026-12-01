@@ -1,0 +1,262 @@
+# EasyFood — addon WoW Forever
+
+Addon World of Warcraft qui garde à jour 7 macros de consommables, en lisant l'infobulle des objets des sacs
+(aucun nom d'objet écrit en dur). **Auteurs : Levie & Matsu** (`## Author` du `.toc`) ; Levie est l'auteur
+d'origine (BienNourri). Les auteurs sont francophones : répondre, commenter le code et écrire les messages du
+jeu **en français**, de façon simple (ils ne sont pas développeurs Lua).
+
+**Ce qui est propre à une machine** (chemins exacts, compte de jeu, identité git, outils installés, commandes
+de déploiement) va dans **`CLAUDE.local.md`**, lu aussi par Claude mais **jamais envoyé** (`.gitignore`, exclu
+du zip). Ce fichier-ci est public (dépôt GitHub) : **rien de personnel dedans**.
+
+## Règle : tenir `CHANGELOG.md` à jour
+
+**Toute modification de l'addon (code, `.toc`, comportement) doit ajouter une entrée en haut de `CHANGELOG.md`,
+dans le même passage que la modification, avant de refaire le zip.** Format d'une entrée :
+
+- titre : `## JJ/MM/AAAA — <ce qui a été demandé ou constaté en jeu>` (les mots de l'utilisateur si c'est un bug) ;
+- **cause** (pour un bug) : pourquoi ça se produisait, en termes simples ;
+- **changement** : ce qui a été modifié, côté joueur d'abord, puis côté code si utile ;
+- si la sauvegarde change de format : le dire, et préciser que la migration est automatique ;
+- si ce n'est pas encore testé en jeu, l'écrire ; mettre à jour l'entrée quand l'utilisateur confirme.
+
+Le changelog est lu par l'auteur d'origine de l'addon : en français, sans jargon inutile.
+
+**Le développement se fait en français** (conversation, commentaires, `CHANGELOG.md`, ce fichier). Seuls les
+textes **publiés** sont en anglais :
+- `CHANGELOG-EN.md` : journal anglais, **par version publiée** (pas par modification). À chaque nouvelle version
+  (`## Version:` du `.toc` augmenté), y ajouter une entrée qui résume en anglais les entrées françaises
+  correspondantes. C'est ce fichier que le packager publie avec chaque version (`.pkgmeta`).
+- `CURSEFORGE.md` : nom, résumé d'une phrase et description de la page CurseForge, à copier à la main sur le
+  site. Le tenir à jour quand une fonction visible change.
+- `README.md` : présentation (dépôt GitHub).
+
+## Environnement
+
+- **Jeu** : WoW Forever, client 1.60.1, `## Interface: 16001`, interface « moderne »
+  (C_Container, C_Item, Settings, C_TooltipInfo peuvent exister — toujours prévoir un repli).
+- **Langues** (fichiers `Locales\*.lua`) :
+  - **français** : client de l'utilisateur, vérifié en jeu ;
+  - **anglais, allemand, espagnol (ES et MX), portugais (BR)** : textes d'infobulle relevés sur les données
+    **WoW Forever** de Wowhead, pas encore vérifiés en jeu ;
+  - **pas d'italien** : WoW Forever n'existe pas en italien (retiré le 30/11/2026). Langues officielles de WoW
+    Forever (boutique Battle.net) : anglais, français, allemand, espagnol ES / Amérique latine, portugais BR,
+    russe, coréen, chinois traditionnel. Un client dans une langue non gérée utilise l'anglais.
+- **Attention : WoW Forever n'a pas les mêmes textes que WoW Classic** (ex. Classic « vous serez "bien nourri"…
+  8 à l'Endurance et à l'Esprit », Forever « vous obtiendrez l'effet Bien nourri… 5 à l'Endurance… expérience…
+  5 % »). Toujours prendre les textes sur `https://nether.wowhead.com/forever/<langue>/tooltip/item/<id>`
+  (`<langue>` = rien pour l'anglais, fr, de, es, mx, pt), jamais sur Classic.
+- **Installé** (ce que le jeu charge) : `<dossier de WoW>\_forever_\Interface\AddOns\EasyFood\`
+- **Données sauvegardées** : `<dossier de WoW>\_forever_\WTF\Account\<COMPTE>\<serveur>\<perso>\SavedVariables\EasyFood.lua`
+- **Macros enregistrées par le jeu** (utile pour diagnostiquer) : `<dossier de WoW>\_forever_\WTF\Account\<COMPTE>\macros-cache.txt`
+  (écrit à la déconnexion / au `/reload`).
+- **Git** : dépôt git, branche `main`, publié sur GitHub (`origin`). **Ne jamais faire de commit ni de push sans
+  demande explicite de l'utilisateur.** Ne rien mettre de personnel dans les fichiers suivis par git.
+- Fichiers hors du jeu : `README.md` (présentation, en anglais), `CHANGELOG.md` (français, développement),
+  `CHANGELOG-EN.md` (anglais, publication), `CURSEFORGE.md` (textes de la page CurseForge), `CLAUDE.md`
+  (ce fichier), `CLAUDE.local.md` (machine, non suivi), `LICENSE` (MIT), `Media\` (avatar CurseForge),
+  `.pkgmeta` (BigWigs Packager, pour publier automatiquement), `.gitignore`, `.gitattributes`.
+- Sans interpréteur Lua, **la syntaxe ne peut pas être vérifiée avant le jeu** : relire soigneusement, et
+  vérifier que chaque `ns.X` utilisé est défini quelque part.
+
+## Déployer et tester
+
+Après chaque modification : copier dans le jeu, refaire le zip, puis demander à l'utilisateur de tester. Les
+commandes exactes (avec les chemins de la machine) sont dans `CLAUDE.local.md`.
+- **Dossier du jeu** : seulement ce que WoW charge (`.toc`, `.lua`, `Locales\*.lua`). Les fichiers sont listés
+  explicitement : ne pas revenir à une copie de tout le dossier.
+- **Zip partagé entre les auteurs** : les fichiers du jeu + les `.md` + `LICENSE`, mais jamais
+  `CLAUDE.local.md`, `.git` ni les fichiers de configuration git.
+- **Zip d'une version publiée** (CurseForge, release GitHub) : fabriqué depuis l'étiquette git de la version,
+  dossier `EasyFood/` à la racine avec `.toc`, `.lua`, `Locales/*.lua`, `LICENSE`, `CHANGELOG-EN.md` ; chemins en
+  `/` dans le zip.
+
+**À chaque changement, ajouter une entrée en haut de `CHANGELOG.md`** : ce qui a été demandé ou constaté en jeu,
+la cause, ce qui a été changé (en français, avec la date).
+
+Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0`).
+L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
+
+- Fichier **modifié** : `/reload` en jeu suffit.
+- Fichier **ajouté, supprimé ou renommé**, ou `.toc` modifié : **relancer WoW** (le `/reload` ne relit pas le `.toc`).
+- Si un fichier est supprimé de la source, le supprimer aussi du dossier du jeu.
+- Le comportement au **lancement** de WoW (objets pas encore chargés) ne se voit pas avec un `/reload`.
+- Commandes en jeu : `/easyfood` (fenêtre de choix), `/easyfood maj` ou `/easyfood update` (diagnostic + réécrit les macros),
+  `/easyfood dump` (texte brut des infobulles utiles). Clic droit sur le bouton de la minimap : paramètres.
+
+## Les 7 macros (onglet général des macros)
+
+| Macro | Utilise | Ordre |
+|---|---|---|
+| EasyFood | nourriture du buff « bien nourri » choisi | ordre des sacs |
+| Nourriture | nourriture qui rend de la vie | invoquée (mage) d'abord, puis moins puissante → plus puissante ; à égalité, la moins nombreuse |
+| Boisson | boisson qui rend du mana | invoquée d'abord, puis moins puissante → plus puissante ; à égalité, la moins nombreuse |
+| Mange et boit | la 1re nourriture ET la 1re boisson en un clic (idée de l'auteur d'origine, v24) | comme Nourriture puis Boisson |
+| Potion de mana / Potion de soins | potions (+ pierre de soins du démoniste pour Potion de soins) | Potion de soins : pierre de soins d'abord ; puis moins puissante → plus puissante ; à égalité, la moins nombreuse |
+| Bandage | bandages, sur la cible amie sinon sur soi | moins puissant → plus puissant ; à égalité, le moins nombreux |
+
+Corps des macros : `#showtooltip` + `/use item:<id>` (par numéro, pas par nom). Sans objet : `/run print('...')`,
+ou `/run EasyFoodAPI.Message()` pour EasyFood. Au survol, l'infobulle liste les objets dans l'ordre
+d'utilisation (quantité, vie/mana ; pour EasyFood : bonus du buff + durée). Le chiffre sur la case est le
+**total** de tous les objets de la macro.
+
+## Carte du code
+
+Tous les fichiers partagent l'espace de noms de l'addon : `local _, ns = ...`. Ordre de chargement fixé par
+`EasyFood.toc` (un fichier peut utiliser au chargement ce que les fichiers **précédents** ont défini ; les appels
+faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`).
+
+| Fichier | Rôle | Principales fonctions |
+|---|---|---|
+| `Locale.lua` | Gestion des langues : registre, choix d'après `GetLocale()`, repli sur l'anglais pour un texte manquant, lecture/écriture des nombres selon la langue. **Explique comment ajouter une langue.** | `ns.RegisterLocale`, `ns.SelectLocale`, `ns.TXT.normalize/toNumber/formatNumber` |
+| `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua` | Une langue par fichier : `clients` (codes GetLocale), `MACRO` (noms des macros, 16 octets max), `TXT` (mots et motifs cherchés dans les infobulles ; chaque réglage peut être une liste de formulations), `L` (tous les textes affichés). En tête de chaque fichier : exemples des vrais textes du jeu | — |
+| `Config.lua` | Appelle `ns.SelectLocale()`, puis les réglages : icônes, délais, versions de données, constantes sacs/banque, catégories d'objets, dimensions de la fenêtre | `ns.MACRO_ORDER`, `ns.ICON`, `ns.DELAY`, `ns.DB_FORMAT`, `ns.MACRO_MIGRATION`, `ns.ITEM`, `ns.UI` |
+| `Core.lua` | État de session, commandes du jeu selon la version, outils | `ns.state`, `ns.GetCount/GetInfo/GetIcon/NumSlots/ItemLink`, `ns.Print`, `ns.WarnOnce`, `ns.SafeCall`, `ns.TryQuietly`, `ns.ContainsAny`, `ns.Trim`, `ns.Joined`, `ns.InfoVersion` |
+| `Parse.lua` | Lecture du texte des infobulles, d'après `ns.TXT`. **Fonctions pures** (ne modifient rien). `what` = `"life"`, `"mana"` ou `"bandage"` | `ns.Gains`, `ns.Mentions`, `ns.AmountText`, `ns.ShortBonus`, `ns.BuffKeyOf`, `ns.ClassifyItem` |
+| `DB.lua` | Sauvegarde `EasyFoodDB` et ses migrations | `ns.InitDB` |
+| `Scan.lua` | Lecture des sacs (+ banque si ouverte), cache des infobulles, enregistrement des buffs connus | `ns.TooltipLines`, `ns.ScanBags` |
+| `Buffs.lua` | Buff par défaut, quantités sacs/banque, rappels, message de la macro EasyFood | `ns.ChooseDefaultBuff`, `ns.CountsFor`, `ns.StartReminder`, `ns.StopReminder`, `ns.Message` |
+| `Macros.lua` | Création/mise à jour des macros, nettoyage des anciennes | `ns.FindGlobalMacro`, `ns.MigrateMacros`, `ns.UpdateMacros` |
+| `Update.lua` | **Seule entrée de mise à jour** (regroupée) | `ns.RequestUpdate`, `ns.Update` |
+| `ActionBar.lua` | Infobulle de nos macros (hook `GameTooltip:SetAction`) et compteur total sur les cases | `ns.RefreshCounts` |
+| `ChoiceUI.lua` | Fenêtre de choix du buff (3 lignes, barre de défilement faite main) | `ns.OpenChoiceUI`, `ns.RefreshOpenUI`, `ns.ToggleChoiceUI` |
+| `Options.lua` | Bouton de la minimap (déplaçable), page Options > AddOns | `ns.CreateMinimapButton`, `ns.CreateSettingsPanel` |
+| `Commands.lua` | `/easyfood`, diagnostic, dump, **`EasyFoodAPI`** (seul global, appelé par la macro) | `ns.Diagnostic` |
+| `Events.lua` | Table « événement → fonction », chargé en dernier | — |
+
+### Déroulement d'une mise à jour
+
+```
+événement (BAG_UPDATE_DELAYED, banque, GET_ITEM_INFO_RECEIVED d'un objet attendu, fin de combat, clic dans la fenêtre)
+  └─ ns.RequestUpdate(délai)        regroupe les demandes (un seul scan)
+       └─ ns.Update()               rien en combat (state.afterCombat) ; rien avant PLAYER_LOGIN (state.ready)
+            ├─ ns.ScanBags()        pour chaque objet : CachedLines → ns.ClassifyItem → listes triées
+            │                       nourritures à buff → RegisterBuffFood (MergeBuffKey) → EasyFoodDB
+            ├─ objets pas chargés ? → réessai chaque seconde, 20 s max (ns.DELAY.loadTimeout), puis on fait avec
+            ├─ ns.ChooseDefaultBuff, ns.CountsFor, ns.MigrateMacros
+            ├─ nourriture du buff choisi absente → ns.StartReminder + ns.OpenChoiceUI(true)
+            ├─ ns.UpdateMacros      SetMacro compare avec le vrai corps (GetMacroInfo) avant d'éditer
+            └─ ns.RefreshCounts, ns.RefreshOpenUI
+```
+
+### Classement d'un objet (`ns.ClassifyItem`)
+
+1. Recette (catégorie 9 ou nom « Recette… / Formule… ») → ignorée.
+2. « passez au moins » ou « bien nourri » → `buff` (texte du buff = `BuffLabel`).
+3. « familier » → ignoré. Puis : pierre de soins (nom) → `heal` ; bandage → `band` ; potion → `mana` ou `heal` ; alcool → ignoré ;
+   rend de la vie + « mang » (ou catégorie nourriture sans mana) → `food` ; rend du mana → `drink`.
+Les objets de la banque ne servent qu'à compter les nourritures à buff.
+
+### Sauvegarde `EasyFoodDB` (par personnage), format 3
+
+| Champ | Contenu |
+|---|---|
+| `known[clé]` | texte complet du buff |
+| `ids[clé]` | `{ [numéro d'objet] = true }` |
+| `counts[clé]` | `{ bags, bank }` (banque mise à jour seulement quand elle est ouverte) |
+| `buff`, `buffInit` | clé du buff choisi ; choix déjà fait |
+| `minimap` | `{ angle, hide }` (la v24 de l'auteur utilisait `minimapAngle` : repris par `InitDB`) |
+| `macroMigration` | nettoyage des anciennes macros (Mange, Boit, macros de perso) fait |
+| `format`, `build`, `version` | version des données ; version du jeu au dernier lancement |
+
+Clé d'un buff = `ns.BuffKeyOf(texte)` = résumé en minuscules, ex. `+5 endurance | +5 % d'expérience | 15 min`.
+Changer le format → incrémenter `ns.DB_FORMAT` et ajouter une migration dans `DB.lua` (ne jamais perdre le
+buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATION`.
+
+## Conventions
+
+- **Pas de nouveau global** : tout passe par `ns`. Seuls globaux : `EasyFoodDB`, `EasyFoodAPI`,
+  `SLASH_EASYFOOD1`, `SLASH_EASYFOOD2`, et les noms de frames (`EasyFoodFrame`, `EasyFoodTip`, `EasyFoodMinimapButton`,
+  `EasyFoodSettingsPanel`).
+- **Réglages dans `Config.lua`** ; **tout texte affiché dans `ns.L`, tout mot cherché dans `ns.TXT`**
+  (fichiers `Locales\*.lua`). Pas de nombre, de mot ou de phrase en dur ailleurs. Un nouveau texte s'ajoute
+  dans **chaque** fichier de langue (sinon il s'affiche en anglais).
+- Les étiquettes passées à `SafeCall`/`TryQuietly` sont des noms techniques en anglais (« Update », « ChoiceUI »).
+- **Erreurs** : `ns.SafeCall` (affichée dans le chat), `ns.TryQuietly` (gardée pour `/easyfood maj`),
+  `ns.WarnOnce` (une fois par session). Jamais de `pcall` muet.
+- **Messages** : `ns.Print` (préfixe vert « EasyFood : »).
+- Toute modification passe par `ns.RequestUpdate`, jamais d'appel direct à `ns.ScanBags` depuis l'interface.
+- `find(mot, 1, true)` (recherche simple) pour les mots ; les motifs Lua seulement quand c'est voulu.
+- Toujours prévoir un repli quand une commande du jeu peut manquer selon la version.
+
+## Pièges déjà rencontrés (ne pas les réintroduire)
+
+- **Objets pas chargés au lancement** : l'infobulle est vide → la nourriture semble absente. On attend
+  (en **temps**, pas en nombre d'essais : le jeu envoie des dizaines de BAG_UPDATE à la connexion), et
+  GET_ITEM_INFO_RECEIVED relance seulement pour les objets attendus (`scan.missingIds`).
+- **Effet d'un consommable chargé après l'objet** : au lancement, l'objet est connu (`GetItemInfo` répond) mais
+  sa ligne « Utiliser : … » manque encore. Ne jamais garder en cache une telle infobulle (`HasUseEffect` dans
+  `Scan.lua`) ; réessayer pendant `DELAY.loadTimeout` par objet (`state.firstSeen`).
+- **Infobulle lue incomplète** → même objet sous deux buffs (doublon). `MergeBuffKey` garde la clé la plus longue.
+- **`GetActionInfo` renvoie parfois un numéro de sort/objet** pour une macro : identifier nos macros par
+  `GetActionText` (nom), jamais par ce numéro.
+- **Nombres** : point ou virgule décimale selon la source, milliers avec espace/point/virgule → `TXT.toNumber`
+  (dans `Locale.lua`) accepte tout ; ne pas réintroduire un format de nombre par langue.
+- **Texte français** : espaces insécables (« 151 points de mana », « 5 % »), apostrophe typographique « ’ »,
+  « mangez »/« buvez » (d'où « mang »/« buv »).
+- **Mots différents selon l'objet**, dans une même langue : anglais pierre de soins « restores 120 **life** »,
+  bandage « heals 66 **damage** » ; allemand pierre « **Leben** », boisson « insgesamt 151 Mana » (sans
+  « Punkt(e) ») ; portugais nourriture « 531 **de vida** » mais potion « 70 para 90 **pontos de vida** » ;
+  espagnol pierre « p. de **vida** », reste « p. de **salud** ». D'où les listes dans `TXT.words`, `single`, `mention`.
+- **Espagnol du Mexique** : formulations différentes de l'Espagne (« Si lo haces durante al menos… obtendrás »)
+  → listes dans `atLeastFull` et `bonus`.
+- « nourri » est aussi dans « nourriture » → chercher « bien nourri ».
+- L'infobulle d'une **recette** contient celle du plat → exclure les recettes.
+- **Alcool** classé « nourriture & boissons » mais ne rend rien → exclu.
+- **Macros non modifiables en combat** → `state.afterCombat`, mise à jour à PLAYER_REGEN_ENABLED.
+- Le compteur ne marche que sur les barres d'action du jeu (pas Bartender/ElvUI).
+
+## Limites connues (choix de conception, à ne changer que sur demande)
+
+- Les macros de personnage portant le nom d'une de nos macros sont supprimées (une fois).
+- La nourriture à buff n'est jamais utilisée par la macro Nourriture.
+- Tous les réglages sont par personnage (y compris la position du bouton de la minimap).
+- La fenêtre de choix s'ouvre toute seule s'il manque la nourriture du buff choisi.
+
+## Ancien nom : BienNourri
+
+L'addon s'appelait **BienNourri** jusqu'au 30/11/2026 (renommé EasyFood, nom plus international pour la
+publication). Ce qui reste de l'ancien nom, volontairement :
+- la commande `/biennourri` (alias de `/easyfood`, `SLASH_EASYFOOD2`) ;
+- dans `ns.MigrateMacros` (`MACRO_MIGRATION` 2) : la macro « BienNourri » est renommée en `MACRO.buff`
+  (« EasyFood ») pour garder sa place sur la barre d'action ;
+- les sauvegardes `.bak` et l'historique du `CHANGELOG.md`.
+La sauvegarde du jeu est rangée sous le nom du dossier (`SavedVariables\EasyFood.lua`, variable `EasyFoodDB`) :
+celle de BienNourri n'est pas relue (à recopier à la main en renommant la variable si besoin).
+Noms écartés pendant la recherche : Provisions, Provisioner, Snack Bar, AutoFeed, Eat Me, SmartBite (pris) ;
+Larder, Pantry, Rations, FeastKeeper (refusés).
+
+## Idées en attente (à reprendre plus tard, ne pas faire sans demande)
+
+- **Langues officielles de WoW Forever pas encore gérées** : russe (ruRU), coréen (koKR), chinois traditionnel
+  (zhTW). Textes à relever sur `https://nether.wowhead.com/forever/<ru|ko|tw>/tooltip/item/<id>`.
+- **Avant publication** : la page CurseForge (textes dans `CURSEFORGE.md`), éventuellement `## IconTexture:`
+  (icône du jeu permise dans le jeu, pas sur CurseForge). Fait : avatar `Media/curseforge-avatar.png`
+  (fromage 400 × 400 dessiné par `Media/make-avatar.ps1`, sans image du jeu ; dossier `Media` exclu du paquet
+  publié), `## Version:`, `## Author:`, dépôt GitHub,
+  licence MIT (`LICENSE`, © 2026 Levie & Matsu : à garder dans le zip et le paquet publié, c'est une condition
+  de la licence).
+
+## Publication sur CurseForge : règles de modération (lues le 30/11/2026)
+
+Source : « Moderation Policies » de CurseForge (support.curseforge.com, modifiée le 22/10/2026). Ce qui
+concerne EasyFood :
+- **Nom en anglais**, sans nom du jeu ni numéro de version dans le nom → « EasyFood » est conforme.
+- **Description claire et fonctionnelle**, en anglais d'abord (d'autres langues possibles après) : dire ce que
+  fait l'addon concrètement, pas de formule vague. Base : `README.md`. Pas de lien de téléchargement externe.
+  Liens perso (dons, site, GitHub…) seulement en bas de page, en petit ; badges permis en haut s'ils ne font pas
+  de promotion.
+- **Résumé** : une phrase, différente de la description.
+- **Avatar** : 400 × 400 px, pas une couleur unie, pas d'image protégée (donc **pas d'icône du jeu** Blizzard),
+  pas de format webp.
+- **Origine** : l'addon est dérivé de la version de Levie → le créditer (il est co-auteur) et le dire.
+- **Chaque fichier publié doit avoir un journal des changements** (`CHANGELOG-EN.md`, publié par le packager).
+  Pas de mises à jour vides ou minimes juste pour remonter dans les listes.
+- **Images générées ou retouchées par IA** sur la page : mention visible obligatoire si elles peuvent tromper ;
+  préférer de vraies captures d'écran du jeu.
+- **Respect du règlement du jeu (EULA/CGU de Blizzard)**, contenu et fonctionnement. EasyFood ne fait qu'écrire
+  des macros hors combat : le joueur clique lui-même.
+- Recommandé : un moyen de contact pour les bugs → les **commentaires de la page CurseForge** (pas de lien vers
+  le GitHub sur la page : choix des auteurs).
+- La règle « zip sans dossier racine » de la page concerne **Minecraft** : un addon WoW se publie avec son
+  dossier `EasyFood\` dans le zip (ce que fait le packager).
