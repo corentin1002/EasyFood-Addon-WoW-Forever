@@ -16,6 +16,7 @@ ignore:
   - CURSEFORGE.md
   - Media
   - tests
+  - tools
   - .gitignore
   - .gitattributes
   - .pkgmeta

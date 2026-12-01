@@ -56,7 +56,8 @@ textes **publiés** sont en anglais :
   `CHANGELOG-EN.md` (anglais, publication), `CURSEFORGE.md` (textes de la page CurseForge), `CLAUDE.md`
   (ce fichier), `CLAUDE.local.md` (machine, non suivi), `LICENSE` (MIT), `Media\` (avatar CurseForge),
   `.pkgmeta` (BigWigs Packager, pour publier automatiquement), `.gitignore`, `.gitattributes`, `tests\`
-  (tests hors du jeu, voir plus bas ; ni dans le jeu, ni dans le zip, ni dans le paquet publié).
+  (tests hors du jeu, voir plus bas ; ni dans le jeu, ni dans le zip, ni dans le paquet publié), `tools\`
+  (`package.ps1` : zip d'une version publiée, voir « Publier une version »).
 - Sans interpréteur Lua, **la syntaxe ne peut pas être vérifiée avant le jeu** : relire soigneusement, et
   vérifier que chaque `ns.X` utilisé est défini quelque part. Avec LuaJIT installé : lancer les tests.
 
@@ -83,15 +84,57 @@ commandes exactes (avec les chemins de la machine) sont dans `CLAUDE.local.md`.
   explicitement : ne pas revenir à une copie de tout le dossier.
 - **Zip partagé entre les auteurs** : les fichiers du jeu + les `.md` + `LICENSE`, mais jamais
   `CLAUDE.local.md`, `.git` ni les fichiers de configuration git.
-- **Zip d'une version publiée** (CurseForge, release GitHub) : fabriqué depuis l'étiquette git de la version,
-  dossier `EasyFood/` à la racine avec `.toc`, `.lua`, `Locales/*.lua`, `LICENSE`, `CHANGELOG-EN.md` ; chemins en
-  `/` dans le zip.
+- **Zip d'une version publiée** (CurseForge, release GitHub) : fabriqué par `tools\package.ps1` depuis l'étiquette
+  git de la version, dossier `EasyFood/` à la racine avec `.toc`, `.lua`, `Locales/*.lua`, `LICENSE`,
+  `CHANGELOG-EN.md` ; chemins en `/` dans le zip. Procédure complète : « Publier une version » ci-dessous.
 
 **À chaque changement, ajouter une entrée en haut de `CHANGELOG.md`** : ce qui a été demandé ou constaté en jeu,
 la cause, ce qui a été changé (en français, avec la date).
 
 Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0`).
 L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
+
+## Publier une version (packager l'addon)
+
+**Chaque étape qui touche git ou un site (commit, étiquette, push, mise en ligne) : seulement sur demande
+explicite des auteurs.** Commandes PowerShell, depuis le dossier de l'addon.
+
+1. **Tout est testé** : tests hors du jeu verts (`luajit tests/run.lua`), et test en jeu après une **relance**
+   de WoW (lancement à froid), au moins en français.
+2. **Numéro de version** (`MAJEUR.MINEUR.CORRECTIF`) : correctifs seuls → `1.0.1` ; nouvelle fonction visible →
+   `1.1.0`. Le changer dans `EasyFood.toc` (`## Version: 1.0.1`).
+3. **Journaux** :
+   - `CHANGELOG-EN.md` : nouvelle entrée **en haut**, titre exactement `## 1.0.1 — <résumé>` (le script vérifie
+     `## <version>`), en anglais, pour les joueurs : résumé des entrées de `CHANGELOG.md` depuis la version
+     précédente (pas le détail du code) ;
+   - `CHANGELOG.md` : entrée « Version 1.0.1 publiée » ;
+   - `CURSEFORGE.md` / `README.md` si une fonction visible a changé.
+4. **Commit** puis **étiquette annotée** sur ce commit :
+   ```powershell
+   git commit -am "EasyFood 1.0.1"
+   git tag -a v1.0.1 -m "EasyFood 1.0.1"
+   ```
+5. **Fabriquer le zip** depuis l'étiquette (copie propre, sans les modifications en cours) :
+   ```powershell
+   .\tools\package.ps1                 # version lue dans le .toc ; -Version 1.0.1 pour une autre
+   ```
+   Le script vérifie l'étiquette, la version du `.toc` et l'entrée de `CHANGELOG-EN.md`, **lance les tests**
+   (refus s'ils échouent ; `-SkipTests` pour s'en passer, déconseillé), puis écrit `EasyFood-v1.0.1.zip` dans le
+   dossier parent du dépôt (`-Out <dossier>` pour un autre) et affiche son contenu (22 fichiers en 1.0.0).
+6. **Vérifier le zip** : l'ouvrir, un seul dossier `EasyFood/` à la racine, ni `tests`, ni `tools`, ni `.md`
+   autre que `CHANGELOG-EN.md`. Idéalement : le décompresser dans `Interface\AddOns` d'un WoW sans la version de
+   développement, relancer, `/easyfood maj`.
+7. **Pousser** le commit et l'étiquette : `git push origin main` puis `git push origin v1.0.1`.
+8. **Mettre en ligne** :
+   - **GitHub** : release sur l'étiquette `v1.0.1`, texte = l'entrée de `CHANGELOG-EN.md`, zip joint
+     (`gh release create v1.0.1 ..\EasyFood-v1.0.1.zip --title "EasyFood 1.0.1" --notes-file <entrée>`) ;
+   - **CurseForge** : page du projet > *Upload File* : le zip, type *Release*, version du jeu WoW Forever,
+     journal = l'entrée de `CHANGELOG-EN.md` (obligatoire, voir les règles de modération plus bas).
+9. **Après** : partager le zip avec l'autre auteur si besoin, et retirer la version de « Idées en attente ».
+
+Le **BigWigs Packager** (`.pkgmeta`) peut faire les étapes 5 et 8 tout seul (GitHub Actions déclenché par
+l'étiquette, avec une clé d'API CurseForge) : **pas encore mis en place**. Il exclut les mêmes fichiers que le
+script (`.pkgmeta` : `ignore`) ; garder les deux listes cohérentes.
 
 - Fichier **modifié** : `/reload` en jeu suffit.
 - Fichier **ajouté, supprimé ou renommé**, ou `.toc` modifié : **relancer WoW** (le `/reload` ne relit pas le `.toc`).

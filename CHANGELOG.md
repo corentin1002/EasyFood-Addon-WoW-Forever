@@ -7,6 +7,17 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/12/2026 — « Ajoute aussi dans les docs la procédure pour packager l'addon »
+
+- `CLAUDE.md` : nouvelle section **« Publier une version »**, étape par étape : tests, numéro de version,
+  journaux (`CHANGELOG-EN.md` pour les joueurs), commit et étiquette, zip, vérification, push, mise en ligne
+  sur GitHub et CurseForge.
+- Nouveau script `tools\package.ps1` : fabrique `EasyFood-v<version>.zip` depuis l'étiquette git (copie propre,
+  sans les modifications en cours). Il vérifie l'étiquette, la version du `.toc` et le journal anglais, lance
+  les tests et refuse de continuer s'ils échouent, puis affiche le contenu du zip. Essayé sur la 1.0.0 : 22
+  fichiers, dossier `EasyFood/` à la racine.
+- `tools` exclu du paquet publié (`.pkgmeta`). Aucun changement de l'addon lui-même.
+
 ## 01/12/2026 — « Rédige des tests pour simuler »
 
 - Nouveau dossier `tests\` : une simulation du jeu (sacs, infobulles, macros, horloge, combat) qui fait tourner

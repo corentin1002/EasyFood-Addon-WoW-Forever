@@ -1,4 +1,4 @@
-# EasyFood : télécharge les infobulles WoW Forever (Wowhead) des objets de test, puis refait tests\fixtures.lua.
+﻿# EasyFood : télécharge les infobulles WoW Forever (Wowhead) des objets de test, puis refait tests\fixtures.lua.
 # Usage (PowerShell, depuis le dossier de l'addon) :  .\tests\tools\download-fixtures.ps1
 # Ne sert que si on ajoute des objets à la liste de make-fixtures.pl ; fixtures.lua est déjà dans le dépôt.
 $root = Split-Path (Split-Path $PSScriptRoot)
