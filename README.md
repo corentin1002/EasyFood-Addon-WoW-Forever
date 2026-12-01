@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Media/curseforge-avatar.png" alt="EasyFood logo" width="160">
+</p>
+
 # EasyFood
 
 **WoW Forever** addon (client 1.60, Interface 16001) by **Levie & Matsu**.
