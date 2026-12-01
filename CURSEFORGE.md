@@ -7,6 +7,11 @@ paquets publiés.)
 
 EasyFood
 
+## Avatar
+
+`Media/curseforge-avatar.png` (400 × 400 PNG, a cheese wedge drawn from scratch with vector shapes by
+`Media/make-avatar.ps1` — no game artwork, no AI image generator).
+
 ## Summary (one sentence)
 
 One click to eat, drink, heal or bandage: seven self-updating macros always pick the right item from your bags.
@@ -71,12 +76,17 @@ reminder appears in chat.
 
 English, French, German, Spanish (Spain and Latin America), Brazilian Portuguese. The macro names follow your
 game language. French is tested in game; the other languages are based on WoW Forever tooltip data — if
-something is not recognized in your language, please report it with the output of `/easyfood dump`.
+something is not recognized in your language, please report it in the comments with the output of
+`/easyfood dump`.
 
 ### Notes
 
 - Only items in your bags are used; items in your bank are only counted.
 - The counter on the action button works with the default action bars (not with Bartender or ElvUI).
+
+### Feedback
+
+Found a bug or have an idea? Leave a comment on this page.
 
 ### Credits
 
@@ -85,4 +95,11 @@ License: MIT.
 
 ---
 
-<!-- Liens (GitHub, signalement de bugs…) : seulement ici, en bas de page, en petit (règle CurseForge). -->
+<!-- Pas de lien vers le GitHub (choix de l'utilisateur) : le retour des joueurs passe par les commentaires. -->
+
+## Other fields of the CurseForge form
+
+- Class: Addons — Main category: Bags & Inventory — Additional: Action Bars, Buffs & Debuffs
+- Allow Comments: yes — Unlisted: yes until EasyFood is tested in game, then public
+- Social Links: none
+- Project License: MIT License

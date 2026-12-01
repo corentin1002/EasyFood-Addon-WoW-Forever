@@ -31,7 +31,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 - **Réglages** : le jeu range les réglages sous le nom de l'addon. Ceux de BienNourri ne sont donc pas repris
   automatiquement : il faut re-choisir son buff une fois (`/easyfood`), et le bouton de la minimap revient à sa
   place par défaut.
-- Pas encore testé en jeu.
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 30/11/2026 — « Prépare le terrain pour GitHub, en auteurs Levie et Matsu »
 
@@ -70,7 +70,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
   « 531 de vida » pour la nourriture, « 70 para 90 pontos de vida » pour les potions ; en allemand la pierre de
   soins rend « Leben » et non « Gesundheit »).
 - Le mot « Utiliser : » et « Prix de vente » sont pris directement dans le jeu (toujours dans sa langue).
-- **Pas encore testé en jeu** : le français doit être re-testé (le code de lecture a changé) ; les autres langues
+- **Testé en jeu le 01/12/2026 en français** : fonctionne. Les autres langues
   ne peuvent l'être qu'avec un client dans cette langue.
 
 ## 29/11/2026 — « Intégrer la pierre de soins du démoniste aux potions de soins, en priorité »
@@ -80,7 +80,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
   moins nombreuse). Elle apparaît dans l'infobulle de la macro et dans le compteur.
 - Reconnue par son nom, en français (« Pierre de soins… ») et en anglais (« …Healthstone »), toutes tailles
   (mineure, inférieure, majeure…), à condition que son infobulle indique des points de vie rendus.
-- Pas encore testé en jeu.
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 29/11/2026 — « Quand on fait un update, j'ai : souci ignoré : event PLAYERBANKBAGSLOTS_CHANGED »
 
@@ -89,7 +89,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
   ignorés »), mais le message s'affichait à chaque `/biennourri update`.
 - Correction : l'événement est retiré. Les changements dans les sacs de la banque sont déjà suivis par
   `BAG_UPDATE_DELAYED`.
-- Pas encore testé en jeu.
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 29/11/2026 — « Régression sur l'infobulle : ça me mettait l'infobulle de l'objet à consommer, puis c'est revenu comme avant »
 
@@ -100,7 +100,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 - Correction : pendant l'attente, l'infobulle garde notre format avec ce qui est déjà lu, plus une ligne grise
   « Chargement des objets en cours… ». Même chose avant le tout premier scan des sacs (quelques secondes après la
   connexion). Le compteur sur la case est aussi mis à jour pendant l'attente.
-- Pas encore testé en jeu (il faut relancer WoW pour le voir).
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 29/11/2026 — « À puissance égale, consommer celui qui est en plus petite quantité »
 
@@ -110,7 +110,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
      d'objet) ;
   3. puis le niveau requis, puis le numéro d'objet.
 - Inchangé : pour la nourriture et la boisson, les objets invoqués (mage) passent toujours en premier.
-- Pas encore testé en jeu.
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 29/11/2026 — « Au lancement du jeu, je dois quand même faire /biennourri update pour que la nourriture et les potions soient prises en compte »
 
@@ -121,7 +121,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 - Correction : une infobulle de consommable sans ligne d'effet chiffrée n'est plus gardée en mémoire ; l'addon
   réessaie chaque seconde jusqu'à ce que l'effet soit chargé (20 s au plus par objet, pour ne pas bloquer à cause
   d'un consommable qui n'a vraiment pas d'effet chiffré).
-- Pas encore testé en jeu (il faut relancer WoW pour le voir).
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 28/11/2026 — Fusion avec la version 24 de l'auteur d'origine
 
@@ -142,7 +142,7 @@ Non repris, car déjà présent chez nous sous une forme plus complète : fusion
 l'alcool, bouton de la minimap, résumé du buff dans la fenêtre. Les choix d'affichage de sa fenêtre (plus large,
 « Sacs : 0 Banque : 0 » en rouge) n'ont pas été repris.
 
-Pas encore testé en jeu.
+Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 28/11/2026 — « Ajoute l'anglais » (et pouvoir ajouter des langues facilement)
 
@@ -163,14 +163,14 @@ Pas encore testé en jeu.
 
 - Nouvelle commande `/biennourri update`, identique à `/biennourri maj` (diagnostic + réécriture des macros).
   Elle est listée dans la page des paramètres.
-- Pas encore testé en jeu.
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 28/11/2026 — « Dans les paramètres, ajoute les commandes disponibles »
 
 - La page Options > AddOns > BienNourri a une section **Commandes disponibles** : `/biennourri`,
   `/biennourri maj`, `/biennourri dump` et le bouton de la minimap, chacun avec une phrase d'explication
   (avant : une seule ligne grise résumant les commandes).
-- Pas encore testé en jeu.
+- Testé en jeu le 01/12/2026 : fonctionne.
 
 ## 28/11/2026 — Documentation
 
