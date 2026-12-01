@@ -55,9 +55,25 @@ textes **publiés** sont en anglais :
 - Fichiers hors du jeu : `README.md` (présentation, en anglais), `CHANGELOG.md` (français, développement),
   `CHANGELOG-EN.md` (anglais, publication), `CURSEFORGE.md` (textes de la page CurseForge), `CLAUDE.md`
   (ce fichier), `CLAUDE.local.md` (machine, non suivi), `LICENSE` (MIT), `Media\` (avatar CurseForge),
-  `.pkgmeta` (BigWigs Packager, pour publier automatiquement), `.gitignore`, `.gitattributes`.
+  `.pkgmeta` (BigWigs Packager, pour publier automatiquement), `.gitignore`, `.gitattributes`, `tests\`
+  (tests hors du jeu, voir plus bas ; ni dans le jeu, ni dans le zip, ni dans le paquet publié).
 - Sans interpréteur Lua, **la syntaxe ne peut pas être vérifiée avant le jeu** : relire soigneusement, et
-  vérifier que chaque `ns.X` utilisé est défini quelque part.
+  vérifier que chaque `ns.X` utilisé est défini quelque part. Avec LuaJIT installé : lancer les tests.
+
+## Tests hors du jeu (`tests\`)
+
+Simulation du jeu qui fait tourner le **vrai code** de l'addon (fichiers du `.toc`, dans l'ordre) : sacs,
+infobulles, macros, horloge, combat, événements. Lua 5.1 comme le jeu → **LuaJIT** (`winget install DEVCOM.LuaJIT`).
+- Lancer, depuis le dossier de l'addon : `luajit tests/run.lua` (`-v` : détail de chaque test et du chat).
+- `tests/wow.lua` : le faux jeu (`W.new{ lang, spellApi, db }`, `addToBags`, `login`, `bagsChanged`, `advance`,
+  `fire`, `macro`, `chatWith`, `classify`). `spellApi` = `"forever"` (C_Item/C_Spell), `"classic"` ou `"none"`.
+- `tests/fixtures.lua` : **vraies infobulles WoW Forever** (Wowhead) de ~60 objets × 6 langues. Ne pas modifier à
+  la main : ajouter l'objet dans `tests/tools/make-fixtures.pl` puis `.\tests\tools\download-fixtures.ps1`.
+- `tests/run.lua` : les tests (classement par langue, clés des buffs sauvegardées, macros, retour de Levie,
+  chargement au lancement, combat, macros existantes, sauvegarde, diagnostic).
+- **Après chaque modification du code : relancer les tests**, et ajouter un test pour chaque bug corrigé.
+- Limites : l'interface graphique (fenêtre de choix, minimap, options, infobulles des barres) n'est pas testée ;
+  les textes viennent de Wowhead, pas du client (le préfixe « Utilise: » de Wowhead remplace « Utiliser : »).
 
 ## Déployer et tester
 
@@ -110,18 +126,18 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 |---|---|---|
 | `Locale.lua` | Gestion des langues : registre, choix d'après `GetLocale()`, repli sur l'anglais pour un texte manquant, lecture/écriture des nombres selon la langue. **Explique comment ajouter une langue.** | `ns.RegisterLocale`, `ns.SelectLocale`, `ns.TXT.normalize/toNumber/formatNumber` |
 | `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua` | Une langue par fichier : `clients` (codes GetLocale), `MACRO` (noms des macros, 16 octets max), `TXT` (mots et motifs cherchés dans les infobulles ; chaque réglage peut être une liste de formulations), `L` (tous les textes affichés). En tête de chaque fichier : exemples des vrais textes du jeu | — |
-| `Config.lua` | Appelle `ns.SelectLocale()`, puis les réglages : icônes, délais, versions de données, constantes sacs/banque, catégories d'objets, dimensions de la fenêtre | `ns.MACRO_ORDER`, `ns.ICON`, `ns.DELAY`, `ns.DB_FORMAT`, `ns.MACRO_MIGRATION`, `ns.ITEM`, `ns.UI` |
-| `Core.lua` | État de session, commandes du jeu selon la version, outils | `ns.state`, `ns.GetCount/GetInfo/GetIcon/NumSlots/ItemLink`, `ns.Print`, `ns.WarnOnce`, `ns.SafeCall`, `ns.TryQuietly`, `ns.ContainsAny`, `ns.Trim`, `ns.Joined`, `ns.InfoVersion` |
+| `Config.lua` | Appelle `ns.SelectLocale()`, puis les réglages : icônes, délais, versions de données, constantes sacs/banque, catégories d'objets, dimensions de la fenêtre | `ns.MACRO_ORDER`, `ns.ICON`, `ns.DELAY` (dont `recheck`), `ns.MIN_EFFECT_LEN`, `ns.DEFAULT_XP_PERCENT`, `ns.MACRO_PLACEHOLDER`, `ns.DB_FORMAT`, `ns.MACRO_MIGRATION`, `ns.ITEM`, `ns.UI` |
+| `Core.lua` | État de session, commandes du jeu selon la version, outils | `ns.state`, `ns.GetCount/GetInfo/GetIcon/NumSlots/ItemLink`, `ns.GetItemSpell/GetSpellDescription` + `ns.HAS_SPELL_TEXT`, `ns.Print`, `ns.WarnOnce`, `ns.SafeCall`, `ns.TryQuietly`, `ns.TryGet`, `ns.AsList`, `ns.ContainsAny`, `ns.Trim`, `ns.Joined`, `ns.InfoVersion` |
 | `Parse.lua` | Lecture du texte des infobulles, d'après `ns.TXT`. **Fonctions pures** (ne modifient rien). `what` = `"life"`, `"mana"` ou `"bandage"` | `ns.Gains`, `ns.Mentions`, `ns.AmountText`, `ns.ShortBonus`, `ns.BuffKeyOf`, `ns.ClassifyItem` |
 | `DB.lua` | Sauvegarde `EasyFoodDB` et ses migrations | `ns.InitDB` |
-| `Scan.lua` | Lecture des sacs (+ banque si ouverte), cache des infobulles, enregistrement des buffs connus | `ns.TooltipLines`, `ns.ScanBags` |
+| `Scan.lua` | Lecture des sacs (+ banque si ouverte), cache des infobulles, enregistrement des buffs connus | `ns.TooltipLines`, `ns.ScanBags` (locales : `MergeBuffKey`, `KnownBuffKey`, `CheckHiddenBuff`) |
 | `Buffs.lua` | Buff par défaut, quantités sacs/banque, rappels, message de la macro EasyFood | `ns.ChooseDefaultBuff`, `ns.CountsFor`, `ns.StartReminder`, `ns.StopReminder`, `ns.Message` |
-| `Macros.lua` | Création/mise à jour des macros, nettoyage des anciennes | `ns.FindGlobalMacro`, `ns.MigrateMacros`, `ns.UpdateMacros` |
+| `Macros.lua` | Création/mise à jour des macros, nettoyage des anciennes | `ns.FindGlobalMacro`, `ns.MigrateMacros`, `ns.SetCurrentLists`, `ns.UpdateMacros` |
 | `Update.lua` | **Seule entrée de mise à jour** (regroupée) | `ns.RequestUpdate`, `ns.Update` |
 | `ActionBar.lua` | Infobulle de nos macros (hook `GameTooltip:SetAction`) et compteur total sur les cases | `ns.RefreshCounts` |
 | `ChoiceUI.lua` | Fenêtre de choix du buff (3 lignes, barre de défilement faite main) | `ns.OpenChoiceUI`, `ns.RefreshOpenUI`, `ns.ToggleChoiceUI` |
 | `Options.lua` | Bouton de la minimap (déplaçable), page Options > AddOns | `ns.CreateMinimapButton`, `ns.CreateSettingsPanel` |
-| `Commands.lua` | `/easyfood`, diagnostic, dump, **`EasyFoodAPI`** (seul global, appelé par la macro) | `ns.Diagnostic` |
+| `Commands.lua` | `/easyfood`, diagnostic, dump, **`EasyFoodAPI`** (seul global : `Message` appelé par la macro, `Update` pour un autre addon ou une macro du joueur) | `ns.Diagnostic` |
 | `Events.lua` | Table « événement → fonction », chargé en dernier | — |
 
 ### Déroulement d'une mise à jour
@@ -131,12 +147,14 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
   └─ ns.RequestUpdate(délai)        regroupe les demandes (un seul scan)
        └─ ns.Update()               rien en combat (state.afterCombat) ; rien avant PLAYER_LOGIN (state.ready)
             ├─ ns.ScanBags()        pour chaque objet : CachedLines → ns.ClassifyItem → listes triées
+            │                       food/drink → CheckHiddenBuff (pas de cache pour elles)
             │                       nourritures à buff → RegisterBuffFood (MergeBuffKey) → EasyFoodDB
             ├─ objets pas chargés ? → réessai chaque seconde, 20 s max (ns.DELAY.loadTimeout), puis on fait avec
             ├─ ns.ChooseDefaultBuff, ns.CountsFor, ns.MigrateMacros
             ├─ nourriture du buff choisi absente → ns.StartReminder + ns.OpenChoiceUI(true)
             ├─ ns.UpdateMacros      SetMacro compare avec le vrai corps (GetMacroInfo) avant d'éditer
-            └─ ns.RefreshCounts, ns.RefreshOpenUI
+            ├─ ns.RefreshCounts, ns.RefreshOpenUI
+            └─ 1re fois de la session : relectures de contrôle à 10 s et 30 s (ns.DELAY.recheck)
 ```
 
 ### Classement d'un objet (`ns.ClassifyItem`)
@@ -145,6 +163,8 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 2. « passez au moins » ou « bien nourri » → `buff` (texte du buff = `BuffLabel`).
 3. « familier » → ignoré. Puis : pierre de soins (nom) → `heal` ; bandage → `band` ; potion → `mana` ou `heal` ; alcool → ignoré ;
    rend de la vie + « mang » (ou catégorie nourriture sans mana) → `food` ; rend du mana → `drink`.
+4. `food` avec une durée en minutes (`TXT.duration`, ex. Fruit solaire béni, Lait de poule) → `buff`. Pas les
+   boissons, exprès (eau de source d'Alterac).
 Les objets de la banque ne servent qu'à compter les nourritures à buff.
 
 ### Sauvegarde `EasyFoodDB` (par personnage), format 3
@@ -176,6 +196,8 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   `ns.WarnOnce` (une fois par session). Jamais de `pcall` muet.
 - **Messages** : `ns.Print` (préfixe vert « EasyFood : »).
 - Toute modification passe par `ns.RequestUpdate`, jamais d'appel direct à `ns.ScanBags` depuis l'interface.
+  Exception voulue : `ns.Diagnostic` (`/easyfood maj`) appelle `ns.Update` directement pour afficher le résultat
+  tout de suite.
 - `find(mot, 1, true)` (recherche simple) pour les mots ; les motifs Lua seulement quand c'est voulu.
 - Toujours prévoir un repli quand une commande du jeu peut manquer selon la version.
 
@@ -186,7 +208,12 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   GET_ITEM_INFO_RECEIVED relance seulement pour les objets attendus (`scan.missingIds`).
 - **Effet d'un consommable chargé après l'objet** : au lancement, l'objet est connu (`GetItemInfo` répond) mais
   sa ligne « Utiliser : … » manque encore. Ne jamais garder en cache une telle infobulle (`HasUseEffect` dans
-  `Scan.lua`) ; réessayer pendant `DELAY.loadTimeout` par objet (`state.firstSeen`).
+  `Scan.lua`) ; réessayer pendant `DELAY.loadTimeout` par objet (`state.firstSeen`). « Chargé » = du texte après
+  « Utiliser : » (`MIN_EFFECT_LEN`), **pas forcément un chiffre** : l'alcool n'en a pas (sinon 20 s d'attente).
+- **Nourriture à buff lue comme nourriture simple** (signalé par Levie, non reproduit ; cause supposée : lecture
+  au lancement sans la phrase « Si vous passez au moins… »). Garde-fous dans `Scan.lua`, à ne pas retirer :
+  pas de cache d'infobulle pour `food`/`drink`, et `CheckHiddenBuff` (texte du sort de l'objet +
+  `EasyFoodDB.ids`). `GetItemSpell` ou `GetSpellDescription` global manque sur Forever (replis `C_Item` / `C_Spell`).
 - **Infobulle lue incomplète** → même objet sous deux buffs (doublon). `MergeBuffKey` garde la clé la plus longue.
 - **`GetActionInfo` renvoie parfois un numéro de sort/objet** pour une macro : identifier nos macros par
   `GetActionText` (nom), jamais par ce numéro.
@@ -201,6 +228,14 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 - **Espagnol du Mexique** : formulations différentes de l'Espagne (« Si lo haces durante al menos… obtendrás »)
   → listes dans `atLeastFull` et `bonus`.
 - « nourri » est aussi dans « nourriture » → chercher « bien nourri ».
+- **Anglais : ne jamais chercher « eat » seul** (« gr**eat**er », « s**eat**ed ») → « while eating ».
+- **Bonus des buffs** : « bonus de N **à** », « N **aux** », « N **%** » (fr) ; es « ganarás / obtendrás /
+  recibirás » ; bonus en % dans toutes les langues. Ne jamais changer la 1re formulation de `bonus` ni l'ordre
+  (les clés sauvegardées en dépendent) ; ajouter les nouvelles après. Le buff choisi suit l'objet vers la clé la
+  plus longue (`MergeBuffKey`).
+- **« 5 % » français** : espace insécable → toujours `TXT.normalize` avant un motif (cf. `ChooseDefaultBuff`).
+- **Potions mixtes vie + mana** : ne pas ajouter « et de {W} » à `mention` en français : la potion de sommeil
+  sans rêve (« le buveur ») deviendrait une boisson.
 - L'infobulle d'une **recette** contient celle du plat → exclure les recettes.
 - **Alcool** classé « nourriture & boissons » mais ne rend rien → exclu.
 - **Macros non modifiables en combat** → `state.afterCombat`, mise à jour à PLAYER_REGEN_ENABLED.
@@ -209,6 +244,12 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 ## Limites connues (choix de conception, à ne changer que sur demande)
 
 - Les macros de personnage portant le nom d'une de nos macros sont supprimées (une fois).
+- Une macro **générale** portant un de nos noms est reprise par EasyFood ; si son contenu n'a pas notre forme
+  (`LooksOurs` dans `Macros.lua`), il est affiché une fois dans le chat.
+- Le nettoyage « Mange » / « Boit » / « BienNourri » ne se fait que si la macro « BienNourri » existe encore.
+- Un objet enregistré une fois comme nourriture à buff (`EasyFoodDB.ids`) ne redevient jamais nourriture simple.
+- Potion de régénération majeure : rangée en potion de mana en français et en espagnol (ES).
+- Consommables des champs de bataille : classés comme les autres (choix des auteurs, ne pas les exclure).
 - La nourriture à buff n'est jamais utilisée par la macro Nourriture.
 - Tous les réglages sont par personnage (y compris la position du bouton de la minimap).
 - La fenêtre de choix s'ouvre toute seule s'il manque la nourriture du buff choisi.
@@ -227,6 +268,11 @@ Noms écartés pendant la recherche : Provisions, Provisioner, Snack Bar, AutoFe
 Larder, Pantry, Rations, FeastKeeper (refusés).
 
 ## Idées en attente (à reprendre plus tard, ne pas faire sans demande)
+
+- **Banque principale** (revue du 01/12/2026) : vérifier en jeu, banque ouverte, `/dump C_TooltipInfo.GetBagItem(-1, 1)`.
+  Si rien ne revient, une nourriture à buff inconnue rangée dans les emplacements principaux n'est pas découverte ;
+  prévoir une lecture par le lien (`GetHyperlink`) dans `TooltipLines`.
+- **Version 1.0.1** à publier avec les corrections du 01/12/2026 (entrée `CHANGELOG-EN.md`, étiquette `v1.0.1`).
 
 - **Langues officielles de WoW Forever pas encore gérées** : russe (ruRU), coréen (koKR), chinois traditionnel
   (zhTW). Textes à relever sur `https://nether.wowhead.com/forever/<ru|ko|tw>/tooltip/item/<id>`.

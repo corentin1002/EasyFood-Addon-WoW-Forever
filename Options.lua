@@ -139,7 +139,7 @@ function ns.CreateSettingsPanel()
   }
   local lines = {}
   for _, c in ipairs(commands) do
-    lines[#lines + 1] = "|cffffd100" .. c[1] .. "|r : " .. c[2]
+    lines[#lines + 1] = "|cffffd100" .. c[1] .. "|r" .. L.listSep .. c[2]
   end
   local help = p:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   help:SetPoint("TOPLEFT", cmdTitle, "BOTTOMLEFT", 0, -8)

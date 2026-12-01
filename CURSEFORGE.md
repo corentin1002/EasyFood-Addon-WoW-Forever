@@ -83,6 +83,8 @@ something is not recognized in your language, please report it in the comments w
 
 - Only items in your bags are used; items in your bank are only counted.
 - The counter on the action button works with the default action bars (not with Bartender or ElvUI).
+- If you already have a general macro with one of these names, EasyFood takes it over; its previous content is
+  printed in chat once so you can recreate it under another name.
 
 ### Feedback
 

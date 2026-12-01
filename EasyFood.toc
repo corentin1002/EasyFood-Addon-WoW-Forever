@@ -8,6 +8,7 @@
 ## Notes-esES: Mantiene al día tus macros de comida, bebida, pociones, piedra de salud y vendas, y tu comida con bufo.
 ## Notes-esMX: Mantiene al día tus macros de comida, bebida, pociones, piedra de salud y vendas, y tu comida con bufo.
 ## Notes-ptBR: Mantém atualizadas suas macros de comida, bebida, poções, pedra de vida e bandagens, e sua comida com bônus.
+## Notes-ptPT: Mantém atualizadas suas macros de comida, bebida, poções, pedra de vida e bandagens, e sua comida com bônus.
 ## SavedVariablesPerCharacter: EasyFoodDB
 
 # Ordre de chargement : langues, puis reglages et outils, evenements en dernier

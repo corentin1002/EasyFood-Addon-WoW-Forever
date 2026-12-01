@@ -30,7 +30,7 @@ end
 local NBSP, NNBSP, THIN = "\194\160", "\226\128\175", "\226\128\137"
 
 -- Choisit la langue d'après le client du jeu ; appelé au début de Config.lua, une fois toutes les langues
--- chargées. Remplit ns.LOCALE, ns.MACRO, ns.TXT, ns.L.
+-- chargées. Remplit ns.MACRO, ns.TXT, ns.L.
 function ns.SelectLocale()
   local client = (GetLocale and GetLocale()) or "enUS"
   local key = ns.DEFAULT_LOCALE
@@ -40,9 +40,13 @@ function ns.SelectLocale()
     end
   end
   local chosen, fallback = ns.LOCALES[key], ns.LOCALES[ns.DEFAULT_LOCALE]
-  ns.LOCALE = key
-  ns.MACRO = setmetatable(chosen.MACRO, { __index = fallback.MACRO })
-  ns.L = setmetatable(chosen.L, { __index = fallback.L })
+  ns.MACRO, ns.L = chosen.MACRO, chosen.L
+  -- repli sur l'anglais pour un texte manquant (pas pour l'anglais lui-même : une table ne peut pas être
+  -- son propre repli, le jeu afficherait une erreur au lieu de "rien")
+  if chosen ~= fallback then
+    setmetatable(ns.MACRO, { __index = fallback.MACRO })
+    setmetatable(ns.L, { __index = fallback.L })
+  end
   local TXT = chosen.TXT
   ns.TXT = TXT
 

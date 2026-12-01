@@ -1,0 +1,349 @@
+-- EasyFood : faux environnement WoW pour les tests (hors du jeu).
+-- Charge le VRAI code de l'addon (fichiers listés dans EasyFood.toc) dans un environnement isolé, avec des
+-- sacs, des infobulles, des macros, une horloge et des événements simulés. Lua 5.1 (comme le jeu) : LuaJIT.
+--
+--   local W = require("wow")
+--   local game = W.new({ lang = "fr" })            -- langue des infobulles et du client
+--   game:addToBags(5527, 4)                         -- objet (numéro) et quantité
+--   game:login()                                    -- PLAYER_LOGIN + attente de la 1re mise à jour
+--   game:macro("Nourriture")                        -- contenu de la macro, ou nil
+--   game:bagsChanged()                              -- BAG_UPDATE_DELAYED + mise à jour
+--
+-- Les objets viennent de tests/fixtures.lua (vraies infobulles WoW Forever, voir tests/tools).
+local W = {}
+
+local FIXTURES = dofile("tests/fixtures.lua")
+W.FIXTURES = FIXTURES
+
+-- Codes du client (GetLocale) et texte "Prix de vente" du jeu, par langue de fixtures
+local CLIENT = { fr = "frFR", en = "enUS", de = "deDE", es = "esES", mx = "esMX", pt = "ptBR" }
+local SELL = { fr = "Prix de vente", en = "Sell Price", de = "Verkaufspreis", es = "Precio de venta",
+  mx = "Precio de venta", pt = "Preço de venda" }
+W.LANGS = { "fr", "en", "de", "es", "mx", "pt" }
+
+-- Fichiers du jeu, dans l'ordre du .toc
+local function TocFiles()
+  local files = {}
+  for line in io.lines("EasyFood.toc") do
+    line = line:gsub("\r", "")
+    if line:match("%.lua$") and not line:match("^#") then files[#files + 1] = (line:gsub("\\", "/")) end
+  end
+  return files
+end
+
+-- Objet "fourre-tout" pour les cadres du jeu : toute méthode inconnue existe et ne fait rien
+local function NewFrame(game, name)
+  local f = { scripts = {}, events = {} }
+  function f:RegisterEvent(e) self.events[e] = true end
+  function f:UnregisterEvent(e) self.events[e] = nil end
+  function f:SetScript(k, fn) self.scripts[k] = fn end
+  function f:GetScript(k) return self.scripts[k] end
+  function f:NumLines() return 0 end
+  function f:GetName() return name end
+  setmetatable(f, { __index = function() return function() return nil end end })
+  game.frames[#game.frames + 1] = f
+  return f
+end
+
+function W.new(opts)
+  opts = opts or {}
+  local game = {
+    lang = opts.lang or "fr",
+    now = 1000,         -- horloge (GetTime)
+    timers = {},        -- { t, fn, ticker }
+    frames = {},
+    chat = {},          -- tout ce qui a été affiché (print)
+    bags = {},          -- bags[bag][slot] = { id, count }
+    items = {},         -- objets connus : id -> { name, sub, class, lines, spell, loaded }
+    acc = {},           -- macros générales { name, icon, body }
+    char = {},          -- macros de personnage
+    combat = false,
+    edits = 0,          -- nombre de EditMacro/CreateMacro réussis
+    openedChoice = 0,   -- nombre d'ouvertures automatiques de la fenêtre de choix
+  }
+  local fx = FIXTURES[game.lang] or error("langue inconnue : " .. tostring(game.lang))
+  game.fixture = fx
+  local spellApi = opts.spellApi or "forever" -- "forever" (C_Item/C_Spell), "classic" (globaux), "none"
+
+  -- Objets : copie des fixtures de la langue (modifiables par test)
+  for id, it in pairs(fx.items) do
+    local lines = {}
+    for i, l in ipairs(it.lines) do lines[i] = l end
+    game.items[id] = { name = it.name, sub = it.sub, class = 0, lines = lines, spell = it.spell, loaded = true }
+  end
+
+  local env = setmetatable({}, { __index = _G })
+  env._G = env
+  game.env = env
+
+  ------------------------------------------------------------ outils
+  local function ItemId(x)
+    if type(x) == "number" then return x end
+    if type(x) == "string" then return tonumber(x) or tonumber(x:match("item:(%d+)")) end
+  end
+  local function Link(id)
+    local it = game.items[id]
+    return string.format("|cffffffff|Hitem:%d::::::::|h[%s]|h|r", id, it and it.name or "?")
+  end
+  local function Count(id, withBank)
+    local n = 0
+    for bag, slots in pairs(game.bags) do
+      local isBank = bag == -1 or bag > 4
+      if withBank or not isBank then
+        for _, s in pairs(slots) do if s.id == id then n = n + s.count end end
+      end
+    end
+    return n
+  end
+
+  ------------------------------------------------------------ jeu : langue, version, divers
+  env.GetLocale = function() return CLIENT[game.lang] end
+  env.ITEM_SPELL_TRIGGER_ONUSE = fx.use
+  env.SELL_PRICE = SELL[game.lang]
+  env.GetBuildInfo = function() return "1.60.1", "71139", "Nov 1 2026", 16001 end
+  env.MAX_ACCOUNT_MACROS, env.NUM_BAG_SLOTS, env.BANK_CONTAINER, env.NUM_BANKBAGSLOTS = 120, 4, -1, 7
+  env.print = function(...)
+    local t = {}
+    for i = 1, select("#", ...) do t[#t + 1] = tostring((select(i, ...))) end
+    game.chat[#game.chat + 1] = table.concat(t, " ")
+    if opts.verbose then print("    [chat] " .. game.chat[#game.chat]) end
+  end
+  env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
+  env.hooksecurefunc = function() end
+  env.InCombatLockdown = function() return game.combat end
+  env.GetTime = function() return game.now end
+  env.CreateFrame = function(_, name) local f = NewFrame(game, name); if name then env[name] = f end; return f end
+  env.UIParent = NewFrame(game, "UIParent")
+  env.GameTooltip = NewFrame(game, "GameTooltip")
+  env.Minimap = NewFrame(game, "Minimap")
+  env.SlashCmdList = {}
+
+  ------------------------------------------------------------ horloge
+  env.C_Timer = {
+    After = function(delay, fn) game.timers[#game.timers + 1] = { t = game.now + delay, fn = fn } end,
+    NewTicker = function(interval, fn, iterations)
+      local ticker = { left = iterations or math.huge }
+      function ticker:Cancel() self.cancelled = true end
+      local function tick()
+        if ticker.cancelled then return end
+        fn(ticker)
+        ticker.left = ticker.left - 1
+        if ticker.left > 0 then env.C_Timer.After(interval, tick) end
+      end
+      env.C_Timer.After(interval, tick)
+      return ticker
+    end,
+  }
+
+  ------------------------------------------------------------ objets et sacs
+  env.GetItemInfo = function(x)
+    local id = ItemId(x)
+    local it = id and game.items[id]
+    if not it or not it.loaded then return nil end
+    return it.name, Link(id), 1, 10, 1, "Consumable", "", 20, "", 134400, 1, it.class, it.sub
+  end
+  env.GetItemCount = function(x, withBank) return Count(ItemId(x), withBank) end
+  env.GetItemIcon = function(x) return 130000 + (ItemId(x) or 0) end
+  local function NumSlots(bag)
+    if bag == 0 then return 16 end
+    if bag >= 1 and bag <= 4 then return game.bags[bag] and 16 or 0 end
+    if bag == -1 then return 24 end
+    return game.bags[bag] and 16 or 0
+  end
+  local function ItemLink(bag, slot)
+    local s = game.bags[bag] and game.bags[bag][slot]
+    return s and Link(s.id) or nil
+  end
+  env.C_Container = { GetContainerNumSlots = NumSlots, GetContainerItemLink = ItemLink }
+  env.C_TooltipInfo = {
+    GetBagItem = function(bag, slot)
+      local s = game.bags[bag] and game.bags[bag][slot]
+      if not s then return nil end
+      local it = game.items[s.id]
+      local data = { lines = {} }
+      if it.loaded then
+        for _, l in ipairs(it.lines) do data.lines[#data.lines + 1] = { leftText = l } end
+      end
+      return data
+    end,
+  }
+
+  -- Texte de l'effet par le sort de l'objet. Sur WoW Forever, un des deux noms globaux manque.
+  local function ItemSpell(x)
+    local id = ItemId(x)
+    local it = id and game.items[id]
+    if not (it and it.loaded and it.spell) then return nil end
+    return "Spell" .. id, 900000 + id
+  end
+  local function SpellText(spellID)
+    local it = game.items[spellID - 900000]
+    return it and (it.spellText or it.spell) or ""
+  end
+  if spellApi == "classic" then
+    env.GetItemSpell, env.GetSpellDescription = ItemSpell, SpellText
+  elseif spellApi == "forever" then
+    env.C_Item = { GetItemSpell = ItemSpell }
+    env.C_Spell = { GetSpellDescription = SpellText }
+  end
+
+  ------------------------------------------------------------ macros
+  local MAXACC = 120
+  local function Find(name)
+    for i, m in ipairs(game.acc) do if m.name == name then return i end end
+    for i, m in ipairs(game.char) do if m.name == name then return MAXACC + i end end
+    return 0
+  end
+  local function At(i)
+    if i > MAXACC then return game.char[i - MAXACC] end
+    return game.acc[i]
+  end
+  env.GetMacroIndexByName = Find
+  env.GetNumMacros = function() return #game.acc, #game.char end
+  env.GetMacroInfo = function(i)
+    local m = At(i)
+    if m then return m.name, m.icon, m.body end
+  end
+  env.EditMacro = function(i, name, icon, body)
+    local m = At(i) or error("EditMacro : pas de macro " .. tostring(i))
+    if game.failEdit then error("EditMacro refusé (test)") end
+    m.name, m.icon, m.body = name or m.name, icon or m.icon, body or m.body
+    game.edits = game.edits + 1
+    return i
+  end
+  env.CreateMacro = function(name, icon, body, perChar)
+    if perChar then
+      table.insert(game.char, { name = name, icon = icon, body = body })
+      return MAXACC + #game.char
+    end
+    if #game.acc >= MAXACC then error("trop de macros") end
+    table.insert(game.acc, { name = name, icon = icon, body = body })
+    game.edits = game.edits + 1
+    return #game.acc
+  end
+  env.DeleteMacro = function(i)
+    if i > MAXACC then table.remove(game.char, i - MAXACC) else table.remove(game.acc, i) end
+  end
+
+  ------------------------------------------------------------ chargement du vrai code
+  game.ns = {}
+  for _, file in ipairs(TocFiles()) do
+    local chunk = assert(loadfile(file))
+    setfenv(chunk, env)
+    chunk("EasyFood", game.ns)
+  end
+  -- interface graphique : pas testée ici (cadres, minimap, page d'options)
+  local ns = game.ns
+  ns.CreateSettingsPanel = function() end
+  ns.CreateMinimapButton = function() end
+  ns.OpenChoiceUI = function() game.openedChoice = game.openedChoice + 1 end
+  ns.RefreshOpenUI = function() end
+  ns.ToggleChoiceUI = function() end
+
+  env.EasyFoodDB = opts.db
+
+  return setmetatable(game, { __index = W })
+end
+
+------------------------------------------------------------ actions du test
+
+-- Avance l'horloge et lance les minuteries arrivées à échéance, dans l'ordre
+function W:advance(seconds)
+  local target = self.now + seconds
+  while true do
+    local best
+    for i, tm in ipairs(self.timers) do
+      if tm.t <= target and (not best or tm.t < self.timers[best].t) then best = i end
+    end
+    if not best then break end
+    local tm = table.remove(self.timers, best)
+    self.now = math.max(self.now, tm.t)
+    tm.fn()
+  end
+  self.now = target
+end
+
+-- Envoie un événement du jeu à l'addon
+function W:fire(event, ...)
+  for _, f in ipairs(self.frames) do
+    if f.events[event] and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
+  end
+end
+
+-- Met un objet dans le premier emplacement libre des sacs (bag 0 à 4), ou de la banque (bank = true)
+function W:addToBags(id, count, bank)
+  assert(self.items[id], "objet absent des fixtures (" .. self.lang .. ") : " .. tostring(id))
+  local list = bank and { -1 } or { 0, 1, 2, 3, 4 }
+  for _, bag in ipairs(list) do
+    self.bags[bag] = self.bags[bag] or {}
+    local max = bag == -1 and 24 or 16
+    for slot = 1, max do
+      if not self.bags[bag][slot] then
+        self.bags[bag][slot] = { id = id, count = count or 1 }
+        return
+      end
+    end
+  end
+  error("sacs pleins")
+end
+
+function W:removeFromBags(id)
+  for _, slots in pairs(self.bags) do
+    for slot, s in pairs(slots) do if s.id == id then slots[slot] = nil end end
+  end
+end
+
+-- Objet de test fabriqué à la main (ex. recette)
+function W:defineItem(id, def)
+  def.loaded = def.loaded ~= false
+  def.class = def.class or 0
+  self.items[id] = def
+end
+
+-- Connexion : PLAYER_LOGIN puis attente de la 1re mise à jour (3 s après la connexion)
+function W:login(wait)
+  self:fire("PLAYER_LOGIN")
+  self:advance(wait or 3.5)
+end
+
+-- Changement dans les sacs
+function W:bagsChanged()
+  self:fire("BAG_UPDATE_DELAYED")
+  self:advance(0.5)
+end
+
+-- Contenu d'une macro générale (ou nil)
+function W:macro(name)
+  for _, m in ipairs(self.acc) do if m.name == name then return m.body end end
+  return nil
+end
+
+function W:addMacro(name, body, perChar)
+  local list = perChar and self.char or self.acc
+  list[#list + 1] = { name = name, icon = 134400, body = body }
+end
+
+-- Lignes du chat qui contiennent ce texte (recherche simple)
+function W:chatWith(text)
+  local n = 0
+  for _, l in ipairs(self.chat) do if l:find(text, 1, true) then n = n + 1 end end
+  return n
+end
+
+-- Infobulle (lignes) telle que l'addon la lit, pour ns.ClassifyItem
+function W:lines(id)
+  local out = {}
+  for _, l in ipairs(self.items[id].lines) do out[#out + 1] = { orig = l, low = l:lower() } end
+  return out
+end
+
+function W:info(id)
+  return { self.env.GetItemInfo(id) }
+end
+
+-- Classement d'un objet par le vrai code (ns.ClassifyItem)
+function W:classify(id)
+  local it = self.items[id]
+  return self.ns.ClassifyItem(self:lines(id), self:info(id), it.name)
+end
+
+return W

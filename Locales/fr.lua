@@ -53,7 +53,11 @@ ns.RegisterLocale("fr", {
     words      = { life = { "vie" }, mana = { "mana" }, bandage = { "vie" } },
 
     -- Résumé du buff : "bonus de 5 à l'Endurance pendant 15 min. L'expérience ... augmentée de 5 %."
-    bonus      = "[Bb]onus de (%d+) à (.-) pendant", -- 1re capture : valeur, 2e : caractéristique
+    -- 1re capture : valeur, 2e : caractéristique. La 1re formulation doit rester en premier (clés sauvegardées).
+    bonus      = { "[Bb]onus de (%d+) à (.-) pendant",
+                   "[Bb]onus de (%d+) aux (.-) pendant",      -- "bonus de 22 aux dégâts des sorts"
+                   "[Bb]onus de (%d+ %%) aux (.-) pendant",   -- "bonus de 1 % aux chances de coup critique"
+                   "[Bb]onus de (%d+ %%) à (.-) pendant" },   -- "bonus de 15 % à la vitesse de déplacement"
     articles   = { "^l'", "^la ", "^le ", "^les " },
     duration   = "pendant (%d+ min)",
     xp         = "expérience.-(%d+) ?%%",
@@ -64,6 +68,7 @@ ns.RegisterLocale("fr", {
 
   L = {
     errorFmt        = "erreur (%s) : %s",
+    listSep         = " : ",                  -- entre un titre et sa liste ("... : Bisque")
     apiChanged      = "les commandes des sacs ont changé dans cette version du jeu (%s, interface %s). À modifier dans Core.lua : les lignes 'ns.NumSlots' et 'ns.ItemLink'.",
 
     missingBase     = "il te manque la nourriture du buff choisi",
@@ -76,6 +81,7 @@ ns.RegisterLocale("fr", {
     editFailed      = "impossible de modifier la macro « %s » (%s).",
     created         = "macro « %s » créée dans l'onglet général.",
     createFailed    = "impossible de créer la macro « %s » (%s). Tu as peut-être trop de macros : supprime-en une, puis /reload.",
+    macroTaken      = "la macro « %s » existait déjà avec un autre contenu : EasyFood l'utilise maintenant. Ancien contenu (à recopier dans une macro d'un autre nom si tu veux le garder) :",
     -- sans apostrophe : ces textes vont dans une macro /run print('...')
     emptyFood       = "Plus de nourriture dans tes sacs.",
     emptyDrink      = "Plus de boisson dans tes sacs.",
@@ -130,6 +136,9 @@ ns.RegisterLocale("fr", {
     diagMacroOk     = "  macro %s : dans l'onglet général",
     diagMacroMissing = "  macro %s : ABSENTE",
     diagSilent      = "  souci ignoré : %s",
+    diagSpellOn     = "  vérification par le sort de l'objet : active",
+    diagSpellOff    = "  vérification par le sort de l'objet : indisponible dans cette version du jeu",
+    diagHidden      = "  nourriture à buff rattrapée (%s) : %s",
     dumpItem        = "dump : %s",
     dumpNothing     = "dump : rien à afficher (aucune nourriture à buff, toutes les valeurs sont lues).",
     notReady        = "pas encore prêt, réessaie dans quelques secondes.",

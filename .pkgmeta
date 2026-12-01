@@ -15,6 +15,7 @@ ignore:
   - CHANGELOG.md
   - CURSEFORGE.md
   - Media
+  - tests
   - .gitignore
   - .gitattributes
   - .pkgmeta

@@ -2,6 +2,16 @@
 local _, ns = ...
 local state, L = ns.state, ns.L
 
+-- Pourcentage d'expérience donné par un buff (nombre), ou nil. Le texte est normalisé : en français,
+-- "5 %" a une espace insécable que le motif ne reconnaîtrait pas.
+local function XpPercent(label)
+  local low = ns.TXT.normalize(label):lower()
+  if not ns.ContainsAny(low, ns.TXT.experience) then return nil end
+  local pct
+  for _, p in ipairs(ns.AsList(ns.TXT.xp)) do pct = pct or low:match(p) end
+  return tonumber(pct)
+end
+
 -- Premier lancement : choisit le buff +5 % d'expérience dont tu as le plus de nourriture
 function ns.ChooseDefaultBuff(scan)
   local db = EasyFoodDB
@@ -9,8 +19,7 @@ function ns.ChooseDefaultBuff(scan)
   local bestKey, bestCount
   for key, label in pairs(db.known) do
     local list = scan.buffLists[key]
-    local l = label:lower()
-    if list and ns.ContainsAny(l, ns.TXT.experience) and l:find("5 ?%%") then
+    if list and XpPercent(label) == ns.DEFAULT_XP_PERCENT then
       local n = 0
       for _, it in ipairs(list) do n = n + (ns.GetCount(it.id) or 0) end
       if not bestKey or n > bestCount or (n == bestCount and key < bestKey) then
@@ -58,7 +67,7 @@ local function MissingText()
   local bonus, foods = ChosenDescription()
   local text = L.missingBase
   if bonus ~= "" then text = text .. " (" .. bonus .. ")" end
-  if foods ~= "" then text = text .. " : " .. foods end
+  if foods ~= "" then text = text .. L.listSep .. foods end
   return text .. L.changeBuff
 end
 

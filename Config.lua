@@ -28,7 +28,17 @@ ns.DELAY = {
   loadTimeout      = 20,  -- au-delà, on met à jour avec ce qu'on a
   reminderInterval = 60,  -- rappel "il te manque la nourriture" : toutes les minutes...
   reminderRepeats  = 5,   -- ...pendant 5 minutes
+  recheck          = { 10, 30 }, -- relectures de contrôle après la 1re mise à jour de la session
 }
+
+-- Ligne "Utiliser :" suivie d'au moins ce nombre d'octets de texte = effet de l'objet chargé
+ns.MIN_EFFECT_LEN = 6
+
+-- Buff choisi tout seul au premier lancement : celui qui donne ce pourcentage d'expérience
+ns.DEFAULT_XP_PERCENT = 5
+
+-- Corps provisoire d'une macro pendant un renommage (une macro ne peut pas être vide)
+ns.MACRO_PLACEHOLDER = "/run print('EasyFood')"
 
 -- Versions des données : format de la sauvegarde, et nettoyage des anciennes macros (fait une seule fois)
 ns.DB_FORMAT = 3

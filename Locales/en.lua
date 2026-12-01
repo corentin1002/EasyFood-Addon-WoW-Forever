@@ -29,8 +29,9 @@ ns.RegisterLocale("en", {
     atLeast     = "spend at least",
     wellFed     = "well fed",
     experience  = "experience",
-    eat         = "eat",                      -- "while eating"
-    drink       = { "drink" },                -- "while drinking"
+    -- never "eat" alone: it is also in "greater" (Greater Healing Potion) and "seated"
+    eat         = "while eating",
+    drink       = { "while drinking" },
     conjured    = "conjured",
     pet         = "your pet",
     alcohol     = { "alcohol", "drunk", "tipsy" },
@@ -50,12 +51,12 @@ ns.RegisterLocale("en", {
     range      = "{N} to {N} {W}",
     single     = "{N} {W}",
     mention    = "{W}",                       -- plain search: the item talks about health / mana
-    mentionAlt = nil,                         -- Lua patterns (optional)
     -- healthstones say "life", bandages say "damage"
     words      = { life = { "health", "life" }, mana = { "mana" }, bandage = { "damage", "health" } },
 
     -- Buff summary: "... become well fed and gain 12 Stamina and Spirit for 15 min."
-    bonus      = "[Gg]ain (%d+) (.-) for",    -- 1st capture: value, 2nd: stat
+    -- also "gain 1% Critical Strike chance for 15 min"
+    bonus      = "[Gg]ain (%d+%%?) (.-) for", -- 1st capture: value, 2nd: stat
     articles   = {},
     duration   = "for (%d+ min)",
     xp         = "experience.-(%d+) ?%%",
@@ -66,6 +67,7 @@ ns.RegisterLocale("en", {
 
   L = {
     errorFmt        = "error (%s): %s",
+    listSep         = ": ",                   -- between a title and its list
     apiChanged      = "the bag functions changed in this game version (%s, interface %s). Fix in Core.lua: the 'ns.NumSlots' and 'ns.ItemLink' lines.",
 
     missingBase     = "you are missing the food for the chosen buff",
@@ -78,6 +80,7 @@ ns.RegisterLocale("en", {
     editFailed      = "could not edit macro \"%s\" (%s).",
     created         = "macro \"%s\" created in the general tab.",
     createFailed    = "could not create macro \"%s\" (%s). You may have too many macros: delete one, then /reload.",
+    macroTaken      = "macro \"%s\" already existed with different content: EasyFood now uses it. Old content (copy it into a macro with another name if you want to keep it):",
     -- no apostrophe: these texts go into a /run print('...') macro
     emptyFood       = "No more food in your bags.",
     emptyDrink      = "No more drinks in your bags.",
@@ -132,6 +135,9 @@ ns.RegisterLocale("en", {
     diagMacroOk     = "  macro %s: in the general tab",
     diagMacroMissing = "  macro %s: MISSING",
     diagSilent      = "  ignored issue: %s",
+    diagSpellOn     = "  item spell check: active",
+    diagSpellOff    = "  item spell check: not available in this game version",
+    diagHidden      = "  buff food caught (%s): %s",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nothing to show (no buff food, all values read).",
     notReady        = "not ready yet, try again in a few seconds.",

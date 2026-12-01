@@ -29,31 +29,42 @@ function ns.MigrateMacros()
     end
   end
 
-  -- "Mange" est remplacée par "Nourriture"
-  local idx = FindGlobalMacro("Mange")
-  if idx ~= 0 then DeleteMacro(idx) end
+  -- Nettoyage hérité de l'ancien addon BienNourri : seulement si sa macro "BienNourri" existe encore
+  -- (preuve d'une mise à niveau : il la créait toujours). Un nouveau joueur garde ses macros "Mange", "Boit".
+  if FindGlobalMacro("BienNourri") ~= 0 then
+    -- "Mange" est remplacée par "Nourriture"
+    local idx = FindGlobalMacro("Mange")
+    if idx ~= 0 then DeleteMacro(idx) end
 
-  -- "Boit" est renommée "Boisson" : elle reste à sa place sur ta barre d'action
-  idx = FindGlobalMacro("Boit")
-  if idx ~= 0 then
-    if FindGlobalMacro(MACRO.drink) == 0 then
-      ns.TryQuietly("rename Boit", EditMacro, idx, MACRO.drink, ICON.drink, "/run print('EasyFood')")
-    else
-      DeleteMacro(idx)
+    -- "Boit" est renommée "Boisson" : elle reste à sa place sur ta barre d'action
+    idx = FindGlobalMacro("Boit")
+    if idx ~= 0 then
+      if FindGlobalMacro(MACRO.drink) == 0 then
+        ns.TryQuietly("rename Boit", EditMacro, idx, MACRO.drink, ICON.drink, ns.MACRO_PLACEHOLDER)
+      else
+        DeleteMacro(idx)
+      end
     end
-  end
 
-  -- l'addon s'appelait "BienNourri" : sa macro "BienNourri" est renommée (elle reste sur ta barre d'action)
-  idx = FindGlobalMacro("BienNourri")
-  if idx ~= 0 and MACRO.buff ~= "BienNourri" then
-    if FindGlobalMacro(MACRO.buff) == 0 then
-      ns.TryQuietly("rename BienNourri", EditMacro, idx, MACRO.buff, ICON.buff, "/run print('EasyFood')")
-    else
-      DeleteMacro(idx)
+    -- l'addon s'appelait "BienNourri" : sa macro "BienNourri" est renommée (elle reste sur ta barre d'action)
+    idx = FindGlobalMacro("BienNourri")
+    if idx ~= 0 and MACRO.buff ~= "BienNourri" then
+      if FindGlobalMacro(MACRO.buff) == 0 then
+        ns.TryQuietly("rename BienNourri", EditMacro, idx, MACRO.buff, ICON.buff, ns.MACRO_PLACEHOLDER)
+      else
+        DeleteMacro(idx)
+      end
     end
   end
 
   db.macroMigration = ns.MACRO_MIGRATION
+end
+
+-- Le contenu ressemble-t-il à une macro écrite par l'addon (ou par son ancienne version) ?
+local function LooksOurs(body)
+  body = ns.Trim(body or "")
+  return body == "" or body:find("item:%d+") ~= nil or body:find("EasyFoodAPI", 1, true) ~= nil
+    or body:find("BienNourri", 1, true) ~= nil or body:find("^/run print%('") ~= nil
 end
 
 -- Crée ou met à jour une macro de l'onglet général
@@ -64,10 +75,18 @@ local function SetMacro(name, icon, body)
     -- L'icône ne se relit pas de façon fiable (nom ou numéro) : on compare avec la dernière posée.
     local _, _, currentBody = GetMacroInfo(idx)
     if ns.Trim(currentBody or "") == ns.Trim(body) and state.lastIcon[name] == icon then return end
+    -- une macro du joueur porte déjà ce nom : on la reprend, mais on affiche son ancien contenu pour qu'il
+    -- puisse la recréer sous un autre nom. Affiché seulement si l'écriture a marché (ensuite le contenu est
+    -- le nôtre : le message ne revient pas).
+    local foreign = not LooksOurs(currentBody)
     local ok, err = pcall(EditMacro, idx, name, icon, body)
     if not ok then ok, err = pcall(EditMacro, idx, name, ICON.question, body) end
     if ok then
       state.lastIcon[name] = icon
+      if foreign then
+        ns.Print(string.format(ns.L.macroTaken, name))
+        for line in (currentBody or ""):gmatch("[^\n]+") do print("   " .. line) end
+      end
     else
       ns.WarnOnce("edit " .. name, string.format(ns.L.editFailed, name, tostring(err)))
     end

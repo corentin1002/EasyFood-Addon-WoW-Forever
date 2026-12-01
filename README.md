@@ -22,6 +22,8 @@ no item names to type, nothing to configure.
 Drag the macros onto your action bar once; they update themselves whenever your bags change.
 Hover a macro to see the items it will use, in order, with how many you have and what they restore.
 The number on the button is the total of all those items.
+If you already have a general macro with one of these names, EasyFood takes it over; its previous content is
+printed in chat once so you can recreate it under another name.
 
 - Choice window for the "well fed" buff: `/easyfood`, or left-click the minimap button.
 - Settings: Options > AddOns > EasyFood, or right-click the minimap button.

@@ -36,6 +36,9 @@ function ns.Diagnostic()
   for _, n in ipairs(ns.MACRO_ORDER) do
     print(string.format(ns.FindGlobalMacro(n) ~= 0 and L.diagMacroOk or L.diagMacroMissing, n))
   end
+  print(ns.HAS_SPELL_TEXT and L.diagSpellOn or L.diagSpellOff)
+  -- nourritures à buff lues une fois comme nourriture simple, puis rattrapées (why = "spell" ou "saved")
+  for _, h in pairs(state.hiddenBuffs) do print(string.format(L.diagHidden, h.why, h.name)) end
   for _, e in ipairs(state.silentErrors) do print(string.format(L.diagSilent, e)) end
 end
 

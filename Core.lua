@@ -7,6 +7,13 @@ ns.GetInfo  = GetItemInfo or (C_Item and C_Item.GetItemInfo) or function() retur
 ns.GetIcon  = GetItemIcon or (C_Item and C_Item.GetItemIconByID) or function() return nil end
 ns.NumSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
 ns.ItemLink = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
+-- Texte de l'effet d'un objet par son sort (vérification d'appoint, voir CheckHiddenBuff dans Scan.lua).
+-- Sur WoW Forever, un des deux noms globaux manque : on prend la version C_Item / C_Spell.
+local itemSpell = GetItemSpell or (C_Item and C_Item.GetItemSpell)
+local spellText = GetSpellDescription or (C_Spell and C_Spell.GetSpellDescription)
+ns.HAS_SPELL_TEXT = (itemSpell and spellText) and true or false
+ns.GetItemSpell = itemSpell or function() return nil end
+ns.GetSpellDescription = spellText or function() return nil end
 
 -- État de la session (rien de tout ça n'est sauvegardé)
 ns.state = {
@@ -22,6 +29,9 @@ ns.state = {
   lastIcon        = {},    -- dernière icône posée sur chaque macro
   warned          = {},    -- messages d'erreur déjà affichés cette session
   silentErrors    = {},    -- erreurs sans gravité, affichées par /easyfood maj
+  silentSeen      = {},    -- les mêmes, pour ne pas les noter deux fois
+  hiddenBuffs     = {},    -- nourritures à buff lues comme nourriture simple, puis rattrapées (diagnostic)
+  recheckPlanned  = false, -- relectures de contrôle déjà programmées pour cette session
   tipCache        = {},    -- infobulles déjà lues, par numéro d'objet
   firstSeen       = {},    -- numéro d'objet -> quand on a vu son infobulle sans effet chargé pour la 1re fois
   wasMissing      = false, -- la nourriture du buff choisi manquait au dernier passage
@@ -49,11 +59,26 @@ function ns.SafeCall(what, fn, ...)
   return ok
 end
 
+-- Note une erreur sans gravité pour /easyfood maj (une seule fois chacune)
+local function NoteSilent(msg)
+  if state.silentSeen[msg] then return end
+  state.silentSeen[msg] = true
+  table.insert(state.silentErrors, msg)
+end
+
 -- Comme pcall, mais garde l'erreur pour /easyfood maj au lieu de l'ignorer
 function ns.TryQuietly(what, fn, ...)
   local ok, err = pcall(fn, ...)
-  if not ok then table.insert(state.silentErrors, what .. " : " .. tostring(err)) end
+  if not ok then NoteSilent(what .. " : " .. tostring(err)) end
   return ok
+end
+
+-- Comme TryQuietly, mais renvoie le résultat de fn (le premier), ou nil en cas d'erreur
+function ns.TryGet(what, fn, ...)
+  local ok, res = pcall(fn, ...)
+  if ok then return res end
+  NoteSilent(what .. " : " .. tostring(res))
+  return nil
 end
 
 -- Un réglage de langue peut être un texte ou une liste de textes : on renvoie toujours une liste

@@ -47,13 +47,13 @@ ns.RegisterLocale("de", {
     range      = "{N} bis {N} punkt%(e%) {W}",
     single     = { "{N} punkt%(e%) {W}", "{N} {W}" },   -- Trinken: "insgesamt 151 Mana"
     mention    = { "punkt(e) {W}", "{W} wieder her" },
-    mentionAlt = nil,
     words      = { life = { "gesundheit", "leben" }, mana = { "mana" }, bandage = { "schaden", "gesundheit" } },
 
     -- "erhaltet 15 Min. lang 5 Ausdauer." (ältere Form: "2 Punkt(e) Ausdauer und Willenskraft")
-    bonus      = "[Ee]rhaltet %d+ [Mm]in%. lang (%d+) ([^%.]+)",
-    articles   = { "^[Pp]unkt%(e%) " },
-    duration   = "(%d+ min)%. lang",
+    -- auch Prozent: "erhaltet 15 Min. lang 1% kritische Trefferchance"
+    bonus      = "[Ee]rhaltet %d+ [Mm]in%. lang (%d+%%?) ([^%.]+)",
+    articles   = { "^[Pp]unkt%(e%) ", "^[Pp]unkte " },
+    duration   = { "(%d+ min)%. lang", "für (%d+ min)" },   -- "für 10 Min." (Sonnenfrucht)
     xp         = "erfahrung.-(%d+) ?%%",
     xpFormat   = "+%s%% Erfahrung",
     intro      = "werdet ihr satt und ",
@@ -62,6 +62,7 @@ ns.RegisterLocale("de", {
 
   L = {
     errorFmt        = "Fehler (%s): %s",
+    listSep         = ": ",
     apiChanged      = "die Taschen-Funktionen haben sich in dieser Spielversion geändert (%s, Interface %s). In Core.lua anpassen: die Zeilen 'ns.NumSlots' und 'ns.ItemLink'.",
 
     missingBase     = "dir fehlt das Essen für den gewählten Buff",
@@ -74,6 +75,7 @@ ns.RegisterLocale("de", {
     editFailed      = "Makro \"%s\" konnte nicht geändert werden (%s).",
     created         = "Makro \"%s\" im allgemeinen Reiter erstellt.",
     createFailed    = "Makro \"%s\" konnte nicht erstellt werden (%s). Vielleicht hast du zu viele Makros: lösche eins, dann /reload.",
+    macroTaken      = "das Makro \"%s\" gab es schon mit anderem Inhalt: EasyFood benutzt es jetzt. Alter Inhalt (in ein Makro mit anderem Namen kopieren, wenn du ihn behalten willst):",
     emptyFood       = "Kein Essen mehr in deinen Taschen.",
     emptyDrink      = "Keine Getränke mehr in deinen Taschen.",
     emptyFoodDrink  = "Weder Essen noch Getränke in deinen Taschen.",
@@ -127,6 +129,9 @@ ns.RegisterLocale("de", {
     diagMacroOk     = "  Makro %s: im allgemeinen Reiter",
     diagMacroMissing = "  Makro %s: FEHLT",
     diagSilent      = "  ignoriertes Problem: %s",
+    diagSpellOn     = "  Prüfung über den Gegenstandszauber: aktiv",
+    diagSpellOff    = "  Prüfung über den Gegenstandszauber: in dieser Spielversion nicht verfügbar",
+    diagHidden      = "  Buff-Essen abgefangen (%s): %s",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nichts anzuzeigen (kein Buff-Essen, alle Werte gelesen).",
     notReady        = "noch nicht bereit, versuche es in ein paar Sekunden erneut.",

@@ -7,6 +7,92 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/12/2026 — « Rédige des tests pour simuler »
+
+- Nouveau dossier `tests\` : une simulation du jeu (sacs, infobulles, macros, horloge, combat) qui fait tourner
+  le vrai code de l'addon, avec les vraies infobulles WoW Forever de ~60 objets dans les 6 langues.
+- Une centaine de vérifications : classement de chaque objet dans chaque langue, clés des buffs déjà
+  sauvegardées (ne doivent pas changer), contenu des 7 macros, retour de Levie (nourriture à buff lue de
+  travers), chargement au lancement, alcool, combat, macros déjà existantes, mise à niveau depuis BienNourri,
+  sauvegarde, diagnostic.
+- À lancer avec LuaJIT (`luajit tests/run.lua`). Aucun changement de l'addon lui-même : le dossier `tests` n'est
+  ni copié dans le jeu, ni dans le zip, ni dans le paquet publié (`.pkgmeta`).
+- Lancés le 01/12/2026 : **394 tests réussis**. Les 7 échecs du premier lancement venaient des tests eux-mêmes
+  (le Calmar grillé et la Perche fumée donnent le même buff sur WoW Forever ; quantités égales dans un
+  scénario), pas de l'addon. Contrôle : en remettant exprès deux anciens bugs (« eat » en anglais, « 5 % » en
+  français), 8 tests échouent ; ils repassent une fois le code remis.
+
+## 01/12/2026 — Revue complète du code (Claude Fable), corrections faites par Claude Opus
+
+Revue de tout le code par une 2e IA, plan de correction validé par Matsu. Pas de changement du format de la
+sauvegarde ni du nettoyage des macros. **Pas encore testé en jeu.** `.toc` modifié : **relancer WoW**.
+
+**Bugs corrigés**
+- **Le buff par défaut n'était jamais choisi tout seul en français** (nouveau personnage). Cause : le jeu écrit
+  « 5 % » avec une espace insécable, que la recherche ne reconnaissait pas. Le texte est maintenant normalisé, et
+  le pourcentage lu comme un nombre (« 15 % » n'est plus pris pour « 5 % »).
+- **Anglais : « Greater Healing Potion » était prise pour de la nourriture** (et « Greater Mana Potion » ignorée).
+  Cause : l'addon cherchait « eat », qui est aussi dans « gr**eat**er ». Il cherche maintenant « while eating » /
+  « while drinking ».
+- **Des buffs différents s'affichaient sur une seule ligne** « +5 % d'expérience » dans la fenêtre de choix.
+  Cause : certains bonus n'étaient pas lus (fr « bonus de 22 **aux** dégâts des sorts », « bonus de 1 % aux
+  chances de coup critique » ; es « recibirás… » ; bonus en % dans toutes les langues). Ils sont lus maintenant.
+  Le buff choisi suit tout seul la nourriture vers sa ligne complète : la macro EasyFood mange la même chose
+  qu'avant. L'ancienne ligne fusionnée peut rester un moment dans la fenêtre (« aucun dans tes sacs »).
+- **20 s d'attente à chaque connexion avec de l'alcool dans les sacs** (macros pas mises à jour pendant ce
+  temps). Cause : l'addon croyait l'objet « pas encore chargé » parce que son effet n'a pas de chiffre. Un effet
+  « Utiliser : … » avec du texte suffit maintenant.
+
+**Sécurités ajoutées**
+- Nourriture à buff (retour de Levie, voir l'entrée suivante) : 2 relectures des sacs, 10 s et 30 s après la
+  connexion ; `/easyfood maj` dit si la vérification par le sort de l'objet est active, et liste les nourritures
+  à buff « rattrapées » (preuve que le bug s'est produit).
+- **Nourritures à buff écrites autrement** (Fruit solaire béni, Lait de poule) : une nourriture dont l'effet
+  dure des minutes est rangée avec les nourritures à buff, plus jamais dans Nourriture. Pas les boissons, exprès
+  (l'eau de source d'Alterac reste une boisson).
+- **Macro du joueur qui porte déjà un de nos noms** (ex. « Bandage ») : EasyFood la reprend toujours, mais
+  affiche une fois son ancien contenu dans le chat pour qu'on puisse le recréer sous un autre nom.
+- Les macros « Mange », « Boit » ne sont supprimées / renommées que si la macro « BienNourri » de l'ancien addon
+  existe encore : un nouveau joueur garde les siennes.
+- Erreurs sans gravité : plus d'erreur perdue en silence, chacune notée une fois pour `/easyfood maj` ; la
+  fenêtre de choix ne peut plus bloquer la mise à jour des macros.
+
+**Nettoyage** : textes et réglages sortis du code vers `Config.lua` et les fichiers de langue (séparateur « : »,
+5 % par défaut, corps provisoire des macros), code inutile retiré (`ns.LOCALE`, `mentionAlt = nil`), note
+portugais du Portugal dans le `.toc`, « Punkte » retiré des bonus allemands.
+
+**Pas changé, exprès** : consommables des champs de bataille (choix des auteurs) ; potion de régénération
+majeure rangée en potion de mana en français et en espagnol (elle rend bien du mana).
+
+## 01/12/2026 — Retour de Levie : « la macro Nourriture (ou Mange et boit) mange parfois une nourriture à buff »
+
+Constaté : avec une nourriture à buff choisie (puissance d'attaque + 5 % d'expérience), la macro Nourriture ou
+Mange et boit mangeait parfois une **autre nourriture à buff** des sacs (ex. +10 Endurance, 841 points de vie),
+ce qui remplaçait le buff « Bien nourri » voulu.
+
+- **Cause (hypothèse, le bug n'a pas été reproduit)** : au lancement du jeu, l'infobulle d'une nourriture à buff
+  peut être lue une fois **sans** sa phrase « Si vous passez au moins 10 s à manger… Bien nourri » (sur WoW
+  Forever, l'effet de ces objets est fait de plusieurs sorts, chargés à part). L'addon voyait alors une
+  nourriture simple, **gardait cette lecture en mémoire pour toute la session** et la mettait dans la macro
+  Nourriture. Le bug n'arrive que s'il n'y a pas de nourriture simple moins puissante dans les sacs (la macro
+  prend la moins puissante d'abord), d'où le « parfois ».
+- **Changement** : les macros Nourriture et Mange et boit n'utilisent plus que de la nourriture **sans** buff
+  « Bien nourri » :
+  1. l'infobulle d'une nourriture ou boisson simple **n'est plus gardée en mémoire** : elle est relue à chaque
+     passage, donc une mauvaise lecture est corrigée au passage suivant (changement dans les sacs) ;
+  2. un objet déjà vu une fois comme nourriture à buff (il est dans la sauvegarde) n'est plus jamais pris pour
+     une nourriture simple ;
+  3. l'addon relit aussi le texte de l'effet dans le sort de l'objet ; s'il parle du buff, l'objet est rangé avec
+     les nourritures à buff (vérification d'appoint : `GetItemSpell` ou `GetSpellDescription` manque sur WoW
+     Forever, l'addon passe alors par `C_Item` / `C_Spell` s'ils existent, sinon il saute cette vérification).
+- Côté code : `Scan.lua` (`CheckHiddenBuff`, `KnownBuffKey`, `UseSpellText`, plus de cache pour `food`/`drink`),
+  `Core.lua` (`ns.GetItemSpell`, `ns.GetSpellDescription`, avec repli si la commande manque). Pas de changement
+  de la sauvegarde.
+- Revue du problème et de la solution faite par une 2e IA (Claude Fable) : elle a conseillé le point 1.
+- **Testé en jeu par Matsu (01/12/2026)** : les macros marchent toujours. La disparition du bug reste à
+  confirmer par Levie (Matsu ne l'a jamais eu). Si Levie a encore l'ancien addon BienNourri activé, le désactiver : les deux
+  écriraient les mêmes macros.
+
 ## 30/11/2026 — « Ajoute la licence MIT au nom de Levie & Matsu »
 
 - L'addon est sous **licence MIT** (fichier `LICENSE`, © 2026 Levie & Matsu) : chacun peut l'utiliser, le

@@ -48,10 +48,9 @@ ns.RegisterLocale("pt", {
     range      = "{N} para {N} pontos de {W}",
     single     = { "{N} pontos de {W}", "{N} de {W}" },
     mention    = "de {W}",
-    mentionAlt = nil,
     words      = { life = { "vida" }, mana = { "mana" }, bandage = { "vida" } },
 
-    bonus      = { "[Oo]bterá (%d+) de (.-) por", "[Gg]anhará (%d+) de (.-) por" },
+    bonus      = { "[Oo]bterá (%d+%%?) de (.-) por", "[Gg]anhará (%d+%%?) de (.-) por" },
     articles   = {},
     duration   = "por (%d+ min)",
     xp         = "experiência.-(%d+) ?%%",
@@ -62,6 +61,7 @@ ns.RegisterLocale("pt", {
 
   L = {
     errorFmt        = "erro (%s): %s",
+    listSep         = ": ",
     apiChanged      = "as funções das bolsas mudaram nesta versão do jogo (%s, interface %s). Alterar em Core.lua: as linhas 'ns.NumSlots' e 'ns.ItemLink'.",
 
     missingBase     = "está faltando a comida do bônus escolhido",
@@ -74,6 +74,7 @@ ns.RegisterLocale("pt", {
     editFailed      = "não foi possível alterar a macro \"%s\" (%s).",
     created         = "macro \"%s\" criada na aba geral.",
     createFailed    = "não foi possível criar a macro \"%s\" (%s). Talvez você tenha macros demais: apague uma e depois /reload.",
+    macroTaken      = "a macro \"%s\" já existia com outro conteúdo: o EasyFood passa a usá-la. Conteúdo anterior (copie para uma macro com outro nome se quiser guardá-lo):",
     emptyFood       = "Sem comida nas suas bolsas.",
     emptyDrink      = "Sem bebida nas suas bolsas.",
     emptyFoodDrink  = "Sem comida nem bebida nas suas bolsas.",
@@ -127,6 +128,9 @@ ns.RegisterLocale("pt", {
     diagMacroOk     = "  macro %s: na aba geral",
     diagMacroMissing = "  macro %s: AUSENTE",
     diagSilent      = "  problema ignorado: %s",
+    diagSpellOn     = "  verificação pelo feitiço do item: ativa",
+    diagSpellOff    = "  verificação pelo feitiço do item: indisponível nesta versão do jogo",
+    diagHidden      = "  comida com bônus detectada (%s): %s",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nada para mostrar (nenhuma comida com bônus, todos os valores lidos).",
     notReady        = "ainda não está pronto, tente de novo em alguns segundos.",

@@ -1,0 +1,498 @@
+-- EasyFood : tests hors du jeu. Simulent le jeu (sacs, infobulles réelles, macros, horloge) et vérifient
+-- le comportement du VRAI code de l'addon.
+--
+-- Lancer depuis le dossier de l'addon :   luajit tests/run.lua          (ou : luajit tests/run.lua -v)
+-- Il faut un Lua 5.1 comme le jeu : LuaJIT (winget install DEVCOM.LuaJIT).
+--
+-- Chaque test affiche OK ou ÉCHEC avec la raison ; le code de sortie vaut 1 s'il y a un échec.
+local W = dofile("tests/wow.lua")
+local VERBOSE = arg and arg[1] == "-v"
+
+------------------------------------------------------------ mini outil de test
+local passed, failed, current = 0, 0, nil
+local failures = {}
+
+local function fail(msg, level)
+  error({ msg = msg }, (level or 1) + 1)
+end
+local function show(v)
+  if type(v) == "string" then return string.format("%q", v) end
+  return tostring(v)
+end
+local function eq(got, want, what)
+  if got ~= want then fail((what and (what .. " : ") or "") .. "obtenu " .. show(got) .. ", attendu " .. show(want), 2) end
+end
+local function ok(cond, what)
+  if not cond then fail(what or "condition fausse", 2) end
+end
+local function has(text, part, what)
+  if type(text) ~= "string" or not text:find(part, 1, true) then
+    fail((what and (what .. " : ") or "") .. show(text) .. " ne contient pas " .. show(part), 2)
+  end
+end
+local function hasnt(text, part, what)
+  if type(text) == "string" and text:find(part, 1, true) then
+    fail((what and (what .. " : ") or "") .. show(text) .. " contient " .. show(part), 2)
+  end
+end
+
+local function test(name, fn)
+  current = name
+  local okRun, err = xpcall(fn, function(e)
+    if type(e) == "table" and e.msg then return e.msg end
+    return tostring(e) .. "\n" .. debug.traceback("", 2)
+  end)
+  if okRun then
+    passed = passed + 1
+    if VERBOSE then print("  OK     " .. name) end
+  else
+    failed = failed + 1
+    failures[#failures + 1] = name
+    print("  ÉCHEC  " .. name .. "\n         " .. tostring(err):gsub("\n", "\n         "))
+  end
+end
+
+local function section(title) print("\n== " .. title) end
+
+-- Nouvelle partie simulée
+local function Game(lang, opts)
+  opts = opts or {}
+  opts.lang = lang
+  opts.verbose = VERBOSE and opts.verbose
+  return W.new(opts)
+end
+
+-- Ce qu'il y a dans les fixtures pour une langue
+local function Has(lang, id) return W.FIXTURES[lang] and W.FIXTURES[lang].items[id] ~= nil end
+
+------------------------------------------------------------ données attendues
+
+-- Classement attendu, le même dans toutes les langues (objets sans ambiguïté)
+local KIND = {
+  -- nourriture à buff "bien nourri" (dont l'objet du retour de Levie : 6038)
+  [5527] = "buff", [6038] = "buff", [3728] = "buff", [1082] = "buff", [16971] = "buff", [13931] = "buff",
+  [13928] = "buff", [13929] = "buff", [18254] = "buff", [21217] = "buff", [20452] = "buff", [12215] = "buff",
+  [21023] = "buff", [17197] = "buff", [17198] = "buff",
+  -- nourriture à buff sans la phrase habituelle (règle "durée en minutes")
+  [13810] = "buff",
+  -- nourriture simple (dont invoquée)
+  [117] = "food", [4599] = "food", [8952] = "food", [4540] = "food", [2287] = "food", [7228] = "food",
+  [1113] = "food", [8075] = "food",
+  -- boissons (les boissons à buff restent des boissons, exprès)
+  [1179] = "drink", [1205] = "drink", [1645] = "drink", [8079] = "drink", [19300] = "drink",
+  [13813] = "drink", [19318] = "drink",
+  -- potions, pierres de soins, bandages
+  [118] = "heal", [858] = "heal", [929] = "heal", [1710] = "heal", [13446] = "heal", [18839] = "heal",
+  [2455] = "mana", [3385] = "mana", [6149] = "mana", [13444] = "mana",
+  [5512] = "heal", [5509] = "heal", [9421] = "heal",
+  [1251] = "band", [6450] = "band", [14530] = "band",
+  -- ignorés : alcool, potions sans vie ni mana, objet qui ne rend rien
+  [2593] = "none", [2894] = "none", [17402] = "none", [21114] = "none", [3823] = "none", [5633] = "none",
+  [2633] = "none", [12217] = "none",
+}
+
+-- Buffs dont le bonus n'est pas chiffré dans certaines langues (fêtes) : pas de contrôle du bonus
+local BONUS_UNREAD_OK = { [17197] = true, [17198] = true, [13810] = true }
+
+------------------------------------------------------------ 1. classement, toutes langues
+section("Classement des objets (vraies infobulles WoW Forever, 6 langues)")
+
+for _, lang in ipairs(W.LANGS) do
+  local game = Game(lang)
+  for id, want in pairs(KIND) do
+    if Has(lang, id) then
+      test(lang .. " : " .. game.items[id].name .. " (" .. id .. ") -> " .. want, function()
+        local item = game:classify(id)
+        eq(item and item.kind or "none", want, "classement")
+      end)
+    end
+  end
+
+  -- règles de sécurité sur TOUS les objets des fixtures
+  test(lang .. " : aucune nourriture à buff ni potion dans Nourriture/Boisson", function()
+    for id, it in pairs(game.items) do
+      local item = game:classify(id)
+      local kind = item and item.kind
+      if kind == "food" or kind == "drink" then
+        ok(it.sub ~= 1, it.name .. " (" .. id .. ") est une potion classée " .. kind)
+        ok(it.sub ~= 7, it.name .. " (" .. id .. ") est un bandage classé " .. kind)
+        local txt = table.concat(it.lines, " "):lower()
+        local TXT = game.ns.TXT
+        ok(not (game.ns.ContainsAny(txt, TXT.atLeast) or game.ns.ContainsAny(txt, TXT.wellFed)),
+          it.name .. " (" .. id .. ") parle du buff mais est classé " .. kind)
+      end
+    end
+  end)
+
+  test(lang .. " : chaque nourriture à buff a un bonus lu (pas seulement l'expérience)", function()
+    for id, it in pairs(game.items) do
+      local item = game:classify(id)
+      if item and item.kind == "buff" and not BONUS_UNREAD_OK[id] then
+        local bonus = game.ns.ShortBonus(item.label)
+        ok(#bonus >= 1, it.name .. " : aucun bonus")
+        local first = bonus[1]:lower()
+        ok(not first:find(game.ns.TXT.experience, 1, true),
+          it.name .. " (" .. id .. ") : seul le bonus d'expérience est lu -> clé " .. game.ns.BuffKeyOf(item.label))
+        ok(bonus.duration ~= nil, it.name .. " (" .. id .. ") : durée non lue")
+      end
+    end
+  end)
+
+  test(lang .. " : buffs différents = clés différentes", function()
+    local seen = {}
+    -- (pas 13929 : la Perche fumée donne le même buff que le Calmar grillé 13928 sur WoW Forever)
+    for _, id in ipairs({ 5527, 6038, 3728, 1082, 13928, 13931, 18254, 21217, 20452 }) do
+      if Has(lang, id) then
+        local key = game.ns.BuffKeyOf(game:classify(id).label)
+        for other, k in pairs(seen) do
+          -- 5527 (+5 endurance) et 6038 (+10 endurance) diffèrent par la valeur : clés différentes aussi
+          ok(k ~= key, game.items[id].name .. " et " .. game.items[other].name .. " ont la même clé : " .. key)
+        end
+        seen[id] = key
+      end
+    end
+  end)
+
+  test(lang .. " : objets invoqués reconnus (mage)", function()
+    for _, id in ipairs({ 1113, 8075, 8079 }) do
+      if Has(lang, id) then ok(game:classify(id).conjured, game.items[id].name .. " non reconnu comme invoqué") end
+    end
+    ok(not game:classify(117).conjured, "Viande séchée prise pour un objet invoqué")
+  end)
+
+  test(lang .. " : quantités lues (vie, mana, bandage)", function()
+    eq(game:classify(117).life, "59", "nourriture 117")
+    eq(game:classify(118).life, "70-90", "potion 118")
+    eq(game:classify(2455).mana, "140-180", "potion de mana 2455")
+    eq(game:classify(1179).mana, "437", "boisson 1179")
+    eq(game:classify(1251).life, "66", "bandage 1251")
+    eq(game:classify(5512).life, "120", "pierre de soins 5512")
+  end)
+
+  test(lang .. " : noms de macros de 16 octets au plus", function()
+    for k, n in pairs(game.ns.MACRO) do ok(#n <= 16, k .. " : « " .. n .. " » fait " .. #n .. " octets") end
+  end)
+end
+
+------------------------------------------------------------ 2. français : clés déjà sauvegardées (ne doivent pas bouger)
+section("Clés des buffs (français) : identiques aux sauvegardes existantes")
+
+test("fr : clé de la Bisque / Palourdes gobelines inchangée", function()
+  local g = Game("fr")
+  eq(g.ns.BuffKeyOf(g:classify(5527).label), "+5 endurance | +5 % d'expérience | 15 min")
+end)
+test("fr : clé du Goulash inchangée", function()
+  local g = Game("fr")
+  eq(g.ns.BuffKeyOf(g:classify(1082).label), "+3 intelligence | +5 % d'expérience | 15 min")
+end)
+test("fr : clé de la Surprise de palourdes (ancien texte) inchangée", function()
+  local g = Game("fr")
+  eq(g.ns.BuffKeyOf(g:classify(16971).label), "+12 endurance et à l'esprit | 15 min")
+end)
+test("fr : bonus « aux » et en % lus", function()
+  local g = Game("fr")
+  for _, id in ipairs({ 13928, 13929, 13931, 18254, 21217, 20452 }) do
+    if Has("fr", id) then
+      local key = g.ns.BuffKeyOf(g:classify(id).label)
+      ok(key ~= "+5 % d'expérience | 15 min", g.items[id].name .. " : bonus non lu")
+      ok(key:sub(1, 1) == "+" and not key:find("^%+5 %% d'exp"), g.items[id].name .. " : clé " .. key)
+    end
+  end
+end)
+
+------------------------------------------------------------ 3. scénarios complets (macros)
+section("Scénarios en jeu simulés (français)")
+
+local function Standard()
+  local g = Game("fr")
+  g:addToBags(117, 3)    -- viande séchée (59 PV)
+  g:addToBags(4599, 1)   -- jambonneau (1338 PV)
+  g:addToBags(1113, 2)   -- pain invoqué
+  g:addToBags(1179, 4)   -- lait glacé
+  g:addToBags(118, 2)    -- potion de soins mineure
+  g:addToBags(5512, 1)   -- pierre de soins mineure
+  g:addToBags(1251, 5)   -- bandage en lin
+  g:addToBags(5527, 4)   -- nourriture à buff +5 endurance
+  return g
+end
+
+test("connexion : les 7 macros sont créées et correctes", function()
+  local g = Standard()
+  g:login()
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:5527", "EasyFood")
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:1113", "Nourriture (invoquée d'abord)")
+  eq(g:macro("Boisson"), "#showtooltip\n/use item:1179", "Boisson")
+  eq(g:macro("Mange et boit"), "#showtooltip\n/use item:1113\n/use item:1179", "Mange et boit")
+  eq(g:macro("Potion de soins"), "#showtooltip\n/use item:5512", "Potion de soins (pierre d'abord)")
+  has(g:macro("Potion de mana"), "/run print(", "Potion de mana vide")
+  eq(g:macro("Bandage"), "#showtooltip\n/use [@target,help,nodead][@player] item:1251", "Bandage")
+  eq(g:chatWith("erreur"), 0, "erreurs dans le chat")
+end)
+
+test("buff par défaut choisi tout seul en français (+5 % d'expérience)", function()
+  local g = Standard()
+  g:login()
+  eq(g.env.EasyFoodDB.buff, "+5 endurance | +5 % d'expérience | 15 min")
+  ok(g.env.EasyFoodDB.buffInit, "buffInit")
+end)
+
+test("tri : la moins puissante d'abord, puis la moins nombreuse", function()
+  local g = Game("fr")
+  g:addToBags(4599, 1)
+  g:addToBags(117, 3)
+  g:login()
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:117")
+end)
+
+test("nourriture à buff jamais dans Nourriture / Mange et boit", function()
+  local g = Game("fr")
+  g:addToBags(5527, 5)
+  g:addToBags(6038, 5)
+  g:login()
+  has(g:macro("Nourriture"), "/run print(", "Nourriture doit être vide")
+  hasnt(g:macro("Mange et boit"), "item:6038", "Mange et boit")
+end)
+
+------------------------------------------------------------ 4. retour de Levie : infobulle lue sans la phrase du buff
+section("Retour de Levie : nourriture à buff lue comme nourriture simple")
+
+-- Infobulle tronquée de l'Ardeur de palourde géante : seulement "Rend 841 points de vie ... mangez."
+local function Truncate(g, id)
+  local it = g.items[id]
+  it.fullLines = it.lines
+  local cut = {}
+  for i, l in ipairs(it.lines) do
+    local pos = l:find(" Si vous passez", 1, true)
+    cut[i] = pos and l:sub(1, pos - 1) or l
+  end
+  it.lines = cut
+end
+local function Restore(g, id) g.items[id].lines = g.items[id].fullLines end
+
+test("objet déjà connu comme nourriture à buff (sauvegarde) : rattrapé", function()
+  local g = Game("fr", { spellApi = "none" })
+  g:addToBags(5527, 10)          -- la plus nombreuse : choisie comme buff par défaut
+  g:addToBags(6038, 5)
+  g:login()                      -- 1re connexion : bien lu, enregistré
+  local g2 = Game("fr", { spellApi = "none", db = g.env.EasyFoodDB })
+  g2:addToBags(5527, 5)
+  g2:addToBags(6038, 5)
+  Truncate(g2, 6038)
+  g2:login()
+  has(g2:macro("Nourriture"), "/run print(", "Nourriture ne doit pas prendre 6038")
+  eq(g2:macro("EasyFood"), "#showtooltip\n/use item:5527", "EasyFood")
+  eq(g2.ns.state.hiddenBuffs[6038] and g2.ns.state.hiddenBuffs[6038].why, "saved", "trace pour /easyfood maj")
+end)
+
+test("objet jamais vu, texte du sort disponible : rattrapé", function()
+  local g = Game("fr", { spellApi = "forever" })
+  g:addToBags(5527, 5)
+  g:addToBags(6038, 5)
+  Truncate(g, 6038)
+  g:login()
+  has(g:macro("Nourriture"), "/run print(", "Nourriture ne doit pas prendre 6038")
+  eq(g.ns.state.hiddenBuffs[6038] and g.ns.state.hiddenBuffs[6038].why, "spell", "trace")
+  ok(g.env.EasyFoodDB.ids["+10 endurance | +5 % d'expérience | 15 min"], "6038 enregistré sous son buff")
+end)
+
+test("même chose avec les anciens noms globaux (GetItemSpell)", function()
+  local g = Game("fr", { spellApi = "classic" })
+  g:addToBags(6038, 5)
+  Truncate(g, 6038)
+  g:login()
+  has(g:macro("Nourriture"), "/run print(")
+end)
+
+test("objet jamais vu, sans texte du sort : corrigé par la relecture de 10 s", function()
+  local g = Game("fr", { spellApi = "none" })
+  g:addToBags(6038, 5)
+  Truncate(g, 6038)
+  g:login()
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:6038", "1re lecture fausse (attendu, rien pour la corriger)")
+  Restore(g, 6038)               -- le jeu finit de charger le texte
+  g:advance(10)                  -- relecture de contrôle, sans changement dans les sacs
+  has(g:macro("Nourriture"), "/run print(", "Nourriture après la relecture")
+end)
+
+------------------------------------------------------------ 5. chargement au lancement
+section("Chargement des objets au lancement")
+
+test("alcool dans les sacs : pas d'attente de 20 s", function()
+  local g = Game("fr")
+  g:addToBags(117, 2)
+  g:addToBags(2593, 1)            -- Flacon de Tawny : effet sans chiffre
+  g:login()
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:117", "macros écrites dès la 1re mise à jour")
+end)
+
+test("objet pas encore chargé : on attend, puis on écrit les macros", function()
+  local g = Game("fr")
+  g:addToBags(117, 2)
+  g.items[117].loaded = false
+  g:login()
+  eq(g:macro("Nourriture"), nil, "pas de macro tant que l'objet manque")
+  g.items[117].loaded = true
+  g:fire("GET_ITEM_INFO_RECEIVED", 117)
+  g:advance(2)
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:117")
+end)
+
+test("objet jamais chargé : au bout de 20 s, on fait avec", function()
+  local g = Game("fr")
+  g:addToBags(117, 2)
+  g:addToBags(1179, 2)
+  g.items[117].loaded = false
+  g:login()
+  g:advance(25)
+  eq(g:macro("Boisson"), "#showtooltip\n/use item:1179")
+end)
+
+------------------------------------------------------------ 6. combat
+section("Combat")
+
+test("en combat : rien n'est modifié, mise à jour à la fin du combat", function()
+  local g = Game("fr")
+  g:addToBags(117, 2)
+  g:login()
+  g.combat = true
+  g:addToBags(1179, 2)
+  g:bagsChanged()
+  has(g:macro("Boisson"), "/run print(", "pas de modification en combat")
+  g.combat = false
+  g:fire("PLAYER_REGEN_ENABLED")
+  g:advance(1)
+  eq(g:macro("Boisson"), "#showtooltip\n/use item:1179")
+end)
+
+------------------------------------------------------------ 7. macros existantes et nettoyage
+section("Macros déjà existantes")
+
+test("macro du joueur « Bandage » : reprise, ancien contenu affiché une fois", function()
+  local g = Game("fr")
+  g:addMacro("Bandage", "/say test")
+  g:addToBags(1251, 2)
+  g:login()
+  eq(g:macro("Bandage"), "#showtooltip\n/use [@target,help,nodead][@player] item:1251")
+  eq(g:chatWith("existait déjà"), 1, "message")
+  eq(g:chatWith("/say test"), 1, "ancien contenu affiché")
+  g:bagsChanged()
+  eq(g:chatWith("existait déjà"), 1, "pas de 2e message")
+end)
+
+test("écriture refusée par le jeu : pas de message « existait déjà »", function()
+  local g = Game("fr")
+  g:addMacro("Bandage", "/say test")
+  g:addToBags(1251, 2)
+  g.failEdit = true
+  g:login()
+  eq(g:chatWith("existait déjà"), 0)
+end)
+
+test("nouveau joueur : ses macros « Mange » et « Boit » sont gardées", function()
+  local g = Game("fr")
+  g:addMacro("Mange", "/say miam")
+  g:addMacro("Boit", "/say glou")
+  g:login()
+  eq(g:macro("Mange"), "/say miam")
+  eq(g:macro("Boit"), "/say glou")
+end)
+
+test("mise à niveau depuis BienNourri : BienNourri renommée, Mange supprimée, Boit renommée", function()
+  local g = Game("fr")
+  g:addMacro("BienNourri", "/use Bisque de tortue apaisante")
+  g:addMacro("Mange", "/use Viande séchée coriace")
+  g:addMacro("Boit", "/use Lait glacé")
+  g:addToBags(5527, 2)
+  g:login()
+  eq(g:macro("BienNourri"), nil, "BienNourri")
+  eq(g:macro("Mange"), nil, "Mange")
+  eq(g:macro("Boit"), nil, "Boit")
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:5527", "EasyFood (ancienne BienNourri)")
+  ok(g:macro("Boisson"), "Boisson (ancienne Boit)")
+end)
+
+test("macro de personnage portant un de nos noms : supprimée (une fois)", function()
+  local g = Game("fr")
+  g:addMacro("Nourriture", "/say perso", true)
+  g:login()
+  eq(#g.char, 0)
+end)
+
+------------------------------------------------------------ 8. sauvegarde
+section("Sauvegarde")
+
+test("buff choisi qui suit sa nourriture vers la clé complète", function()
+  local old = "+5 % d'expérience | 15 min"
+  local db = { format = 3, known = { [old] = "texte" }, ids = { [old] = { [13929] = true } },
+    counts = {}, buff = old, buffInit = true, macroMigration = 2 }
+  local g = Game("fr", { db = db })
+  g:addToBags(13929, 3)
+  g:login()
+  local key = g.ns.BuffKeyOf(g:classify(13929).label)
+  eq(db.buff, key, "buff choisi")
+  eq(db.known[old], nil, "ancienne clé fusionnée supprimée")
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:13929")
+end)
+
+test("sauvegarde du personnage principal (format 3) relue sans perte", function()
+  local key = "+5 endurance | +5 % d'expérience | 15 min"
+  local db = { format = 3, known = { [key] = "Si vous passez au moins 10 s à manger..." },
+    ids = { [key] = { [5527] = true, [3729] = true } }, counts = {}, buff = key, buffInit = true,
+    minimap = { angle = 349, hide = false }, macroMigration = 2 }
+  local g = Game("fr", { db = db })
+  g:addToBags(5527, 10)
+  g:login()
+  eq(db.buff, key)
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:5527")
+end)
+
+------------------------------------------------------------ 9. divers
+section("Divers")
+
+test("recette : jamais utilisée", function()
+  local g = Game("fr")
+  local bisque = g.items[5527]
+  g:defineItem(99001, { name = "Recette : Palourdes gobelines", class = 9, sub = 0,
+    lines = { "Recette : Palourdes gobelines", bisque.lines[#bisque.lines - 1] } })
+  eq(g:classify(99001), nil)
+end)
+
+test("langue anglaise : un texte manquant donne nil, pas d'erreur", function()
+  local g = Game("en")
+  eq(g.ns.L.thisKeyDoesNotExist, nil)
+end)
+
+test("toutes les langues ont les mêmes textes que l'anglais", function()
+  local en = Game("en").ns.L
+  for _, lang in ipairs(W.LANGS) do
+    local L = Game(lang).ns.L
+    for k in pairs(en) do ok(rawget(L, k) ~= nil, lang .. " : texte manquant " .. k) end
+  end
+end)
+
+test("/easyfood maj : diagnostic sans erreur", function()
+  local g = Standard()
+  g:login()
+  g.env.SlashCmdList.EASYFOOD("maj")
+  ok(g:chatWith("vérification par le sort de l'objet : active") == 1, "ligne de vérification par le sort")
+  eq(g:chatWith("erreur"), 0, "erreurs")
+end)
+
+test("macro EasyFood sans nourriture : message clair", function()
+  local g = Standard()
+  g:login()
+  g:removeFromBags(5527)
+  g:bagsChanged()
+  eq(g:macro("EasyFood"), "/run EasyFoodAPI.Message()")
+  eq(g.openedChoice, 1, "fenêtre de choix ouverte une fois")
+  g.env.EasyFoodAPI.Message()
+  ok(g:chatWith("il te manque la nourriture du buff choisi") >= 1, "message")
+end)
+
+------------------------------------------------------------ résultat
+print(string.format("\n%d tests réussis, %d échoués", passed, failed))
+if failed > 0 then
+  print("Échecs :")
+  for _, n in ipairs(failures) do print("  - " .. n) end
+  os.exit(1)
+end

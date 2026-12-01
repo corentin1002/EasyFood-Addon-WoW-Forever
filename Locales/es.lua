@@ -49,10 +49,14 @@ ns.RegisterLocale("es", {
     range      = "{N} al {N} p%. de {W}",
     single     = "{N} p%. de {W}",
     mention    = "p. de {W}",
-    mentionAlt = nil,
     words      = { life = { "salud", "vida" }, mana = { "maná" }, bandage = { "daño", "salud" } },
 
-    bonus      = { "[Gg]anarás (%d+) p%. de (.-) durante", "[Oo]btendrás (%d+) p%. de (.-) durante" },
+    -- las dos primeras deben quedar primero (no cambian las claves ya guardadas)
+    bonus      = { "[Gg]anarás (%d+) p%. de (.-) durante", "[Oo]btendrás (%d+) p%. de (.-) durante",
+                   "[Rr]ecibirás (%d+) p%. de (.-) durante",
+                   "[Oo]btendrás (%d+) p%. en (.-) durante",      -- MX: "15 p. en herboristería"
+                   "[Rr]ecibirás un (%d+%%) de (.-) durante",
+                   "[Oo]btendrás un (%d+%%) de (.-) durante" },
     articles   = {},
     duration   = "durante (%d+ min)",
     xp         = "experiencia.-(%d+) ?%%",
@@ -63,6 +67,7 @@ ns.RegisterLocale("es", {
 
   L = {
     errorFmt        = "error (%s): %s",
+    listSep         = ": ",
     apiChanged      = "las funciones de las bolsas han cambiado en esta versión del juego (%s, interfaz %s). Modificar en Core.lua: las líneas 'ns.NumSlots' y 'ns.ItemLink'.",
 
     missingBase     = "te falta la comida del bufo elegido",
@@ -75,6 +80,7 @@ ns.RegisterLocale("es", {
     editFailed      = "no se pudo modificar la macro \"%s\" (%s).",
     created         = "macro \"%s\" creada en la pestaña general.",
     createFailed    = "no se pudo crear la macro \"%s\" (%s). Quizá tienes demasiadas macros: borra una y luego /reload.",
+    macroTaken      = "la macro \"%s\" ya existía con otro contenido: EasyFood la usa ahora. Contenido anterior (cópialo en una macro con otro nombre si quieres conservarlo):",
     emptyFood       = "No queda comida en tus bolsas.",
     emptyDrink      = "No quedan bebidas en tus bolsas.",
     emptyFoodDrink  = "No queda comida ni bebida en tus bolsas.",
@@ -128,6 +134,9 @@ ns.RegisterLocale("es", {
     diagMacroOk     = "  macro %s: en la pestaña general",
     diagMacroMissing = "  macro %s: FALTA",
     diagSilent      = "  problema ignorado: %s",
+    diagSpellOn     = "  comprobación por el hechizo del objeto: activa",
+    diagSpellOff    = "  comprobación por el hechizo del objeto: no disponible en esta versión del juego",
+    diagHidden      = "  comida con bufo detectada (%s): %s",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nada que mostrar (ninguna comida con bufo, todos los valores leídos).",
     notReady        = "todavía no está listo, inténtalo de nuevo en unos segundos.",

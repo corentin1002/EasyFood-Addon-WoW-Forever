@@ -58,7 +58,7 @@ function ns.Update()
     if not state.wasMissing then
       state.wasMissing = true
       ns.StartReminder()
-      ns.OpenChoiceUI(true)
+      ns.SafeCall("ChoiceUI", ns.OpenChoiceUI, true)
     end
   else
     state.wasMissing = false
@@ -68,4 +68,13 @@ function ns.Update()
   ns.UpdateMacros(scan, buffList)
   ns.RefreshCounts()
   ns.RefreshOpenUI() -- fenêtre de choix ouverte : quantités et message "il te manque" à jour
+
+  -- Relectures de contrôle (une fois par session) : une nourriture à buff lue comme nourriture simple au
+  -- lancement est corrigée sans attendre un changement dans les sacs
+  if not state.recheckPlanned then
+    state.recheckPlanned = true
+    for _, delay in ipairs(ns.DELAY.recheck) do
+      C_Timer.After(delay, function() ns.RequestUpdate() end)
+    end
+  end
 end

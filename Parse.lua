@@ -142,6 +142,26 @@ local function BuffLabel(lines)
   return Joined(parts, "orig")
 end
 
+-- Nourriture qui donne un bonus sans la phrase habituelle (ex. Fruit solaire béni : "Augmente également votre
+-- force de 10 pendant 10 min.", Lait de poule : "Si vous passez 10 secondes à manger...") : renvoie la phrase
+-- qui contient une durée en minutes, ou nil. Une nourriture simple ne parle qu'en secondes.
+local function DurationBuffLabel(lines)
+  for _, l in ipairs(lines) do
+    local t = TXT.normalize(l.orig)
+    local low = t:lower() -- même longueur que t : les positions correspondent
+    for _, pattern in ipairs(List(TXT.duration)) do
+      local s = low:find(pattern)
+      if s then
+        -- début de la phrase : après le dernier ". " suivi d'une majuscule (pas "10 p. durante" en espagnol)
+        local start = 1
+        for pos in t:sub(1, s):gmatch("()%. %u") do start = pos + 2 end
+        return t:sub(start)
+      end
+    end
+  end
+  return nil
+end
+
 -- Classe un objet d'après son infobulle (lines), ses infos du jeu (info = { GetItemInfo(...) }) et son nom.
 -- Renvoie nil (objet ignoré), ou :
 --   { kind = "buff", label = texte du buff }
@@ -191,6 +211,13 @@ function ns.ClassifyItem(lines, info, name)
     kind = "drink" -- boisson : doit rendre du mana
   end
   if not kind then return nil end
+
+  -- nourriture avec un bonus qui dure des minutes : c'est une nourriture à buff (pas les boissons, exprès :
+  -- l'eau de source d'Alterac et le jus de Fruit solaire restent des boissons)
+  if kind == "food" then
+    local label = DurationBuffLabel(lines)
+    if label then return { kind = "buff", label = label } end
+  end
 
   -- un bandage "rend X points de vie" (fr) mais "heals X damage" (en) : il a ses propres mots
   local lifeWord = kind == "band" and "bandage" or "life"
