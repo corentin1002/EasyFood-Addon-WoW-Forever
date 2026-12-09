@@ -1,5 +1,12 @@
 # EasyFood — Changelog
 
+## 1.0.2 — bug fix
+
+### Fixed
+- In the choice window, buff foods worded "Also increases your Stamina by 10 for 10 min." (*Windblossom Berries*,
+  *Blessed Sunfruit*) were shown as a full sentence instead of a short bonus. They now read "+10 Stamina",
+  duration 10 min, in every supported language. Your chosen buff is kept (saved data is converted automatically).
+
 ## 1.0.1 — bug fixes
 
 ### Fixed

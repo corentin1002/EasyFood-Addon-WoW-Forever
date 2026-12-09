@@ -92,7 +92,7 @@ commandes exactes (avec les chemins de la machine) sont dans `CLAUDE.local.md`.
 la cause, ce qui a été changé (en français, avec la date).
 
 Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0` ;
-1.0.1 au 01/12/2026 : correctifs, `v1.0.1`).
+1.0.1 au 01/12/2026 : correctifs, `v1.0.1` ; 1.0.2 au 09/12/2026 : correctif, `v1.0.2`).
 L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
 
 ## Publier une version (packager l'addon)

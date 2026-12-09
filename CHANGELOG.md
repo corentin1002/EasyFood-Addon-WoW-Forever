@@ -7,6 +7,13 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 09/12/2026 — « On fait une release mineure »
+
+- **Version 1.0.2** publiée (`## Version:` du `.toc`, étiquette git `v1.0.2`) : un seul correctif, celui de
+  l'entrée du 09/12/2026 ci-dessous (Baies de fleur-de-vent). Journal anglais pour les joueurs : `CHANGELOG-EN.md`.
+- Zip fabriqué par `tools\package.ps1` ; release GitHub créée. CurseForge : à mettre en ligne à la main.
+- `.toc` modifié : **relancer WoW**.
+
 ## 09/12/2026 — « C'est mal parsé » (Baies de fleur-de-vent dans la fenêtre de choix)
 
 Constaté en jeu : dans la fenêtre de choix, le buff des Baies de fleur-de-vent s'affichait comme la phrase
