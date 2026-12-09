@@ -74,7 +74,7 @@ local KIND = {
   [13928] = "buff", [13929] = "buff", [18254] = "buff", [21217] = "buff", [20452] = "buff", [12215] = "buff",
   [21023] = "buff", [17197] = "buff", [17198] = "buff",
   -- nourriture à buff sans la phrase habituelle (règle "durée en minutes")
-  [13810] = "buff",
+  [13810] = "buff", [11950] = "buff",
   -- nourriture simple (dont invoquée)
   [117] = "food", [4599] = "food", [8952] = "food", [4540] = "food", [2287] = "food", [7228] = "food",
   [1113] = "food", [8075] = "food",
@@ -92,7 +92,7 @@ local KIND = {
 }
 
 -- Buffs dont le bonus n'est pas chiffré dans certaines langues (fêtes) : pas de contrôle du bonus
-local BONUS_UNREAD_OK = { [17197] = true, [17198] = true, [13810] = true }
+local BONUS_UNREAD_OK = { [17197] = true, [17198] = true }
 
 ------------------------------------------------------------ 1. classement, toutes langues
 section("Classement des objets (vraies infobulles WoW Forever, 6 langues)")
@@ -432,6 +432,29 @@ test("buff choisi qui suit sa nourriture vers la clé complète", function()
   eq(db.buff, key, "buff choisi")
   eq(db.known[old], nil, "ancienne clé fusionnée supprimée")
   eq(g:macro("EasyFood"), "#showtooltip\n/use item:13929")
+end)
+
+test("Baies de fleur-de-vent : bonus lu (« Augmente aussi votre Endurance de 10 pendant 10 min. »)", function()
+  local g = Game("fr")
+  local item = g:classify(11950)
+  eq(item.label, "Augmente aussi votre Endurance de 10 pendant 10 min.", "texte du buff")
+  eq(g.ns.BuffKeyOf(item.label), "+10 endurance | 10 min", "clé")
+  eq(g.ns.BuffKeyOf(g:classify(13810).label), "+10 force | 10 min", "clé du Fruit solaire béni")
+end)
+
+test("format 3 -> 4 : l'ancienne clé (phrase entière) des baies est recalculée, le buff choisi suit", function()
+  local label = "Augmente aussi votre Endurance de 10 pendant 10 min. Vous devez rester en position assise pendant que vous mangez."
+  local old = label:lower() .. " | 10 min"
+  local db = { format = 3, known = { [old] = label }, ids = { [old] = { [11950] = true } },
+    counts = { [old] = { bags = 12, bank = 0 } }, buff = old, buffInit = true, macroMigration = 2 }
+  local g = Game("fr", { db = db })
+  g:addToBags(11950, 12)
+  g:login()
+  local key = "+10 endurance | 10 min"
+  eq(db.buff, key, "buff choisi")
+  ok(db.known[old] == nil, "l'ancienne clé est restée")
+  eq(db.known[key], "Augmente aussi votre Endurance de 10 pendant 10 min.", "texte du buff")
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:11950")
 end)
 
 test("sauvegarde du personnage principal (format 3) relue sans perte", function()

@@ -50,8 +50,9 @@ ns.RegisterLocale("pt", {
     mention    = "de {W}",
     words      = { life = { "vida" }, mana = { "mana" }, bandage = { "vida" } },
 
-    bonus      = { "[Oo]bterá (%d+%%?) de (.-) por", "[Gg]anhará (%d+%%?) de (.-) por" },
-    articles   = {},
+    bonus      = { "[Oo]bterá (%d+%%?) de (.-) por", "[Gg]anhará (%d+%%?) de (.-) por",
+                   "aumenta em (%d+%%?) (.-) por" },   -- "Também aumenta em 10 sua Força por 10 min.", "em 10 o Vigor por"
+    articles   = { "^sua ", "^seu ", "^o ", "^a " },
     duration   = "por (%d+ min)",
     xp         = "experiência.-(%d+) ?%%",
     xpFormat   = "+%s%% de experiência",

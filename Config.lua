@@ -41,7 +41,7 @@ ns.DEFAULT_XP_PERCENT = 5
 ns.MACRO_PLACEHOLDER = "/run print('EasyFood')"
 
 -- Versions des données : format de la sauvegarde, et nettoyage des anciennes macros (fait une seule fois)
-ns.DB_FORMAT = 3
+ns.DB_FORMAT = 4 -- 4 : clés des buffs "Augmente aussi votre ... de N" recalculées (voir DB.lua)
 ns.MACRO_MIGRATION = 2 -- 2 : renommage de la macro "BienNourri" (ancien nom de l'addon)
 
 -- Sacs et banque

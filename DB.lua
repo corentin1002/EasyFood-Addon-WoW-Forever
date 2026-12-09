@@ -27,6 +27,25 @@ local function MigrateToShortKeys(db)
   db.known, db.ids, db.counts, db.buff = known, ids, counts, buff
 end
 
+-- Format 3 -> 4 : certains bonus n'étaient pas lus ("Augmente aussi votre Endurance de 10 pendant 10 min.") et la
+-- clé du buff était la phrase entière. Ces clés (celles qui ne commencent pas par "+") sont recalculées quand le
+-- bonus est maintenant lu ; le buff choisi suit.
+local function MigrateUnreadKeys(db)
+  local moves = {}
+  for oldKey, label in pairs(db.known) do
+    local key = ns.BuffKeyOf(label)
+    if oldKey:sub(1, 1) ~= "+" and key:sub(1, 1) == "+" and key ~= oldKey then moves[oldKey] = key end
+  end
+  for oldKey, key in pairs(moves) do
+    db.known[key] = db.known[key] or db.known[oldKey]
+    db.ids[key] = db.ids[key] or {}
+    for id in pairs(db.ids[oldKey] or {}) do db.ids[key][id] = true end
+    db.counts[key] = db.counts[key] or db.counts[oldKey]
+    if db.buff == oldKey then db.buff = key end
+    db.known[oldKey], db.ids[oldKey], db.counts[oldKey] = nil, nil, nil
+  end
+end
+
 function ns.InitDB()
   EasyFoodDB = EasyFoodDB or {}
   local db = EasyFoodDB
@@ -44,5 +63,6 @@ function ns.InitDB()
   db.minimapAngle = nil
   db.minimap = db.minimap or { angle = 200, hide = false }
   if (db.format or 0) < 3 then MigrateToShortKeys(db) end
+  if (db.format or 0) < 4 then MigrateUnreadKeys(db) end
   db.format = ns.DB_FORMAT
 end

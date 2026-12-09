@@ -89,6 +89,16 @@ function ns.ShortBonus(label)
     end
     if #out > 0 then break end
   end
+  -- formulations où la caractéristique vient avant la valeur ("Augmente aussi votre Endurance de 10 pendant")
+  if #out == 0 then
+    for _, pattern in ipairs(List(TXT.bonusAfter or {})) do
+      for what, n in t:gmatch(pattern) do
+        for _, a in ipairs(TXT.articles) do what = what:gsub(a, "") end
+        out[#out + 1] = "+" .. n .. " " .. what
+      end
+      if #out > 0 then break end
+    end
+  end
   -- la durée vaut pour tout le buff : affichée à part
   for _, pattern in ipairs(List(TXT.duration)) do
     out.duration = out.duration or low:match(pattern)
@@ -144,18 +154,21 @@ end
 
 -- Nourriture qui donne un bonus sans la phrase habituelle (ex. Fruit solaire béni : "Augmente également votre
 -- force de 10 pendant 10 min.", Lait de poule : "Si vous passez 10 secondes à manger...") : renvoie la phrase
--- qui contient une durée en minutes, ou nil. Une nourriture simple ne parle qu'en secondes.
+-- qui contient une durée en minutes (elle seule : sur les Baies de fleur-de-vent, "Vous devez rester en
+-- position assise..." vient après), ou nil. Une nourriture simple ne parle qu'en secondes.
 local function DurationBuffLabel(lines)
   for _, l in ipairs(lines) do
     local t = TXT.normalize(l.orig)
     local low = t:lower() -- même longueur que t : les positions correspondent
     for _, pattern in ipairs(List(TXT.duration)) do
-      local s = low:find(pattern)
+      local s, e = low:find(pattern)
       if s then
         -- début de la phrase : après le dernier ". " suivi d'une majuscule (pas "10 p. durante" en espagnol)
         local start = 1
         for pos in t:sub(1, s):gmatch("()%. %u") do start = pos + 2 end
-        return t:sub(start)
+        -- fin de la phrase : le premier point après la durée
+        local stop = t:find(".", e + 1, true)
+        return t:sub(start, stop or -1)
       end
     end
   end

@@ -57,6 +57,7 @@ ns.RegisterLocale("en", {
     -- Buff summary: "... become well fed and gain 12 Stamina and Spirit for 15 min."
     -- also "gain 1% Critical Strike chance for 15 min"
     bonus      = "[Gg]ain (%d+%%?) (.-) for", -- 1st capture: value, 2nd: stat
+    bonusAfter = "[Ii]ncreases your (.-) by (%d+%%?) for", -- stat first: "Also increases your Strength by 10 for 10 min."
     articles   = {},
     duration   = "for (%d+ min)",
     xp         = "experience.-(%d+) ?%%",

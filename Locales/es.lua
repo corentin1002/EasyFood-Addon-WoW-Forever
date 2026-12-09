@@ -56,7 +56,9 @@ ns.RegisterLocale("es", {
                    "[Rr]ecibirás (%d+) p%. de (.-) durante",
                    "[Oo]btendrás (%d+) p%. en (.-) durante",      -- MX: "15 p. en herboristería"
                    "[Rr]ecibirás un (%d+%%) de (.-) durante",
-                   "[Oo]btendrás un (%d+%%) de (.-) durante" },
+                   "[Oo]btendrás un (%d+%%) de (.-) durante",
+                   "aumenta (%d+) p%. tu (.-) durante" },         -- "También aumenta 10 p. tu aguante durante 10 min."
+    bonusAfter = "aumenta tu (.-) en (%d+) p%. durante", -- "También aumenta tu fuerza en 10 p. durante 10 min."
     articles   = {},
     duration   = "durante (%d+ min)",
     xp         = "experiencia.-(%d+) ?%%",

@@ -211,7 +211,7 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
    boissons, exprès (eau de source d'Alterac).
 Les objets de la banque ne servent qu'à compter les nourritures à buff.
 
-### Sauvegarde `EasyFoodDB` (par personnage), format 3
+### Sauvegarde `EasyFoodDB` (par personnage), format 4
 
 | Champ | Contenu |
 |---|---|
@@ -274,7 +274,10 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 - « nourri » est aussi dans « nourriture » → chercher « bien nourri ».
 - **Anglais : ne jamais chercher « eat » seul** (« gr**eat**er », « s**eat**ed ») → « while eating ».
 - **Bonus des buffs** : « bonus de N **à** », « N **aux** », « N **%** » (fr) ; es « ganarás / obtendrás /
-  recibirás » ; bonus en % dans toutes les langues. Ne jamais changer la 1re formulation de `bonus` ni l'ordre
+  recibirás » ; bonus en % dans toutes les langues. Caractéristique **avant** la valeur (« Augmente aussi votre
+  Endurance de 10 pendant 10 min. », Baies de fleur-de-vent, Fruit solaire béni) : réglage `bonusAfter`, essayé
+  seulement si `bonus` ne trouve rien ; changer la lecture d'un bonus change la clé → migration dans `DB.lua`
+  (format 4 : `MigrateUnreadKeys`). Ne jamais changer la 1re formulation de `bonus` ni l'ordre
   (les clés sauvegardées en dépendent) ; ajouter les nouvelles après. Le buff choisi suit l'objet vers la clé la
   plus longue (`MergeBuffKey`).
 - **« 5 % » français** : espace insécable → toujours `TXT.normalize` avant un motif (cf. `ChooseDefaultBuff`).

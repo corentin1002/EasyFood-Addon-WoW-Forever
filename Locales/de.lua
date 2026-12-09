@@ -52,6 +52,8 @@ ns.RegisterLocale("de", {
     -- "erhaltet 15 Min. lang 5 Ausdauer." (ältere Form: "2 Punkt(e) Ausdauer und Willenskraft")
     -- auch Prozent: "erhaltet 15 Min. lang 1% kritische Trefferchance"
     bonus      = "[Ee]rhaltet %d+ [Mm]in%. lang (%d+%%?) ([^%.]+)",
+    bonusAfter = { "[Ee]rhöht (.-) auch um (%d+%%?)",  -- "Erhöht Stärke auch um 10 Punkt(e) für 10 Min."
+                   "[Ee]rhöht außerdem Eure (.-) %d+ [Mm]in%. lang um (%d+%%?)" }, -- "Erhöht außerdem Eure Ausdauer 10 Min. lang um 10."
     articles   = { "^[Pp]unkt%(e%) ", "^[Pp]unkte " },
     duration   = { "(%d+ min)%. lang", "für (%d+ min)" },   -- "für 10 Min." (Sonnenfrucht)
     xp         = "erfahrung.-(%d+) ?%%",

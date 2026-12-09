@@ -58,6 +58,8 @@ ns.RegisterLocale("fr", {
                    "[Bb]onus de (%d+) aux (.-) pendant",      -- "bonus de 22 aux dégâts des sorts"
                    "[Bb]onus de (%d+ %%) aux (.-) pendant",   -- "bonus de 1 % aux chances de coup critique"
                    "[Bb]onus de (%d+ %%) à (.-) pendant" },   -- "bonus de 15 % à la vitesse de déplacement"
+    -- caractéristique AVANT la valeur (1re capture : caractéristique, 2e : valeur), essayé si "bonus" ne trouve rien
+    bonusAfter = "[Aa]ugmente %S+ votre (.-) de (%d+) pendant", -- "Augmente aussi votre Endurance de 10 pendant 10 min."
     articles   = { "^l'", "^la ", "^le ", "^les " },
     duration   = "pendant (%d+ min)",
     xp         = "expérience.-(%d+) ?%%",

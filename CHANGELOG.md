@@ -7,6 +7,28 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 09/12/2026 — « C'est mal parsé » (Baies de fleur-de-vent dans la fenêtre de choix)
+
+Constaté en jeu : dans la fenêtre de choix, le buff des Baies de fleur-de-vent s'affichait comme la phrase
+entière « Augmente aussi votre Endurance de 10 pendant 10 min. Vous devez rester en position assise pendant que
+vous mangez. » au lieu de « +10 Endurance ».
+
+- **Cause** : deux choses.
+  1. Le bonus n'était lu que dans la tournure « bonus de 10 à l'Endurance ». Ici le jeu écrit « Augmente aussi
+     votre Endurance de 10 » (la caractéristique avant le chiffre) : rien n'était reconnu, donc la phrase était
+     affichée telle quelle. (Le Fruit solaire béni avait le même défaut.)
+  2. Sur cet objet, la phrase « Vous devez rester en position assise… » vient **après** celle du bonus, et on
+     gardait tout jusqu'à la fin de la ligne.
+- **Changement** : la fenêtre affiche maintenant « +10 Endurance », durée 10 min (et « +10 force » pour le Fruit
+  solaire béni). Côté code : nouveau réglage `bonusAfter` dans les fichiers de langue (caractéristique avant la
+  valeur), essayé seulement si `bonus` ne trouve rien ; `DurationBuffLabel` (`Parse.lua`) s'arrête à la fin de la
+  phrase du bonus. Fait aussi pour l'anglais, l'allemand, l'espagnol (ES et MX) et le portugais, d'après les
+  textes Wowhead de ces deux objets.
+- **Sauvegarde : format 4.** La clé de ces buffs change (la phrase entière devient « +10 endurance | 10 min »).
+  La migration est automatique au premier lancement, et le buff choisi est conservé.
+- Tests : Baies de fleur-de-vent (11950) ajoutées aux infobulles de test, 2 nouveaux tests (lecture du bonus,
+  migration). 402 tests verts. **Testé en jeu** par Matsu le 09/12/2026 (français).
+
 ## 01/12/2026 — « On fait une release, c'est que du fixe, donc je dirais 1.0.1 »
 
 - **Version 1.0.1** publiée (`## Version:` du `.toc`, étiquette git `v1.0.1`) : correctifs seulement, ceux des
