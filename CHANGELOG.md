@@ -7,6 +7,60 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 13/12/2026 — « Mets en place la publication automatique d'EasyFood sur GitHub et CurseForge, comme pour TankTrail »
+
+Rien ne change dans l'addon lui-même (ni le jeu, ni la sauvegarde). Pas encore essayé : la première version
+publiée par ce moyen le dira.
+
+- **Publier une version = pousser une étiquette git `v<version>`.** Une GitHub Action
+  (`.github/workflows/release.yml`, reprise de celle de TankTrail) fait le reste :
+  - elle refuse de publier si l'étiquette ne correspond pas au `## Version:` du `.toc`, s'il manque l'entrée de la
+    version dans `CHANGELOG-EN.md`, ou si les tests hors du jeu échouent (en plus de TankTrail, comme le faisait
+    `tools\package.ps1`) ;
+  - elle fabrique `EasyFood-v<version>.zip`, avec exactement les mêmes fichiers que `tools\package.ps1` (vérifié
+    sur la 1.0.2 : 22 fichiers identiques) ;
+  - elle crée la release GitHub « EasyFood <version> » et envoie le fichier sur CurseForge (projet 1844780) :
+    nom « EasyFood <version> », version de jeu 1.60.1, type Release (bêta ou alpha pour une étiquette
+    `-beta…` / `-alpha…`), journal = l'entrée anglaise de `CHANGELOG-EN.md`. Elle échoue si CurseForge ne
+    renvoie pas de numéro de fichier.
+- Pas le BigWigs Packager : il nommerait le fichier « v1.1.0 » sur CurseForge. `.pkgmeta` n'est donc plus utilisé
+  (gardé pour mémoire) ; `tools\package.ps1` reste la solution de secours.
+- `CLAUDE.md` : procédure « Publier une version » réécrite.
+- **Version 1.1.0 préparée, pas encore publiée** : `## Version: 1.1.0` dans le `.toc` et entrée `## 1.1.0` de
+  `CHANGELOG-EN.md` (nouvelles langues, message de la macro EasyFood, macros non réécrites à la connexion,
+  potion espagnole). L'étiquette `v1.1.0` sera poussée sur demande, après le test en jeu.
+
+## 13/12/2026 — « Tu vois quelque chose à améliorer ? » (revue, puis « fais tout sauf la publication »)
+
+Pas encore testé en jeu. Banque : rien de changé (« répertorier la nourriture dans la banque n'a aucun intérêt »).
+
+- **Message de la macro EasyFood moins alarmant** : quand la nourriture du buff choisi manque, chaque clic
+  affichait aussi « Si tu as pourtant la nourriture dans tes sacs : … le texte de l'infobulle a peut-être
+  changé ». Le plus souvent, il n'y a simplement plus de nourriture : cette phrase ne s'affiche plus qu'**une fois
+  par session**. Le message « il te manque la nourriture du buff choisi » revient toujours à chaque clic.
+- **Les macros ne sont plus réécrites à chaque connexion.**
+  - *Cause* : le jeu ne relit pas l'icône d'une macro de façon fiable ; l'addon se souvenait de la dernière icône
+    posée, mais seulement pendant la session. À la connexion, il ne savait rien et réécrivait les 7 macros.
+  - *Changement* : cette icône est gardée dans la sauvegarde (nouveau champ `macroIcons`, ajouté tout seul, rien à
+    faire). `/easyfood maj` réécrit toujours tout, exprès.
+- **`EasyFoodAPI.Update()` agit tout de suite** : si une mise à jour était déjà prévue plus tard (ex. 3 s après la
+  connexion), une demande immédiate était ignorée. Maintenant la demande la plus pressée passe devant (l'autre est
+  abandonnée).
+- **Trois nouvelles langues : russe, coréen, chinois traditionnel** (`Locales\ru.lua`, `ko.lua`, `tw.lua`), les
+  dernières langues officielles de WoW Forever. Textes des infobulles relevés sur Wowhead (données WoW Forever),
+  noms des macros et messages traduits, **pas vérifiés en jeu ni relus par un joueur de ces langues**. Noms des
+  macros : russe « Еда, Питьё, Ем и пью, Мана, Лечение, Бинты » ; coréen « 음식, 음료, 음식과 음료, 마나 물약,
+  치유 물약, 붕대 » ; chinois « 食物, 飲料, 食物和飲料, 法力藥水, 治療藥水, 繃帶 ».
+  Particularités : en russe, le jeu ne met pas le cyrillique en minuscules (mots écrits sous les deux formes) ;
+  dans ces trois langues la caractéristique est avant la valeur (« 체력이 5만큼 »).
+- **Espagnol (ES) : potion de rajeunissement mineure** rangée par erreur en potion de mana.
+  - *Cause* : le texte dit « 90 al 150 p. de maná y 90 al 150 **de salud** », sans le « p. » attendu : la vie
+    n'était pas vue.
+  - *Changement* : « de salud » après un nombre est reconnu ; la potion (vie + mana) est ignorée comme ailleurs.
+- `.toc` modifié et nouveaux fichiers : **relancer WoW**.
+- Côté tests : 600 tests (9 langues). Nouveaux tests : piste « texte changé » une fois, pas de réécriture à la
+  reconnexion, `EasyFoodAPI.Update` prioritaire, potions vie + mana jamais rangées en potion de soins ou de mana.
+
 ## 09/12/2026 — « On fait une release mineure »
 
 - **Version 1.0.2** publiée (`## Version:` du `.toc`, étiquette git `v1.0.2`) : un seul correctif, celui de

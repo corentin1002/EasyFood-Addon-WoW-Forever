@@ -49,6 +49,7 @@ ns.RegisterLocale("es", {
     range      = "{N} al {N} p%. de {W}",
     single     = "{N} p%. de {W}",
     mention    = "p. de {W}",
+    mentionAlt = "%d de {W}",                  -- sans "p." : "90 al 150 p. de maná y 90 al 150 de salud"
     words      = { life = { "salud", "vida" }, mana = { "maná" }, bandage = { "daño", "salud" } },
 
     -- las dos primeras deben quedar primero (no cambian las claves ya guardadas)

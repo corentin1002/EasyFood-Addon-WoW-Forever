@@ -1,4 +1,5 @@
-# Configuration du BigWigs Packager (publication automatique vers CurseForge / WoWInterface / Wago).
+# Configuration du BigWigs Packager. PLUS UTILISÉE : la publication passe par .github/workflows/release.yml
+# (le packager nommerait le fichier « v1.1.0 » sur CurseForge au lieu de « EasyFood 1.1.0 »). Gardée pour mémoire.
 # https://github.com/BigWigsMods/packager
 package-as: EasyFood
 
@@ -20,3 +21,4 @@ ignore:
   - .gitignore
   - .gitattributes
   - .pkgmeta
+  - .github

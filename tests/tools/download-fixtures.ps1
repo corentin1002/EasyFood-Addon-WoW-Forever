@@ -6,7 +6,7 @@ $dir = Join-Path $env:TEMP "easyfood-fixtures"
 New-Item -ItemType Directory $dir -Force | Out-Null
 $perl = "C:\Program Files\Git\usr\bin\perl.exe"
 $ids = (& $perl "$PSScriptRoot\make-fixtures.pl" --list).Trim() -split " "
-$langs = @{ en = ""; fr = "fr/"; de = "de/"; es = "es/"; mx = "mx/"; pt = "pt/" }
+$langs = @{ en = ""; fr = "fr/"; de = "de/"; es = "es/"; mx = "mx/"; pt = "pt/"; ru = "ru/"; ko = "ko/"; tw = "tw/" }
 foreach ($id in $ids) {
   foreach ($l in $langs.Keys) {
     $f = Join-Path $dir "$l-$id.json"

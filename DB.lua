@@ -4,6 +4,7 @@
 --   counts  : clé du buff -> { bags = n, bank = n }  (la banque n'est lue que quand elle est ouverte)
 --   buff    : clé du buff choisi ; buffInit : le choix a été fait (par toi ou par défaut)
 --   minimap : { angle, hide } ; macroMigration : nettoyage des anciennes macros fait
+--   macroIcons : nom de la macro -> dernière icône posée par l'addon
 local _, ns = ...
 
 -- Format 2 -> 3 : les clés étaient la phrase complète en minuscules (~200 caractères),
@@ -62,6 +63,10 @@ function ns.InitDB()
   end
   db.minimapAngle = nil
   db.minimap = db.minimap or { angle = 200, hide = false }
+  -- icône posée sur chaque macro, gardée d'une session à l'autre : à la connexion, une macro déjà à jour n'est
+  -- pas réécrite (le jeu ne relit pas l'icône de façon fiable, voir SetMacro dans Macros.lua)
+  db.macroIcons = db.macroIcons or {}
+  ns.state.lastIcon = db.macroIcons
   if (db.format or 0) < 3 then MigrateToShortKeys(db) end
   if (db.format or 0) < 4 then MigrateUnreadKeys(db) end
   db.format = ns.DB_FORMAT

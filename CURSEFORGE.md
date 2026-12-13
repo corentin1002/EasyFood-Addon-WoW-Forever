@@ -74,7 +74,8 @@ reminder appears in chat.
 
 ### Languages
 
-English, French, German, Spanish (Spain and Latin America), Brazilian Portuguese. The macro names follow your
+English, French, German, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean, Traditional
+Chinese. The macro names follow your
 game language. French is tested in game; the other languages are based on WoW Forever tooltip data — if
 something is not recognized in your language, please report it in the comments with the output of
 `/easyfood dump`.

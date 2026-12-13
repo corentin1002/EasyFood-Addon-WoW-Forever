@@ -1,5 +1,23 @@
 # EasyFood — Changelog
 
+## 1.1.0 — Russian, Korean and Traditional Chinese
+
+### Added
+- **Three new languages: Russian, Korean and Traditional Chinese.** EasyFood now supports every official
+  language of WoW Forever. Macro names and messages follow your game language. These translations are based on
+  WoW Forever tooltip data and have not been checked in game yet: if something is not recognized, please report
+  it with the output of `/easyfood dump`.
+
+### Changed
+- When the food for your chosen buff is missing, clicking the EasyFood macro no longer repeats the hint "the
+  tooltip text may have changed" every time: it is shown once per session.
+- Your macros are no longer rewritten at every login when they are already up to date.
+- `EasyFoodAPI.Update()` now updates the macros right away, even if an update was already planned.
+
+### Fixed
+- **Spanish (Spain)**: *Minor Rejuvenation Potion* (health and mana) was used as a mana potion. It is now
+  ignored, like in the other languages.
+
 ## 1.0.2 — bug fix
 
 ### Fixed

@@ -4,11 +4,18 @@ local state = ns.state
 
 -- Demande une mise à jour un peu plus tard. Les demandes qui arrivent entre-temps sont regroupées :
 -- un seul scan des sacs, même si le jeu envoie des dizaines de "sacs changés" d'un coup.
+-- Une demande plus pressée que celle déjà prévue (ex. EasyFoodAPI.Update, délai 0, pendant les 3 s qui suivent la
+-- connexion) la remplace : l'ancienne minuterie ne fera rien.
 function ns.RequestUpdate(delay)
-  if state.updateQueued then return end
-  state.updateQueued = true
-  C_Timer.After(delay or ns.DELAY.update, function()
-    state.updateQueued = false
+  delay = delay or ns.DELAY.update
+  local due = GetTime() + delay
+  if state.updateDue and state.updateDue <= due then return end
+  state.updateDue = due
+  state.updateToken = state.updateToken + 1
+  local token = state.updateToken
+  C_Timer.After(delay, function()
+    if token ~= state.updateToken then return end -- remplacée par une demande plus pressée
+    state.updateDue = nil
     ns.SafeCall("Update", ns.Update)
   end)
 end

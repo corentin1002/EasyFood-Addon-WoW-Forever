@@ -26,7 +26,8 @@ Le changelog est lu par l'auteur d'origine de l'addon : en français, sans jargo
 textes **publiés** sont en anglais :
 - `CHANGELOG-EN.md` : journal anglais, **par version publiée** (pas par modification). À chaque nouvelle version
   (`## Version:` du `.toc` augmenté), y ajouter une entrée qui résume en anglais les entrées françaises
-  correspondantes. C'est ce fichier que le packager publie avec chaque version (`.pkgmeta`).
+  correspondantes. C'est cette entrée que l'Action de publication envoie comme journal (release GitHub et
+  fichier CurseForge), jamais le `CHANGELOG.md` français.
 - `CURSEFORGE.md` : nom, résumé d'une phrase et description de la page CurseForge, à copier à la main sur le
   site. Le tenir à jour quand une fonction visible change.
 - `README.md` : présentation (dépôt GitHub).
@@ -37,15 +38,16 @@ textes **publiés** sont en anglais :
   (C_Container, C_Item, Settings, C_TooltipInfo peuvent exister — toujours prévoir un repli).
 - **Langues** (fichiers `Locales\*.lua`) :
   - **français** : client de l'utilisateur, vérifié en jeu ;
-  - **anglais, allemand, espagnol (ES et MX), portugais (BR)** : textes d'infobulle relevés sur les données
+  - **anglais, allemand, espagnol (ES et MX), portugais (BR), russe, coréen, chinois traditionnel** (ces trois
+    derniers depuis le 13/12/2026 : `ru.lua`, `ko.lua`, `tw.lua`) : textes d'infobulle relevés sur les données
     **WoW Forever** de Wowhead, pas encore vérifiés en jeu ;
   - **pas d'italien** : WoW Forever n'existe pas en italien (retiré le 30/11/2026). Langues officielles de WoW
     Forever (boutique Battle.net) : anglais, français, allemand, espagnol ES / Amérique latine, portugais BR,
-    russe, coréen, chinois traditionnel. Un client dans une langue non gérée utilise l'anglais.
+    russe, coréen, chinois traditionnel : **toutes gérées**. Un client dans une autre langue utilise l'anglais.
 - **Attention : WoW Forever n'a pas les mêmes textes que WoW Classic** (ex. Classic « vous serez "bien nourri"…
   8 à l'Endurance et à l'Esprit », Forever « vous obtiendrez l'effet Bien nourri… 5 à l'Endurance… expérience…
   5 % »). Toujours prendre les textes sur `https://nether.wowhead.com/forever/<langue>/tooltip/item/<id>`
-  (`<langue>` = rien pour l'anglais, fr, de, es, mx, pt), jamais sur Classic.
+  (`<langue>` = rien pour l'anglais, fr, de, es, mx, pt, ru, ko, tw), jamais sur Classic.
 - **Installé** (ce que le jeu charge) : `<dossier de WoW>\_forever_\Interface\AddOns\EasyFood\`
 - **Données sauvegardées** : `<dossier de WoW>\_forever_\WTF\Account\<COMPTE>\<serveur>\<perso>\SavedVariables\EasyFood.lua`
 - **Macros enregistrées par le jeu** (utile pour diagnostiquer) : `<dossier de WoW>\_forever_\WTF\Account\<COMPTE>\macros-cache.txt`
@@ -55,9 +57,10 @@ textes **publiés** sont en anglais :
 - Fichiers hors du jeu : `README.md` (présentation, en anglais), `CHANGELOG.md` (français, développement),
   `CHANGELOG-EN.md` (anglais, publication), `CURSEFORGE.md` (textes de la page CurseForge), `CLAUDE.md`
   (ce fichier), `CLAUDE.local.md` (machine, non suivi), `LICENSE` (MIT), `Media\` (avatar CurseForge),
-  `.pkgmeta` (BigWigs Packager, pour publier automatiquement), `.gitignore`, `.gitattributes`, `tests\`
+  `.github\workflows\release.yml` (publication automatique, voir « Publier une version »), `.pkgmeta`
+  (BigWigs Packager : **plus utilisé**, gardé pour mémoire), `.gitignore`, `.gitattributes`, `tests\`
   (tests hors du jeu, voir plus bas ; ni dans le jeu, ni dans le zip, ni dans le paquet publié), `tools\`
-  (`package.ps1` : zip d'une version publiée, voir « Publier une version »).
+  (`package.ps1` : zip d'une version publiée, **solution de secours** si l'Action ne marche pas).
 - Sans interpréteur Lua, **la syntaxe ne peut pas être vérifiée avant le jeu** : relire soigneusement, et
   vérifier que chaque `ns.X` utilisé est défini quelque part. Avec LuaJIT installé : lancer les tests.
 
@@ -68,7 +71,7 @@ infobulles, macros, horloge, combat, événements. Lua 5.1 comme le jeu → **Lu
 - Lancer, depuis le dossier de l'addon : `luajit tests/run.lua` (`-v` : détail de chaque test et du chat).
 - `tests/wow.lua` : le faux jeu (`W.new{ lang, spellApi, db }`, `addToBags`, `login`, `bagsChanged`, `advance`,
   `fire`, `macro`, `chatWith`, `classify`). `spellApi` = `"forever"` (C_Item/C_Spell), `"classic"` ou `"none"`.
-- `tests/fixtures.lua` : **vraies infobulles WoW Forever** (Wowhead) de ~60 objets × 6 langues. Ne pas modifier à
+- `tests/fixtures.lua` : **vraies infobulles WoW Forever** (Wowhead) de ~60 objets × 9 langues. Ne pas modifier à
   la main : ajouter l'objet dans `tests/tools/make-fixtures.pl` puis `.\tests\tools\download-fixtures.ps1`.
 - `tests/run.lua` : les tests (classement par langue, clés des buffs sauvegardées, macros, retour de Levie,
   chargement au lancement, combat, macros existantes, sauvegarde, diagnostic).
@@ -84,15 +87,18 @@ commandes exactes (avec les chemins de la machine) sont dans `CLAUDE.local.md`.
   explicitement : ne pas revenir à une copie de tout le dossier.
 - **Zip partagé entre les auteurs** : les fichiers du jeu + les `.md` + `LICENSE`, mais jamais
   `CLAUDE.local.md`, `.git` ni les fichiers de configuration git.
-- **Zip d'une version publiée** (CurseForge, release GitHub) : fabriqué par `tools\package.ps1` depuis l'étiquette
-  git de la version, dossier `EasyFood/` à la racine avec `.toc`, `.lua`, `Locales/*.lua`, `LICENSE`,
-  `CHANGELOG-EN.md` ; chemins en `/` dans le zip. Procédure complète : « Publier une version » ci-dessous.
+- **Zip d'une version publiée** (CurseForge, release GitHub) : fabriqué par l'Action de publication (ou, en
+  secours, par `tools\package.ps1`) depuis l'étiquette git de la version, dossier `EasyFood/` à la racine avec
+  `.toc`, les `.lua` listés dans le `.toc` (dont `Locales/*.lua`), `LICENSE`, `CHANGELOG-EN.md` ; chemins en `/`.
+  Les deux prennent la même liste (vérifié sur 1.0.2 : 22 fichiers identiques). Procédure : « Publier une
+  version » ci-dessous.
 
 **À chaque changement, ajouter une entrée en haut de `CHANGELOG.md`** : ce qui a été demandé ou constaté en jeu,
 la cause, ce qui a été changé (en français, avec la date).
 
 Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0` ;
-1.0.1 au 01/12/2026 : correctifs, `v1.0.1` ; 1.0.2 au 09/12/2026 : correctif, `v1.0.2`).
+1.0.1 au 01/12/2026 : correctifs, `v1.0.1` ; 1.0.2 au 09/12/2026 : correctif, `v1.0.2` ; ces trois-là envoyées à
+la main sur CurseForge, les suivantes par l'Action de publication).
 L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
 
 ## Publier une version (packager l'addon)
@@ -100,42 +106,52 @@ L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et un
 **Chaque étape qui touche git ou un site (commit, étiquette, push, mise en ligne) : seulement sur demande
 explicite des auteurs.** Commandes PowerShell, depuis le dossier de l'addon.
 
+**Publication automatique** : pousser une étiquette git `v<version>` lance la GitHub Action
+`.github/workflows/release.yml` (script maison, **pas le BigWigs Packager** : celui-ci nomme le fichier
+« v1.1.0 » sur CurseForge au lieu de « EasyFood 1.1.0 »). L'Action :
+- refuse de publier si l'étiquette ne correspond pas à `## Version:` du `.toc`, si `CHANGELOG-EN.md` n'a pas
+  d'entrée `## <version>`, ou si les tests hors du jeu échouent (LuaJIT installé sur la machine de GitHub) ;
+- fabrique `EasyFood-v<version>.zip` (même contenu que `tools\package.ps1`) ;
+- crée la release GitHub « EasyFood <version> » (sans « v »), notes = l'entrée de `CHANGELOG-EN.md` ;
+- envoie le fichier sur CurseForge par l'API (`/api/projects/<projet>/upload-file`) : nom affiché
+  « EasyFood <version> » (même format que les fichiers 1.0.x), version de jeu 1.60.1 (cherchée par son nom dans
+  `/api/game/versions`), type Release, journal = l'entrée de `CHANGELOG-EN.md` en markdown. Elle échoue si
+  CurseForge ne renvoie pas d'identifiant de fichier.
+Étiquette `v1.1.0-beta1` / `v1.1.0-alpha1` : publiée en bêta / alpha (release GitHub « pre-release »).
+Tout ce qui est publié est **en anglais** (`CHANGELOG-EN.md`), même si le dépôt est en français.
+
+À régler une fois : secret GitHub `CF_API_TOKEN` (jeton d'API CurseForge) dans le dépôt ; sur CurseForge,
+onglet *Source* du projet, « Automatic Packaging » sur **« No automatic packaging »** (sinon double envoi).
+Dans le workflow, ne jamais créer de variable nommée `ZIP` (la commande `zip` la lit comme ses options).
+
 1. **Tout est testé** : tests hors du jeu verts (`luajit tests/run.lua`), et test en jeu après une **relance**
    de WoW (lancement à froid), au moins en français.
 2. **Numéro de version** (`MAJEUR.MINEUR.CORRECTIF`) : correctifs seuls → `1.0.1` ; nouvelle fonction visible →
-   `1.1.0`. Le changer dans `EasyFood.toc` (`## Version: 1.0.1`).
+   `1.1.0`. Le changer dans `EasyFood.toc` (`## Version: 1.1.0`).
 3. **Journaux** :
-   - `CHANGELOG-EN.md` : nouvelle entrée **en haut**, titre exactement `## 1.0.1 — <résumé>` (le script vérifie
+   - `CHANGELOG-EN.md` : nouvelle entrée **en haut**, titre exactement `## 1.1.0 — <résumé>` (l'Action cherche
      `## <version>`), en anglais, pour les joueurs : résumé des entrées de `CHANGELOG.md` depuis la version
      précédente (pas le détail du code) ;
-   - `CHANGELOG.md` : entrée « Version 1.0.1 publiée » ;
-   - `CURSEFORGE.md` / `README.md` si une fonction visible a changé.
-4. **Commit** puis **étiquette annotée** sur ce commit :
+   - `CHANGELOG.md` : entrée « Version 1.1.0 publiée » ;
+   - `CURSEFORGE.md` / `README.md` si une fonction visible a changé (la description de la page CurseForge n'est
+     pas mise à jour par l'Action : la recopier à la main).
+4. **Commit**, **étiquette annotée** sur ce commit, puis **pousser** le commit et l'étiquette :
    ```powershell
-   git commit -am "EasyFood 1.0.1"
-   git tag -a v1.0.1 -m "EasyFood 1.0.1"
+   git commit -am "EasyFood 1.1.0"
+   git tag -a v1.1.0 -m "EasyFood 1.1.0"
+   git push origin main
+   git push origin v1.1.0
    ```
-5. **Fabriquer le zip** depuis l'étiquette (copie propre, sans les modifications en cours) :
-   ```powershell
-   .\tools\package.ps1                 # version lue dans le .toc ; -Version 1.0.1 pour une autre
-   ```
-   Le script vérifie l'étiquette, la version du `.toc` et l'entrée de `CHANGELOG-EN.md`, **lance les tests**
-   (refus s'ils échouent ; `-SkipTests` pour s'en passer, déconseillé), puis écrit `EasyFood-v1.0.1.zip` dans le
-   dossier parent du dépôt (`-Out <dossier>` pour un autre) et affiche son contenu (22 fichiers en 1.0.0).
-6. **Vérifier le zip** : l'ouvrir, un seul dossier `EasyFood/` à la racine, ni `tests`, ni `tools`, ni `.md`
-   autre que `CHANGELOG-EN.md`. Idéalement : le décompresser dans `Interface\AddOns` d'un WoW sans la version de
-   développement, relancer, `/easyfood maj`.
-7. **Pousser** le commit et l'étiquette : `git push origin main` puis `git push origin v1.0.1`.
-8. **Mettre en ligne** :
-   - **GitHub** : release sur l'étiquette `v1.0.1`, texte = l'entrée de `CHANGELOG-EN.md`, zip joint
-     (`gh release create v1.0.1 ..\EasyFood-v1.0.1.zip --title "EasyFood 1.0.1" --notes-file <entrée>`) ;
-   - **CurseForge** : page du projet > *Upload File* : le zip, type *Release*, version du jeu WoW Forever,
-     journal = l'entrée de `CHANGELOG-EN.md` (obligatoire, voir les règles de modération plus bas).
-9. **Après** : partager le zip avec l'autre auteur si besoin, et retirer la version de « Idées en attente ».
+5. **Suivre l'Action** (onglet *Actions* du dépôt, ou `gh run watch`) ; à la fin, l'étape « Envoyer sur
+   CurseForge » affiche le numéro du fichier. Vérifier la release GitHub et la page *Files* de CurseForge.
+6. **Si l'Action échoue** : lire son journal, corriger, puis relancer le travail (*Re-run jobs*) ; une release
+   GitHub déjà créée est réutilisée (zip remplacé). Une étiquette mal placée : la supprimer (`git tag -d`,
+   `git push origin :refs/tags/v1.1.0`) avant d'en pousser une nouvelle. **Secours** : `.\tools\package.ps1`
+   fabrique le même zip en local (il vérifie l'étiquette, le `.toc`, `CHANGELOG-EN.md` et lance les tests),
+   puis release GitHub (`gh release create`) et envoi CurseForge (*Upload File*) à la main.
+7. **Après** : partager le zip avec l'autre auteur si besoin, et retirer la version de « Idées en attente ».
 
-Le **BigWigs Packager** (`.pkgmeta`) peut faire les étapes 5 et 8 tout seul (GitHub Actions déclenché par
-l'étiquette, avec une clé d'API CurseForge) : **pas encore mis en place**. Il exclut les mêmes fichiers que le
-script (`.pkgmeta` : `ignore`) ; garder les deux listes cohérentes.
+`.pkgmeta` (BigWigs Packager) n'est plus utilisé ; gardé pour mémoire, avec la même liste d'exclusions.
 
 - Fichier **modifié** : `/reload` en jeu suffit.
 - Fichier **ajouté, supprimé ou renommé**, ou `.toc` modifié : **relancer WoW** (le `/reload` ne relit pas le `.toc`).
@@ -169,7 +185,7 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 | Fichier | Rôle | Principales fonctions |
 |---|---|---|
 | `Locale.lua` | Gestion des langues : registre, choix d'après `GetLocale()`, repli sur l'anglais pour un texte manquant, lecture/écriture des nombres selon la langue. **Explique comment ajouter une langue.** | `ns.RegisterLocale`, `ns.SelectLocale`, `ns.TXT.normalize/toNumber/formatNumber` |
-| `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua` | Une langue par fichier : `clients` (codes GetLocale), `MACRO` (noms des macros, 16 octets max), `TXT` (mots et motifs cherchés dans les infobulles ; chaque réglage peut être une liste de formulations), `L` (tous les textes affichés). En tête de chaque fichier : exemples des vrais textes du jeu | — |
+| `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua`, `ru.lua`, `ko.lua`, `tw.lua` | Une langue par fichier : `clients` (codes GetLocale), `MACRO` (noms des macros, 16 octets max), `TXT` (mots et motifs cherchés dans les infobulles ; chaque réglage peut être une liste de formulations), `L` (tous les textes affichés). En tête de chaque fichier : exemples des vrais textes du jeu | — |
 | `Config.lua` | Appelle `ns.SelectLocale()`, puis les réglages : icônes, délais, versions de données, constantes sacs/banque, catégories d'objets, dimensions de la fenêtre | `ns.MACRO_ORDER`, `ns.ICON`, `ns.DELAY` (dont `recheck`), `ns.MIN_EFFECT_LEN`, `ns.DEFAULT_XP_PERCENT`, `ns.MACRO_PLACEHOLDER`, `ns.DB_FORMAT`, `ns.MACRO_MIGRATION`, `ns.ITEM`, `ns.UI` |
 | `Core.lua` | État de session, commandes du jeu selon la version, outils | `ns.state`, `ns.GetCount/GetInfo/GetIcon/NumSlots/ItemLink`, `ns.GetItemSpell/GetSpellDescription` + `ns.HAS_SPELL_TEXT`, `ns.Print`, `ns.WarnOnce`, `ns.SafeCall`, `ns.TryQuietly`, `ns.TryGet`, `ns.AsList`, `ns.ContainsAny`, `ns.Trim`, `ns.Joined`, `ns.InfoVersion` |
 | `Parse.lua` | Lecture du texte des infobulles, d'après `ns.TXT`. **Fonctions pures** (ne modifient rien). `what` = `"life"`, `"mana"` ou `"bandage"` | `ns.Gains`, `ns.Mentions`, `ns.AmountText`, `ns.ShortBonus`, `ns.BuffKeyOf`, `ns.ClassifyItem` |
@@ -221,6 +237,7 @@ Les objets de la banque ne servent qu'à compter les nourritures à buff.
 | `buff`, `buffInit` | clé du buff choisi ; choix déjà fait |
 | `minimap` | `{ angle, hide }` (la v24 de l'auteur utilisait `minimapAngle` : repris par `InitDB`) |
 | `macroMigration` | nettoyage des anciennes macros (Mange, Boit, macros de perso) fait |
+| `macroIcons` | nom de la macro → dernière icône posée par l'addon (= `state.lastIcon`) : une macro déjà à jour n'est pas réécrite à la connexion ; `/easyfood maj` l'efface pour tout réécrire |
 | `format`, `build`, `version` | version des données ; version du jeu au dernier lancement |
 
 Clé d'un buff = `ns.BuffKeyOf(texte)` = résumé en minuscules, ex. `+5 endurance | +5 % d'expérience | 15 min`.
@@ -263,6 +280,16 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   `GetActionText` (nom), jamais par ce numéro.
 - **Nombres** : point ou virgule décimale selon la source, milliers avec espace/point/virgule → `TXT.toNumber`
   (dans `Locale.lua`) accepte tout ; ne pas réintroduire un format de nombre par langue.
+- **Russe : `string.lower` du jeu ne touche pas au cyrillique** (ni au coréen, ni au chinois, qui n'ont pas de
+  majuscules). Les mots de `ru.lua` sont écrits comme dans l'infobulle, avec les deux formes quand un mot peut
+  commencer une phrase (« Действие » / « действие »).
+- **Coréen, chinois, russe : une lettre fait 2 ou 3 octets** → jamais de classe de motif `[..]` avec ces
+  lettres (elle ne prendrait qu'un octet) ; écrire deux motifs. Noms des macros : 16 octets = 8 lettres
+  cyrilliques ou 5 caractères coréens/chinois.
+- **Coréen, chinois, russe : la caractéristique vient avant la valeur** (« 체력이 5만큼 », « 耐力提高5點 »,
+  « выносливость повышается на 5 ») → motifs dans `bonusAfter`, `bonus` vide (sauf chinois « 獲得25點耐力的加成 »).
+- **Wowhead : valeurs différentes en russe, coréen et chinois** (pain 117 : 73 vie au lieu de 59). Seul le texte
+  compte (les valeurs sont relues en jeu) ; les tests ont des quantités attendues par langue (`AMOUNTS`).
 - **Texte français** : espaces insécables (« 151 points de mana », « 5 % »), apostrophe typographique « ’ »,
   « mangez »/« buvez » (d'où « mang »/« buv »).
 - **Mots différents selon l'objet**, dans une même langue : anglais pierre de soins « restores 120 **life** »,
@@ -295,11 +322,17 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   (`LooksOurs` dans `Macros.lua`), il est affiché une fois dans le chat.
 - Le nettoyage « Mange » / « Boit » / « BienNourri » ne se fait que si la macro « BienNourri » existe encore.
 - Un objet enregistré une fois comme nourriture à buff (`EasyFoodDB.ids`) ne redevient jamais nourriture simple.
-- Potion de régénération majeure : rangée en potion de mana en français et en espagnol (ES).
+- Potion de régénération majeure : rangée en potion de mana en français et en espagnol (ES et MX).
 - Consommables des champs de bataille : classés comme les autres (choix des auteurs, ne pas les exclure).
 - La nourriture à buff n'est jamais utilisée par la macro Nourriture.
 - Tous les réglages sont par personnage (y compris la position du bouton de la minimap).
 - La fenêtre de choix s'ouvre toute seule s'il manque la nourriture du buff choisi.
+- Banque : elle ne sert qu'à compter les nourritures à buff déjà connues. Découvrir une nourriture à buff rangée
+  seulement dans la banque n'a pas d'intérêt pour les auteurs (décidé le 13/12/2026) : ne pas le développer.
+- Macro EasyFood sans nourriture : la piste « le texte du jeu a peut-être changé » n'est affichée qu'une fois
+  par session (le message « il te manque… » revient à chaque clic).
+- Russe : les rations des champs de bataille (vie + mana) vont dans la macro Boisson (Nourriture ailleurs).
+  Chinois : « 魔法 » (invoqué) est aussi dans le nom du biscuit de manne d'Alterac, mis en tête de liste.
 
 ## Ancien nom : BienNourri
 
@@ -316,12 +349,9 @@ Larder, Pantry, Rations, FeastKeeper (refusés).
 
 ## Idées en attente (à reprendre plus tard, ne pas faire sans demande)
 
-- **Banque principale** (revue du 01/12/2026) : vérifier en jeu, banque ouverte, `/dump C_TooltipInfo.GetBagItem(-1, 1)`.
-  Si rien ne revient, une nourriture à buff inconnue rangée dans les emplacements principaux n'est pas découverte ;
-  prévoir une lecture par le lien (`GetHyperlink`) dans `TooltipLines`.
-
-- **Langues officielles de WoW Forever pas encore gérées** : russe (ruRU), coréen (koKR), chinois traditionnel
-  (zhTW). Textes à relever sur `https://nether.wowhead.com/forever/<ru|ko|tw>/tooltip/item/<id>`.
+- **Russe, coréen, chinois traditionnel** : à faire vérifier en jeu par un joueur de ces langues
+  (`/easyfood dump`) ; noms des macros et traductions faits sans relecture d'un natif.
+- **Tests automatiques à chaque push** (pas seulement à la publication) : remis à plus tard (13/12/2026).
 - **Avant publication** : la page CurseForge (textes dans `CURSEFORGE.md`), éventuellement `## IconTexture:`
   (icône du jeu permise dans le jeu, pas sur CurseForge). Fait : avatar `Media/curseforge-avatar.png`
   (fromage 400 × 400 dessiné par `Media/make-avatar.ps1`, sans image du jeu ; dossier `Media` exclu du paquet

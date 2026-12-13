@@ -101,5 +101,7 @@ function ns.Message()
   end
   local version, _, interface = ns.InfoVersion()
   ns.Print(MissingText())
-  ns.Print(string.format(L.textChanged, version, interface))
+  -- le plus souvent il n'y a simplement plus de nourriture : la piste "texte du jeu changé" n'est donnée
+  -- qu'une fois par session
+  ns.WarnOnce("textChanged", string.format(L.textChanged, version, interface))
 end

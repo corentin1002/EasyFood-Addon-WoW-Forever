@@ -16,10 +16,11 @@ local FIXTURES = dofile("tests/fixtures.lua")
 W.FIXTURES = FIXTURES
 
 -- Codes du client (GetLocale) et texte "Prix de vente" du jeu, par langue de fixtures
-local CLIENT = { fr = "frFR", en = "enUS", de = "deDE", es = "esES", mx = "esMX", pt = "ptBR" }
+local CLIENT = { fr = "frFR", en = "enUS", de = "deDE", es = "esES", mx = "esMX", pt = "ptBR",
+  ru = "ruRU", ko = "koKR", tw = "zhTW" }
 local SELL = { fr = "Prix de vente", en = "Sell Price", de = "Verkaufspreis", es = "Precio de venta",
-  mx = "Precio de venta", pt = "Preço de venda" }
-W.LANGS = { "fr", "en", "de", "es", "mx", "pt" }
+  mx = "Precio de venta", pt = "Preço de venda", ru = "Цена продажи", ko = "판매 가격", tw = "售價" }
+W.LANGS = { "fr", "en", "de", "es", "mx", "pt", "ru", "ko", "tw" }
 
 -- Fichiers du jeu, dans l'ordre du .toc
 local function TocFiles()

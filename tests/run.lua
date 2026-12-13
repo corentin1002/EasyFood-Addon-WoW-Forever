@@ -91,11 +91,19 @@ local KIND = {
   [2633] = "none", [12217] = "none",
 }
 
+-- Quantités attendues. Wowhead donne d'autres valeurs en russe, coréen et chinois (données plus anciennes ?) :
+-- seul le texte compte pour l'addon, les valeurs sont relues dans l'infobulle du jeu.
+local AMOUNTS = {
+  default = { [117] = "59", [118] = "70-90", [2455] = "140-180", [1179] = "437", [1251] = "66", [5512] = "120" },
+  ru = { [117] = "73", [118] = "88-113", [2455] = "140-180", [1179] = "546", [1251] = "84", [5512] = "150" },
+}
+AMOUNTS.ko, AMOUNTS.tw = AMOUNTS.ru, AMOUNTS.ru
+
 -- Buffs dont le bonus n'est pas chiffré dans certaines langues (fêtes) : pas de contrôle du bonus
 local BONUS_UNREAD_OK = { [17197] = true, [17198] = true }
 
 ------------------------------------------------------------ 1. classement, toutes langues
-section("Classement des objets (vraies infobulles WoW Forever, 6 langues)")
+section("Classement des objets (vraies infobulles WoW Forever, 9 langues)")
 
 for _, lang in ipairs(W.LANGS) do
   local game = Game(lang)
@@ -161,12 +169,25 @@ for _, lang in ipairs(W.LANGS) do
   end)
 
   test(lang .. " : quantités lues (vie, mana, bandage)", function()
-    eq(game:classify(117).life, "59", "nourriture 117")
-    eq(game:classify(118).life, "70-90", "potion 118")
-    eq(game:classify(2455).mana, "140-180", "potion de mana 2455")
-    eq(game:classify(1179).mana, "437", "boisson 1179")
-    eq(game:classify(1251).life, "66", "bandage 1251")
-    eq(game:classify(5512).life, "120", "pierre de soins 5512")
+    local want = AMOUNTS[lang] or AMOUNTS.default
+    eq(game:classify(117).life, want[117], "nourriture 117")
+    eq(game:classify(118).life, want[118], "potion 118")
+    eq(game:classify(2455).mana, want[2455], "potion de mana 2455")
+    eq(game:classify(1179).mana, want[1179], "boisson 1179")
+    eq(game:classify(1251).life, want[1251], "bandage 1251")
+    eq(game:classify(5512).life, want[5512], "pierre de soins 5512")
+  end)
+
+  test(lang .. " : potions vie + mana ignorées (pas de potion de soins qui rend aussi du mana)", function()
+    -- limite connue (CLAUDE.md) : la potion de régénération majeure (18253) est une potion de mana en fr, es, mx
+    local known = { fr = 18253, es = 18253, mx = 18253 }
+    for _, id in ipairs({ 18253, 2456, 20002, 12190 }) do
+      if Has(lang, id) and known[lang] ~= id then
+        local item = game:classify(id)
+        ok(not (item and (item.kind == "heal" or item.kind == "mana")),
+          game.items[id].name .. " (" .. id .. ") classée " .. tostring(item and item.kind))
+      end
+    end
   end)
 
   test(lang .. " : noms de macros de 16 octets au plus", function()
@@ -510,6 +531,42 @@ test("macro EasyFood sans nourriture : message clair", function()
   eq(g.openedChoice, 1, "fenêtre de choix ouverte une fois")
   g.env.EasyFoodAPI.Message()
   ok(g:chatWith("il te manque la nourriture du buff choisi") >= 1, "message")
+end)
+
+test("macro EasyFood sans nourriture : piste « texte changé » une seule fois par session", function()
+  local g = Standard()
+  g:login()
+  g:removeFromBags(5527)
+  g:bagsChanged()
+  g.env.EasyFoodAPI.Message()
+  g.env.EasyFoodAPI.Message()
+  eq(g:chatWith("il te manque la nourriture du buff choisi") >= 2, true, "message à chaque clic")
+  eq(g:chatWith("Le texte de l'infobulle a peut-être changé"), 1, "piste donnée une fois")
+end)
+
+test("reconnexion : les macros déjà à jour ne sont pas réécrites", function()
+  local g = Standard()
+  g:login()
+  ok(g.edits > 0, "macros créées à la 1re connexion")
+  local g2 = Game("fr", { db = g.env.EasyFoodDB })
+  g2.acc, g2.bags = g.acc, g.bags
+  g2:login()
+  g2:advance(40) -- relectures de contrôle comprises
+  eq(g2.edits, 0, "aucune réécriture")
+  -- /easyfood maj réécrit tout, exprès
+  g2.env.SlashCmdList.EASYFOOD("maj")
+  ok(g2.edits > 0, "/easyfood maj réécrit les macros")
+end)
+
+test("EasyFoodAPI.Update : passe devant la mise à jour prévue 3 s après la connexion", function()
+  local g = Standard()
+  g:fire("PLAYER_LOGIN")
+  g.env.EasyFoodAPI.Update()
+  g:advance(0.1)
+  ok(g:macro("Nourriture") ~= nil, "macros écrites tout de suite")
+  local edits = g.edits
+  g:advance(5)
+  eq(g.edits, edits, "l'ancienne minuterie ne refait rien de plus")
 end)
 
 ------------------------------------------------------------ résultat

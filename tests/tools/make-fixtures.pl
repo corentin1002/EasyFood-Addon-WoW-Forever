@@ -2,7 +2,7 @@
 #
 # 1. Télécharger les infobulles (une par objet et par langue) dans un dossier, nommées <langue>-<id>.json :
 #      https://nether.wowhead.com/forever/tooltip/item/<id>          -> en-<id>.json
-#      https://nether.wowhead.com/forever/<fr|de|es|mx|pt>/tooltip/item/<id> -> fr-<id>.json, ...
+#      https://nether.wowhead.com/forever/<fr|de|es|mx|pt|ru|ko|tw>/tooltip/item/<id> -> fr-<id>.json, ... (tw = chinois traditionnel)
 #    (tests/tools/download-fixtures.ps1 le fait pour la liste ci-dessous)
 # 2. perl tests/tools/make-fixtures.pl <dossier> tests/fixtures.lua
 #
@@ -32,7 +32,7 @@ our %ITEMS = (
   # divers
   11109=>0, 2633=>0,
 );
-our @LANGS = qw(fr en de es mx pt);
+our @LANGS = qw(fr en de es mx pt ru ko tw);
 if (@ARGV && $ARGV[0] eq '--list') { print join(" ", sort { $a <=> $b } keys %ITEMS), "\n"; exit 0; }
 
 my $dir = shift or die "usage: perl make-fixtures.pl <dossier des json> <fichier lua>\n";
@@ -70,6 +70,7 @@ for my $lang (@LANGS) {
     open(my $fh, "<:raw", $f) or next; local $/; my $j = <$fh>; close $fh;
     my ($t) = $j =~ /"tooltip":"(.*)","spells"/s; next unless defined $t;
     $t =~ s/\\u([0-9a-fA-F]{4})/chr(hex($1))/ge; $t =~ s{\\"}{"}g; $t =~ s{\\/}{/}g;
+    $t =~ s{\\[bf]}{}g; # caractères de contrôle échappés (ex. \b devant « 需要等級 » en chinois)
     utf8::decode($t);
     my ($name) = $t =~ /<b class="q\d">(.*?)<\/b>/s; next unless $name;
     $name = clean($name);

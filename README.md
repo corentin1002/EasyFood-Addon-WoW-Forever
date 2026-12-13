@@ -29,7 +29,8 @@ printed in chat once so you can recreate it under another name.
 - Settings: Options > AddOns > EasyFood, or right-click the minimap button.
 - Diagnostic: `/easyfood update` (or `/easyfood maj`), `/easyfood dump`.
 
-**Languages:** English, French, German, Spanish (Spain and Latin America), Brazilian Portuguese.
+**Languages:** English, French, German, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean,
+Traditional Chinese.
 French is tested in game; the other languages are based on WoW Forever tooltip data and still need testing —
 `/easyfood dump` shows the real tooltip text if something is not recognized.
 
