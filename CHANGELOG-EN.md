@@ -1,5 +1,26 @@
 # EasyFood — Changelog
 
+## 1.2.0 — new buff window, and your own order of use
+
+### Added
+- **Choose the order of use, for each type of item.** In Options > AddOns > EasyFood, a new table lets you set, for
+  food, drink, mana potions, healing potions and bandages: what decides first (**power** or **quantity**), weakest or
+  strongest first, fewest or most first, and whether conjured items or the Healthstone come before everything else.
+  The default order is the same as before.
+- **New option** to stop the buff window from opening by itself when the food for your chosen buff is missing. The
+  chat reminder stays.
+
+### Changed
+- **The buff window has been redesigned.** It now lists only the buff foods you have in your bags, one line per buff:
+  icon and quantity, bonus, experience, duration and food names. Click a line to choose it, hover it to see the full
+  item tooltip. A "No buff" line replaces unchecking. The window adapts its width to the text.
+- The buff window only opens by itself when your bags hold another buff food to choose from.
+- The bank is no longer read: only the items in your bags matter.
+
+### Fixed
+- Items that require a higher level than yours (e.g. water or a Healthstone from a higher level player) no longer block
+  a macro: they are ignored until you reach the level. `/easyfood update` lists them.
+
 ## 1.1.0 — Russian, Korean and Traditional Chinese
 
 ### Added

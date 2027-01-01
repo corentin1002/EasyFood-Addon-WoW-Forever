@@ -7,6 +7,13 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « Ça a l'air bien, on peut faire une release » : version 1.2.0 publiée
+
+- **Version 1.2.0** (étiquette git `v1.2.0`), envoyée sur GitHub et CurseForge par l'Action de publication.
+- Contenu : les entrées du 01/01/2027 ci-dessous (fenêtre de choix refaite, ordre d'utilisation réglable par type,
+  objets de trop haut niveau ignorés, option d'ouverture automatique, banque plus lue).
+- Fenêtre de choix vue en jeu par Matsu. Le niveau requis n'a été testé que hors du jeu.
+
 ## 01/01/2027 — « Adapter la largeur de la fenêtre si jamais ça tient pas ? »
 
 - **Changement** : la fenêtre de choix mesure ses textes et prend la largeur de la ligne la plus longue (400 au minimum,
@@ -14,7 +21,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 - « Si ça dépasse de l'écran, c'est pas bien » : la largeur ne dépasse jamais 90 % de celle de l'écran. La taille des
   lettres ne change pas, pour rester lisible.
 - Côté code : `FitWidth` dans `ChoiceUI.lua`, limites dans `ns.UI`.
-- Testé hors du jeu (dans les 9 langues), **pas encore testé en jeu**.
+- Testé hors du jeu (dans les 9 langues), vu en jeu le 01/01/2027 (« ça a l'air bien »).
 
 ## 01/01/2027 — « La ligne dorée est parfois trop longue » (fenêtre de choix)
 
@@ -25,7 +32,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
   colonne. On voit tout de suite quels plats donnent de l'expérience. En petit dessous : la durée et le nom du plat.
   La fenêtre est plus large (500 au lieu de 400).
 - Côté code : `ns.ShortBonus` donne aussi l'expérience à part (`experience`) ; les clés des buffs ne changent pas.
-- Testé hors du jeu (2 tests ajoutés), **pas encore testé en jeu**.
+- Testé hors du jeu (2 tests ajoutés), vu en jeu le 01/01/2027 (« ça a l'air bien »).
 
 ## 01/01/2027 — « La bouffe en banque, on s'en fiche un peu » : la banque n'est plus lue
 
@@ -47,7 +54,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 - Buff choisi dont tu n'as plus la nourriture : il est annoncé en rouge en haut de la fenêtre.
 - La fenêtre ne s'ouvre plus toute seule quand il n'y a aucun autre buff à choisir dans tes sacs (le rappel reste).
 - Côté code : `ChoiceUI.lua` réécrit, `ns.UI` simplifié, `ns.OpenChoiceUI()` sans paramètre. Textes refaits dans les 8 langues.
-- Sauvegarde : pas de changement, le buff choisi est gardé. Testé hors du jeu, **pas encore testé en jeu**.
+- Sauvegarde : pas de changement, le buff choisi est gardé. Testé hors du jeu, vu en jeu le 01/01/2027 (« ça a l'air bien »).
 
 ## 01/01/2027 — « T'as couvert tous les tests ? »
 

@@ -101,7 +101,8 @@ la cause, ce qui a été changé (en français, avec la date).
 
 Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0` ;
 1.0.1 au 01/12/2026 : correctifs, `v1.0.1` ; 1.0.2 au 09/12/2026 : correctif, `v1.0.2` ; ces trois-là envoyées à
-la main sur CurseForge ; 1.1.0 au 13/12/2026 : nouvelles langues, `v1.1.0`, première version publiée par l'Action).
+la main sur CurseForge ; 1.1.0 au 13/12/2026 : nouvelles langues, `v1.1.0`, première version publiée par l'Action ;
+1.2.0 au 01/01/2027 : fenêtre de choix refaite, ordre d'utilisation réglable, `v1.2.0`).
 L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
 
 ## Publier une version (packager l'addon)
