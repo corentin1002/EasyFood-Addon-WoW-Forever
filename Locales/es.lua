@@ -115,6 +115,7 @@ ns.RegisterLocale("es", {
     setDesc         = "Mantiene al día las macros %s (pestaña general de macros). Arrástralas una vez a tu barra de acción.",
     setChoose       = "Elegir la comida con bufo",
     setMinimap      = "Mostrar el botón en el minimapa",
+    setAutoOpen     = "Abrir la ventana de selección cuando falte la comida del bufo (si no, solo el mensaje)",
     setRefresh      = "Actualizar las macros",
     setOrder        = "Orden de uso",
     setOrderHint    = "Haz clic en un botón para cambiar el orden. %s sigue el orden de %s y %s.",

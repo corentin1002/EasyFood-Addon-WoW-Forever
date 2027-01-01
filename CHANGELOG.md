@@ -7,6 +7,14 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — Pouvoir couper l'ouverture automatique de la fenêtre de choix
+
+- **Changement** : nouvelle case dans Options > AddOns > EasyFood : « Ouvrir la fenêtre de choix quand il manque la
+  nourriture du buff ». Décochée, il n'y a plus que le rappel dans le chat. Cochée par défaut, comme avant.
+- Côté code : `EasyFoodDB.autoOpen`, lu dans `ns.Update`. Textes ajoutés dans les 8 fichiers de langue.
+- Sauvegarde : nouveau champ `autoOpen`, rempli tout seul.
+- Testé hors du jeu (1 test ajouté), **pas encore testé en jeu**.
+
 ## 01/01/2027 — « Il faudrait un ordre de priorité par type, qu'on puisse configurer dans les réglages »
 
 - **Changement** : dans Options > AddOns > EasyFood, nouvelle partie « Ordre d'utilisation ». Pour chaque type

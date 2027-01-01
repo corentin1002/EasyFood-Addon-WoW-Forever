@@ -113,6 +113,7 @@ ns.RegisterLocale("tw", {
     setDesc         = "讓巨集 %s 保持最新 (通用巨集分頁)。只需把它們拖到快捷列上一次。",
     setChoose       = "選擇增益食物",
     setMinimap      = "顯示小地圖按鈕",
+    setAutoOpen     = "缺少增益食物時開啟選擇視窗 (否則只顯示聊天訊息)",
     setRefresh      = "更新巨集",
     setOrder        = "使用順序",
     setOrderHint    = "點擊按鈕即可變更順序。%s 依照 %s 和 %s 的順序。",

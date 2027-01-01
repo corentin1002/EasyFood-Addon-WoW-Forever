@@ -5,6 +5,7 @@
 --   buff    : clé du buff choisi ; buffInit : le choix a été fait (par toi ou par défaut)
 --   minimap : { angle, hide } ; macroMigration : nettoyage des anciennes macros fait
 --   order   : type d'objet -> { by = "weak"|"strong"|"few", special = true|false } (ordre d'utilisation)
+--   autoOpen : ouvrir la fenêtre de choix quand la nourriture du buff choisi manque (oui par défaut)
 --   macroIcons : nom de la macro -> dernière icône posée par l'addon
 local _, ns = ...
 
@@ -80,6 +81,7 @@ function ns.InitDB()
   db.macroIcons = db.macroIcons or {}
   ns.state.lastIcon = db.macroIcons
   FillOrder(db)
+  if db.autoOpen == nil then db.autoOpen = true end
   if (db.format or 0) < 3 then MigrateToShortKeys(db) end
   if (db.format or 0) < 4 then MigrateUnreadKeys(db) end
   db.format = ns.DB_FORMAT

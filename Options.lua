@@ -178,6 +178,13 @@ function ns.CreateSettingsPanel()
   label:SetText(L.setMinimap)
   check:SetScript("OnClick", function(self) SetMinimapButtonShown(self:GetChecked()) end)
 
+  local autoOpen = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
+  autoOpen:SetPoint("TOPLEFT", check, "BOTTOMLEFT", 0, 4)
+  local autoLabel = autoOpen:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  autoLabel:SetPoint("LEFT", autoOpen, "RIGHT", 2, 0)
+  autoLabel:SetText(L.setAutoOpen)
+  autoOpen:SetScript("OnClick", function(self) EasyFoodDB.autoOpen = self:GetChecked() and true or false end)
+
   local refresh = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   refresh:SetSize(220, 24)
   refresh:SetPoint("LEFT", choose, "RIGHT", 12, 0)
@@ -186,7 +193,7 @@ function ns.CreateSettingsPanel()
 
   -- Ordre d'utilisation, un réglage par type d'objet
   local orderTitle = p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  orderTitle:SetPoint("TOPLEFT", check, "BOTTOMLEFT", 4, -12)
+  orderTitle:SetPoint("TOPLEFT", autoOpen, "BOTTOMLEFT", 4, -12)
   orderTitle:SetText(L.setOrder)
   local orderHint = p:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   orderHint:SetPoint("TOPLEFT", orderTitle, "BOTTOMLEFT", 0, -6)
@@ -226,6 +233,7 @@ function ns.CreateSettingsPanel()
 
   local function RefreshPanel()
     check:SetChecked(not EasyFoodDB.minimap.hide)
+    autoOpen:SetChecked(EasyFoodDB.autoOpen)
     for _, refreshRow in ipairs(orderRefresh) do refreshRow() end
   end
   p:SetScript("OnShow", RefreshPanel)

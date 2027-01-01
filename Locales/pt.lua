@@ -107,6 +107,7 @@ ns.RegisterLocale("pt", {
     setDesc         = "Mantém atualizadas as macros %s (aba geral de macros). Arraste-as uma vez para a sua barra de ações.",
     setChoose       = "Escolher a comida com bônus",
     setMinimap      = "Mostrar o botão no minimapa",
+    setAutoOpen     = "Abrir a janela de escolha quando faltar a comida do bônus (senão, só a mensagem)",
     setRefresh      = "Atualizar as macros",
     setOrder        = "Ordem de uso",
     setOrderHint    = "Clique em um botão para mudar a ordem. %s segue a ordem de %s e %s.",

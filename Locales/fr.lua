@@ -116,6 +116,7 @@ ns.RegisterLocale("fr", {
     setDesc         = "Garde à jour les macros %s (onglet général des macros). Glisse-les une fois sur ta barre d'action.",
     setChoose       = "Choisir la nourriture à buff",
     setMinimap      = "Afficher le bouton sur la minimap",
+    setAutoOpen     = "Ouvrir la fenêtre de choix quand il manque la nourriture du buff (sinon, seulement le message)",
     setRefresh      = "Mettre à jour les macros",
     setOrder        = "Ordre d'utilisation",
     setOrderHint    = "Clique sur un bouton pour changer l'ordre. %s suit l'ordre de %s et de %s.",

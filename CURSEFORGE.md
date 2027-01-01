@@ -68,7 +68,7 @@ Alcohol, recipes, pet food and items above your level are never used.
 Type `/easyfood` (or left-click the minimap button) to open the buff window. It lists every buff food you have
 seen, with a short summary of the bonus (e.g. "+5 Stamina", duration) and how many you have in your bags and
 in your bank. Tick the buff you want: the **EasyFood** macro will eat the matching food. If you run out, a
-reminder appears in chat.
+reminder appears in chat and the window opens (you can turn that off in the settings).
 
 ### Settings and commands
 

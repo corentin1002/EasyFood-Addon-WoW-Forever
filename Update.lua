@@ -65,7 +65,7 @@ function ns.Update()
     if not state.wasMissing then
       state.wasMissing = true
       ns.StartReminder()
-      ns.SafeCall("ChoiceUI", ns.OpenChoiceUI, true)
+      if db.autoOpen then ns.SafeCall("ChoiceUI", ns.OpenChoiceUI, true) end -- réglable dans les options
     end
   else
     state.wasMissing = false

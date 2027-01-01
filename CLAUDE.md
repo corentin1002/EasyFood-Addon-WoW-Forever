@@ -216,7 +216,7 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
             │                       nourritures à buff → RegisterBuffFood (MergeBuffKey) → EasyFoodDB
             ├─ objets pas chargés ? → réessai chaque seconde, 20 s max (ns.DELAY.loadTimeout), puis on fait avec
             ├─ ns.ChooseDefaultBuff, ns.CountsFor, ns.MigrateMacros
-            ├─ nourriture du buff choisi absente → ns.StartReminder + ns.OpenChoiceUI(true)
+            ├─ nourriture du buff choisi absente → ns.StartReminder + ns.OpenChoiceUI(true) si EasyFoodDB.autoOpen
             ├─ ns.UpdateMacros      SetMacro compare avec le vrai corps (GetMacroInfo) avant d'éditer
             ├─ ns.RefreshCounts, ns.RefreshOpenUI
             └─ 1re fois de la session : relectures de contrôle à 10 s et 30 s (ns.DELAY.recheck)
@@ -244,6 +244,7 @@ dans `scan.tooHigh`, jamais dans les listes des macros ; une nourriture à buff 
 | `buff`, `buffInit` | clé du buff choisi ; choix déjà fait |
 | `minimap` | `{ angle, hide }` (la v24 de l'auteur utilisait `minimapAngle` : repris par `InitDB`) |
 | `order[type]` | `{ by, special }` : ordre d'utilisation (`"weak"`, `"strong"`, `"few"`) et case « invoqué / pierre de soins d'abord » ; rempli par `InitDB` |
+| `autoOpen` | ouvrir la fenêtre de choix quand la nourriture du buff choisi manque (oui par défaut, case dans les options) |
 | `macroMigration` | nettoyage des anciennes macros (Mange, Boit, macros de perso) fait |
 | `macroIcons` | nom de la macro → dernière icône posée par l'addon (= `state.lastIcon`) : une macro déjà à jour n'est pas réécrite à la connexion ; `/easyfood maj` l'efface pour tout réécrire |
 | `format`, `build`, `version` | version des données ; version du jeu au dernier lancement |
@@ -342,7 +343,7 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 - Consommables des champs de bataille : classés comme les autres (choix des auteurs, ne pas les exclure).
 - La nourriture à buff n'est jamais utilisée par la macro Nourriture.
 - Tous les réglages sont par personnage (y compris la position du bouton de la minimap).
-- La fenêtre de choix s'ouvre toute seule s'il manque la nourriture du buff choisi.
+- La fenêtre de choix s'ouvre toute seule s'il manque la nourriture du buff choisi (réglable : case dans les options).
 - Banque : elle ne sert qu'à compter les nourritures à buff déjà connues. Découvrir une nourriture à buff rangée
   seulement dans la banque n'a pas d'intérêt pour les auteurs (décidé le 13/12/2026) : ne pas le développer.
 - Macro EasyFood sans nourriture : la piste « le texte du jeu a peut-être changé » n'est affichée qu'une fois
@@ -365,6 +366,12 @@ Larder, Pantry, Rations, FeastKeeper (refusés).
 
 ## Idées en attente (à reprendre plus tard, ne pas faire sans demande)
 
+- **Macro bloquée en combat** (signalé le 01/01/2027, reproduit hors du jeu, pas retenu pour l'instant) : une macro ne
+  contient qu'un objet et ne change pas en combat. Pierre de soins utilisée (ou dernière potion d'un type) → plus rien
+  jusqu'à la fin du combat. Piste : écrire plusieurs objets à l'avance dans la macro ; vérifier en jeu qu'un clic
+  n'utilise pas la pierre ET la potion.
+- **Barre de boutons EasyFood en option** (01/01/2027, pas décidé) : sans macros, compteur visible avec Bartender / ElvUI ;
+  mais barre à part, et l'objet d'un bouton ne change pas non plus en combat.
 - **Russe, coréen, chinois traditionnel** : à faire vérifier en jeu par un joueur de ces langues
   (`/easyfood dump`) ; noms des macros et traductions faits sans relecture d'un natif.
 - **Tests automatiques à chaque push** (pas seulement à la publication) : remis à plus tard (13/12/2026).

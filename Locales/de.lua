@@ -109,6 +109,7 @@ ns.RegisterLocale("de", {
     setDesc         = "Hält die Makros %s aktuell (allgemeiner Makro-Reiter). Zieh sie einmal auf deine Aktionsleiste.",
     setChoose       = "Buff-Essen wählen",
     setMinimap      = "Knopf an der Minimap anzeigen",
+    setAutoOpen     = "Auswahlfenster öffnen, wenn das Buff-Essen fehlt (sonst nur die Chatnachricht)",
     setRefresh      = "Makros aktualisieren",
     setOrder        = "Reihenfolge der Benutzung",
     setOrderHint    = "Klicke auf einen Knopf, um die Reihenfolge zu ändern. %s folgt der Reihenfolge von %s und %s.",

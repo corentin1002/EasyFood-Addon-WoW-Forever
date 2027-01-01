@@ -118,6 +118,7 @@ ns.RegisterLocale("ko", {
     setDesc         = "%s 매크로를 최신 상태로 유지합니다 (일반 매크로 탭). 한 번만 행동 단축바에 끌어다 놓으세요.",
     setChoose       = "버프 음식 선택",
     setMinimap      = "미니맵 버튼 표시",
+    setAutoOpen     = "버프 음식이 없을 때 선택 창 열기 (끄면 채팅 메시지만 표시)",
     setRefresh      = "매크로 업데이트",
     setOrder        = "사용 순서",
     setOrderHint    = "버튼을 클릭하면 순서가 바뀝니다. %s: %s 및 %s의 순서를 따릅니다.",

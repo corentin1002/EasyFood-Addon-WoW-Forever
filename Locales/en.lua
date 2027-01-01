@@ -114,6 +114,7 @@ ns.RegisterLocale("en", {
     setDesc         = "Keeps the %s macros up to date (general macro tab). Drag them onto your action bar once.",
     setChoose       = "Choose the buff food",
     setMinimap      = "Show the minimap button",
+    setAutoOpen     = "Open the choice window when the buff food is missing (otherwise, chat message only)",
     setRefresh      = "Update the macros",
     setOrder        = "Order of use",
     setOrderHint    = "Click a button to change the order. %s follows the order of %s and %s.",
