@@ -77,8 +77,9 @@ ns.ORDER_TYPES = {
 
 -- Fenêtre de choix
 ns.UI = {
-  minWidth  = 400, -- la fenêtre s'élargit selon le texte le plus long...
-  maxWidth  = 720, -- ...jusqu'à cette largeur ; au-delà, le texte est coupé
+  minWidth  = 400, -- la fenêtre s'élargit selon le texte le plus long, à partir de cette largeur...
+  maxWidth  = 720, -- ...jusqu'à celle-ci ; au-delà, le texte est coupé
+  maxScreen = 0.9, -- et jamais plus que cette part de la largeur de l'écran
   textGap   = 16,  -- entre le bonus et l'expérience
   padding   = 20,
   top       = 76,  -- place du titre et de l'explication

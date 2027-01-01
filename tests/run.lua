@@ -676,7 +676,12 @@ test("fenêtre : largeur minimum quand tout est court, maximum quand c'est vraim
   g:addToBags(95527, 1)
   g:login()
   g.openChoice()
-  eq(g.env.EasyFoodFrame.width, g.ns.UI.maxWidth)
+  eq(g.env.EasyFoodFrame.width, g.ns.UI.maxWidth, "grand écran")
+  g.env.UIParent.GetWidth = function() return 700 end
+  g.openChoice()
+  local window = g.env.EasyFoodFrame
+  eq(window.width, 630, "petit écran : 90 % de sa largeur")
+  eq(window.rows[1].width, 630 - 2 * g.ns.UI.padding, "les lignes suivent la fenêtre")
 end)
 
 test("fenêtre : deux plats du même buff sur une seule ligne, quantités ajoutées", function()

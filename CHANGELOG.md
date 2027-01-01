@@ -11,6 +11,8 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 - **Changement** : la fenêtre de choix mesure ses textes et prend la largeur de la ligne la plus longue (400 au minimum,
   720 au maximum ; au-delà, le texte est encore coupé). Marche aussi avec plusieurs plats pour le même buff.
+- « Si ça dépasse de l'écran, c'est pas bien » : la largeur ne dépasse jamais 90 % de celle de l'écran. La taille des
+  lettres ne change pas, pour rester lisible.
 - Côté code : `FitWidth` dans `ChoiceUI.lua`, limites dans `ns.UI`.
 - Testé hors du jeu (dans les 9 langues), **pas encore testé en jeu**.
 

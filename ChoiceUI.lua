@@ -62,6 +62,9 @@ local function FitWidth()
   local around = 2 * UI.padding + bar + UI.iconSize + 12 + UI.checkWidth
   -- 4 de marge : les mesures du jeu sont arrondies
   ui.width = math.max(UI.minWidth, math.min(UI.maxWidth, math.ceil(widest) + around + 4))
+  -- jamais plus large que l'écran (sa largeur dépend de la résolution et de l'échelle de l'interface)
+  local screen = UIParent:GetWidth() or 0
+  if screen > 0 then ui.width = math.min(ui.width, math.floor(screen * UI.maxScreen)) end
   ui.rowWidth = ui.width - 2 * UI.padding - bar
   ui:SetWidth(ui.width)
 end
