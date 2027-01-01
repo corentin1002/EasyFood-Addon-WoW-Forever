@@ -59,6 +59,7 @@ function W.new(opts)
     acc = {},           -- macros générales { name, icon, body }
     char = {},          -- macros de personnage
     combat = false,
+    level = 60,         -- niveau du personnage (UnitLevel)
     edits = 0,          -- nombre de EditMacro/CreateMacro réussis
     openedChoice = 0,   -- nombre d'ouvertures automatiques de la fenêtre de choix
   }
@@ -111,6 +112,7 @@ function W.new(opts)
   end
   env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
   env.hooksecurefunc = function() end
+  env.UnitLevel = function() return game.level end
   env.InCombatLockdown = function() return game.combat end
   env.GetTime = function() return game.now end
   env.CreateFrame = function(_, name) local f = NewFrame(game, name); if name then env[name] = f end; return f end
@@ -141,7 +143,7 @@ function W.new(opts)
     local id = ItemId(x)
     local it = id and game.items[id]
     if not it or not it.loaded then return nil end
-    return it.name, Link(id), 1, 10, 1, "Consumable", "", 20, "", 134400, 1, it.class, it.sub
+    return it.name, Link(id), 1, 10, it.minLevel or 1, "Consumable", "", 20, "", 134400, 1, it.class, it.sub
   end
   env.GetItemCount = function(x, withBank) return Count(ItemId(x), withBank) end
   env.GetItemIcon = function(x) return 130000 + (ItemId(x) or 0) end

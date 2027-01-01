@@ -187,7 +187,7 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 | `Locale.lua` | Gestion des langues : registre, choix d'après `GetLocale()`, repli sur l'anglais pour un texte manquant, lecture/écriture des nombres selon la langue. **Explique comment ajouter une langue.** | `ns.RegisterLocale`, `ns.SelectLocale`, `ns.TXT.normalize/toNumber/formatNumber` |
 | `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua`, `ru.lua`, `ko.lua`, `tw.lua` | Une langue par fichier : `clients` (codes GetLocale), `MACRO` (noms des macros, 16 octets max), `TXT` (mots et motifs cherchés dans les infobulles ; chaque réglage peut être une liste de formulations), `L` (tous les textes affichés). En tête de chaque fichier : exemples des vrais textes du jeu | — |
 | `Config.lua` | Appelle `ns.SelectLocale()`, puis les réglages : icônes, délais, versions de données, constantes sacs/banque, catégories d'objets, dimensions de la fenêtre | `ns.MACRO_ORDER`, `ns.ICON`, `ns.DELAY` (dont `recheck`), `ns.MIN_EFFECT_LEN`, `ns.DEFAULT_XP_PERCENT`, `ns.MACRO_PLACEHOLDER`, `ns.DB_FORMAT`, `ns.MACRO_MIGRATION`, `ns.ITEM`, `ns.UI` |
-| `Core.lua` | État de session, commandes du jeu selon la version, outils | `ns.state`, `ns.GetCount/GetInfo/GetIcon/NumSlots/ItemLink`, `ns.GetItemSpell/GetSpellDescription` + `ns.HAS_SPELL_TEXT`, `ns.Print`, `ns.WarnOnce`, `ns.SafeCall`, `ns.TryQuietly`, `ns.TryGet`, `ns.AsList`, `ns.ContainsAny`, `ns.Trim`, `ns.Joined`, `ns.InfoVersion` |
+| `Core.lua` | État de session, commandes du jeu selon la version, outils | `ns.state`, `ns.GetCount/GetInfo/GetIcon/NumSlots/ItemLink`, `ns.GetItemSpell/GetSpellDescription` + `ns.HAS_SPELL_TEXT`, `ns.Print`, `ns.WarnOnce`, `ns.SafeCall`, `ns.TryQuietly`, `ns.TryGet`, `ns.AsList`, `ns.ContainsAny`, `ns.Trim`, `ns.Joined`, `ns.TooHighLevel`, `ns.InfoVersion` |
 | `Parse.lua` | Lecture du texte des infobulles, d'après `ns.TXT`. **Fonctions pures** (ne modifient rien). `what` = `"life"`, `"mana"` ou `"bandage"` | `ns.Gains`, `ns.Mentions`, `ns.AmountText`, `ns.ShortBonus`, `ns.BuffKeyOf`, `ns.ClassifyItem` |
 | `DB.lua` | Sauvegarde `EasyFoodDB` et ses migrations | `ns.InitDB` |
 | `Scan.lua` | Lecture des sacs (+ banque si ouverte), cache des infobulles, enregistrement des buffs connus | `ns.TooltipLines`, `ns.ScanBags` (locales : `MergeBuffKey`, `KnownBuffKey`, `CheckHiddenBuff`) |
@@ -226,6 +226,8 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 4. `food` avec une durée en minutes (`TXT.duration`, ex. Fruit solaire béni, Lait de poule) → `buff`. Pas les
    boissons, exprès (eau de source d'Alterac).
 Les objets de la banque ne servent qu'à compter les nourritures à buff.
+Ensuite, dans `ns.ScanBags` : niveau requis (`GetItemInfo`) plus haut que celui du personnage (`ns.TooHighLevel`) → rangé
+dans `scan.tooHigh`, jamais dans les listes des macros ; une nourriture à buff est quand même enregistrée.
 
 ### Sauvegarde `EasyFoodDB` (par personnage), format 4
 
@@ -328,6 +330,7 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 - Une macro **générale** portant un de nos noms est reprise par EasyFood ; si son contenu n'a pas notre forme
   (`LooksOurs` dans `Macros.lua`), il est affiché une fois dans le chat.
 - Le nettoyage « Mange » / « Boit » / « BienNourri » ne se fait que si la macro « BienNourri » existe encore.
+- Compétence requise (Premiers soins pour les bandages) : pas vérifiée, seul le niveau du personnage l'est.
 - Un objet enregistré une fois comme nourriture à buff (`EasyFoodDB.ids`) ne redevient jamais nourriture simple.
 - Potion de régénération majeure : rangée en potion de mana en français et en espagnol (ES et MX).
 - Consommables des champs de bataille : classés comme les autres (choix des auteurs, ne pas les exclure).

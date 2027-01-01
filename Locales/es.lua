@@ -77,6 +77,7 @@ ns.RegisterLocale("es", {
     changeBuff      = ". (/easyfood para cambiar de bufo)",
     reminder        = "RECORDATORIO: ",
     bankLeft        = " Te quedan %d en el banco.",
+    levelNeeded     = " Tienes %s, pero requiere nivel %d.",
     noBuffChosen    = "ningún bufo elegido: /easyfood (o el botón del minimapa) para elegir uno.",
     textChanged     = "(Si aun así tienes la comida en las bolsas: versión del juego %s, interfaz %s. Puede que el texto de la descripción haya cambiado.)",
 
@@ -140,6 +141,7 @@ ns.RegisterLocale("es", {
     diagSpellOn     = "  comprobación por el hechizo del objeto: activa",
     diagSpellOff    = "  comprobación por el hechizo del objeto: no disponible en esta versión del juego",
     diagHidden      = "  comida con bufo detectada (%s): %s",
+    diagTooHigh     = "  nivel demasiado alto para ti, ignorado: %s (nivel %d)",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nada que mostrar (ninguna comida con bufo, todos los valores leídos).",
     notReady        = "todavía no está listo, inténtalo de nuevo en unos segundos.",

@@ -71,10 +71,21 @@ local function MissingText()
   return text .. L.changeBuff
 end
 
+-- Nourriture du buff choisi présente dans les sacs, mais de niveau requis trop haut : { name, level }, ou nil
+local function TooHighFood()
+  local db, scan = EasyFoodDB, state.scan
+  for id in pairs(scan and db.ids[db.buff] or {}) do
+    if scan.tooHigh[id] then return scan.tooHigh[id] end
+  end
+  return nil
+end
+
 local function ReminderText()
   local text = L.reminder .. MissingText()
   local _, bank = ns.CountsFor(EasyFoodDB.buff)
   if bank > 0 then text = text .. string.format(L.bankLeft, bank) end
+  local high = TooHighFood()
+  if high then text = text .. string.format(L.levelNeeded, high.name, high.level) end
   return text
 end
 
@@ -97,6 +108,11 @@ end
 function ns.Message()
   if not EasyFoodDB or not EasyFoodDB.buff then
     ns.Print(L.noBuffChosen)
+    return
+  end
+  local high = TooHighFood()
+  if high then
+    ns.Print(MissingText() .. string.format(L.levelNeeded, high.name, high.level))
     return
   end
   local version, _, interface = ns.InfoVersion()

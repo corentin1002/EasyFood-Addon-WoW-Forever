@@ -74,6 +74,7 @@ ns.RegisterLocale("tw", {
     changeBuff      = "。(輸入 /easyfood 更換增益)",
     reminder        = "提醒: ",
     bankLeft        = " 銀行裡還有 %d 個。",
+    levelNeeded     = " 你有%s，但需要等級 %d。",
     noBuffChosen    = "尚未選擇增益: 輸入 /easyfood (或點小地圖按鈕) 來選擇。",
     textChanged     = "(如果背包裡確實有這種食物: 遊戲版本 %s，介面 %s。可能是物品說明的文字變了。)",
 
@@ -138,6 +139,7 @@ ns.RegisterLocale("tw", {
     diagSpellOn     = "  物品法術檢查: 啟用",
     diagSpellOff    = "  物品法術檢查: 此遊戲版本無法使用",
     diagHidden      = "  已修正的增益食物 (%s): %s",
+    diagTooHigh     = "  等級需求過高，已忽略: %s (等級 %d)",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: 沒有可顯示的內容 (沒有增益食物，所有數值都已讀出)。",
     notReady        = "還沒準備好，請幾秒後再試。",

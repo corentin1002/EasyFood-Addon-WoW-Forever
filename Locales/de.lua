@@ -71,6 +71,7 @@ ns.RegisterLocale("de", {
     changeBuff      = ". (/easyfood, um den Buff zu wechseln)",
     reminder        = "ERINNERUNG: ",
     bankLeft        = " Du hast noch %d in der Bank.",
+    levelNeeded     = " Du hast %s, aber dafür brauchst du Stufe %d.",
     noBuffChosen    = "kein Buff gewählt: /easyfood (oder der Minimap-Knopf), um einen zu wählen.",
     textChanged     = "(Falls das Essen doch in deinen Taschen ist: Spielversion %s, Interface %s. Der Tooltip-Text hat sich vielleicht geändert.)",
 
@@ -134,6 +135,7 @@ ns.RegisterLocale("de", {
     diagSpellOn     = "  Prüfung über den Gegenstandszauber: aktiv",
     diagSpellOff    = "  Prüfung über den Gegenstandszauber: in dieser Spielversion nicht verfügbar",
     diagHidden      = "  Buff-Essen abgefangen (%s): %s",
+    diagTooHigh     = "  Stufe zu hoch für dich, ignoriert: %s (Stufe %d)",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nichts anzuzeigen (kein Buff-Essen, alle Werte gelesen).",
     notReady        = "noch nicht bereit, versuche es in ein paar Sekunden erneut.",

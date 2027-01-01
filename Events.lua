@@ -46,6 +46,12 @@ function events.GET_ITEM_INFO_RECEIVED(itemID)
   if state.scan and itemID and state.scan.missingIds[itemID] then ns.RequestUpdate() end
 end
 
+-- niveau gagné : des objets jusque-là trop haut niveau deviennent utilisables
+function events.PLAYER_LEVEL_UP(level)
+  state.levelUp = tonumber(level)
+  ns.RequestUpdate()
+end
+
 function events.PLAYER_REGEN_ENABLED()
   if state.afterCombat then
     state.afterCombat = false

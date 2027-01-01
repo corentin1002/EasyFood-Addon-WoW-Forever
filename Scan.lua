@@ -189,6 +189,7 @@ function ns.ScanBags()
     food = {}, drink = {}, mana = {}, heal = {}, band = {},
     incomplete = false, -- des objets des sacs ne sont pas encore chargés par le jeu
     missingIds = {},    -- lesquels
+    tooHigh = {},       -- numéro d'objet -> { name, level } : consommables des sacs, niveau requis trop haut
   }
 
   local seen = {}
@@ -232,7 +233,12 @@ function ns.ScanBags()
           -- les nourritures à buff de la banque sont enregistrées (pour les compter), pas utilisées
           key = RegisterBuffFood(id, item.label)
         end
-        if key then
+        -- Niveau requis trop haut (eau d'un mage de plus haut niveau...) : l'objet n'est pas utilisable, il ne doit
+        -- pas bloquer la macro. Une nourriture à buff reste quand même connue (fenêtre de choix).
+        local tooHigh = (item or key) and not fromBank and ns.TooHighLevel(info[5])
+        if tooHigh then
+          scan.tooHigh[id] = { name = name, level = info[5] }
+        elseif key then
           if not fromBank then
             local list = scan.buffLists[key] or {}
             scan.buffLists[key] = list

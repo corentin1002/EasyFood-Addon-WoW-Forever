@@ -79,6 +79,7 @@ ns.RegisterLocale("ko", {
     changeBuff      = ". (/easyfood 로 버프 변경)",
     reminder        = "알림: ",
     bankLeft        = " 은행에 %d개 남아 있습니다.",
+    levelNeeded     = " %s이(가) 있지만 %d 레벨이 필요합니다.",
     noBuffChosen    = "선택한 버프가 없습니다: /easyfood (또는 미니맵 버튼)로 선택하세요.",
     textChanged     = "(그래도 가방에 음식이 있다면: 게임 버전 %s, 인터페이스 %s. 툴팁 문구가 바뀌었을 수 있습니다.)",
 
@@ -143,6 +144,7 @@ ns.RegisterLocale("ko", {
     diagSpellOn     = "  아이템 주문 확인: 사용 중",
     diagSpellOff    = "  아이템 주문 확인: 이 게임 버전에서는 사용할 수 없음",
     diagHidden      = "  버프 음식 바로잡음 (%s): %s",
+    diagTooHigh     = "  레벨이 너무 높아 제외됨: %s (레벨 %d)",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: 보여줄 것이 없습니다 (버프 음식 없음, 모든 값을 읽음).",
     notReady        = "아직 준비되지 않았습니다. 몇 초 뒤 다시 시도하세요.",

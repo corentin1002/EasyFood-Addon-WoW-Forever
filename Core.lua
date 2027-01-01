@@ -28,6 +28,7 @@ ns.state = {
   current         = {},    -- macro -> objets qu'elle utilisera, dans l'ordre (infobulle, compteur)
   xpBonus         = {},    -- résumé du buff choisi (infobulle de la macro EasyFood)
   lastIcon        = {},    -- dernière icône posée sur chaque macro (remplacé par EasyFoodDB.macroIcons, voir DB.lua)
+  levelUp         = nil,   -- niveau donné par le dernier PLAYER_LEVEL_UP (UnitLevel peut avoir un peu de retard)
   warned          = {},    -- messages d'erreur déjà affichés cette session
   silentErrors    = {},    -- erreurs sans gravité, affichées par /easyfood maj
   silentSeen      = {},    -- les mêmes, pour ne pas les noter deux fois
@@ -104,6 +105,22 @@ function ns.Joined(lines, field)
   local t = {}
   for _, l in ipairs(lines) do t[#t + 1] = l[field] end
   return table.concat(t, " ")
+end
+
+-- Niveau du personnage, ou nil si le jeu ne le donne pas (rien n'est alors écarté)
+local function PlayerLevel()
+  local level = ns.TryGet("UnitLevel", function()
+    local n = UnitLevel("player")
+    return n > 0 and n or nil
+  end)
+  if level and state.levelUp then level = math.max(level, state.levelUp) end
+  return level
+end
+
+-- Le niveau requis d'un objet (GetItemInfo) est-il trop haut pour le personnage ?
+function ns.TooHighLevel(required)
+  local level = PlayerLevel()
+  return level ~= nil and (required or 0) > level
 end
 
 function ns.InfoVersion()

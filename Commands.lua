@@ -32,6 +32,7 @@ function ns.Diagnostic()
     print(string.format(L.diagMana, names(scan.mana)))
     print(string.format(L.diagHeal, names(scan.heal)))
     print(string.format(L.diagBand, names(scan.band)))
+    for _, it in pairs(scan.tooHigh) do print(string.format(L.diagTooHigh, it.name, it.level)) end
   end
   for _, n in ipairs(ns.MACRO_ORDER) do
     print(string.format(ns.FindGlobalMacro(n) ~= 0 and L.diagMacroOk or L.diagMacroMissing, n))

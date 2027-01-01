@@ -69,6 +69,7 @@ ns.RegisterLocale("pt", {
     changeBuff      = ". (/easyfood para trocar de bônus)",
     reminder        = "LEMBRETE: ",
     bankLeft        = " Você ainda tem %d no banco.",
+    levelNeeded     = " Você tem %s, mas requer o nível %d.",
     noBuffChosen    = "nenhum bônus escolhido: /easyfood (ou o botão do minimapa) para escolher um.",
     textChanged     = "(Se mesmo assim a comida está nas suas bolsas: versão do jogo %s, interface %s. O texto da dica pode ter mudado.)",
 
@@ -132,6 +133,7 @@ ns.RegisterLocale("pt", {
     diagSpellOn     = "  verificação pelo feitiço do item: ativa",
     diagSpellOff    = "  verificação pelo feitiço do item: indisponível nesta versão do jogo",
     diagHidden      = "  comida com bônus detectada (%s): %s",
+    diagTooHigh     = "  nível alto demais para você, ignorado: %s (nível %d)",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nada para mostrar (nenhuma comida com bônus, todos os valores lidos).",
     notReady        = "ainda não está pronto, tente de novo em alguns segundos.",

@@ -7,6 +7,19 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — Les objets de trop haut niveau sont ignorés
+
+- **Constaté en relisant le code** (pas en jeu) : l'addon ne regardait pas le niveau requis. Une eau ou une pierre de
+  soins donnée par un joueur de plus haut niveau passait en premier, et la macro restait bloquée dessus alors qu'une
+  autre boisson ou potion était utilisable.
+- **Changement** : un objet dont le niveau requis dépasse le tien n'est plus utilisé par les macros. Il revient tout
+  seul quand tu as le niveau (les macros sont refaites quand tu montes de niveau).
+- Nourriture à buff trop haut niveau : elle reste dans la fenêtre de choix, et le message dit quel niveau il faut.
+- `/easyfood maj` affiche les objets ignorés pour cette raison.
+- Côté code : `ns.TooHighLevel` (`Core.lua`), `scan.tooHigh` (`Scan.lua`), événement `PLAYER_LEVEL_UP`. Si le jeu ne
+  donne pas le niveau du personnage, rien n'est écarté.
+- Sauvegarde : pas de changement. Testé hors du jeu (4 tests ajoutés), **pas encore testé en jeu**.
+
 ## 30/12/2026 — « Si on a plus de 80 % de vie ou de mana, le clic pour boire et manger ne doit pas faire l'action en trop » : impossible, essai retiré
 
 **Rien ne change dans l'addon** : « Mange et boit » mange et boit à chaque clic, comme dans la 1.1.0.

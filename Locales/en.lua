@@ -75,6 +75,7 @@ ns.RegisterLocale("en", {
     changeBuff      = ". (/easyfood to change buff)",
     reminder        = "REMINDER: ",
     bankLeft        = " You have %d left in the bank.",
+    levelNeeded     = " You have %s, but it requires level %d.",
     noBuffChosen    = "no buff chosen: /easyfood (or the minimap button) to choose one.",
     textChanged     = "(If the food is in your bags anyway: game version %s, interface %s. The tooltip text may have changed.)",
 
@@ -139,6 +140,7 @@ ns.RegisterLocale("en", {
     diagSpellOn     = "  item spell check: active",
     diagSpellOff    = "  item spell check: not available in this game version",
     diagHidden      = "  buff food caught (%s): %s",
+    diagTooHigh     = "  level too high for you, ignored: %s (level %d)",
     dumpItem        = "dump: %s",
     dumpNothing     = "dump: nothing to show (no buff food, all values read).",
     notReady        = "not ready yet, try again in a few seconds.",

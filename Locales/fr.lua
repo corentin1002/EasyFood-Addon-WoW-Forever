@@ -77,6 +77,7 @@ ns.RegisterLocale("fr", {
     changeBuff      = ". (/easyfood pour changer de buff)",
     reminder        = "RAPPEL : ",
     bankLeft        = " Il t'en reste %d en banque.",
+    levelNeeded     = " Tu as « %s », mais il faut être niveau %d.",
     noBuffChosen    = "aucun buff choisi : /easyfood (ou bouton de la minimap) pour le choisir.",
     textChanged     = "(Si tu as pourtant la nourriture dans tes sacs : version du jeu %s, interface %s. Le texte de l'infobulle a peut-être changé.)",
 
@@ -141,6 +142,7 @@ ns.RegisterLocale("fr", {
     diagSpellOn     = "  vérification par le sort de l'objet : active",
     diagSpellOff    = "  vérification par le sort de l'objet : indisponible dans cette version du jeu",
     diagHidden      = "  nourriture à buff rattrapée (%s) : %s",
+    diagTooHigh     = "  niveau trop haut pour toi, ignoré : %s (niveau %d)",
     dumpItem        = "dump : %s",
     dumpNothing     = "dump : rien à afficher (aucune nourriture à buff, toutes les valeurs sont lues).",
     notReady        = "pas encore prêt, réessaie dans quelques secondes.",

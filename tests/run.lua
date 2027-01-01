@@ -274,6 +274,61 @@ test("nourriture à buff jamais dans Nourriture / Mange et boit", function()
   hasnt(g:macro("Mange et boit"), "item:6038", "Mange et boit")
 end)
 
+------------------------------------------------------------ 3 bis. niveau requis
+section("Niveau requis trop haut")
+
+test("eau invoquée trop haut niveau : ignorée, l'autre boisson est utilisée ; reprise au bon niveau", function()
+  local g = Game("fr")
+  g.level = 20
+  g.items[1113].minLevel = 25      -- pain invoqué
+  g:addToBags(1113, 2)
+  g:addToBags(117, 3)
+  g:login()
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:117", "niveau 20")
+  eq(g:macro("Mange et boit"), "#showtooltip\n/use item:117", "Mange et boit")
+  g:fire("PLAYER_LEVEL_UP", 25)    -- UnitLevel encore en retard (20)
+  g:advance(1)
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:1113", "niveau 25")
+end)
+
+test("pierre de soins trop haut niveau : la potion est utilisée ; niveau égal accepté", function()
+  local g = Game("fr")
+  g.level = 20
+  g.items[5512].minLevel = 21
+  g.items[118].minLevel = 20
+  g:addToBags(5512, 1)
+  g:addToBags(118, 2)
+  g:login()
+  eq(g:macro("Potion de soins"), "#showtooltip\n/use item:118")
+  g.env.SlashCmdList.EASYFOOD("maj")
+  eq(g:chatWith("niveau trop haut pour toi"), 1, "diagnostic")
+end)
+
+test("nourriture à buff trop haut niveau : connue, pas utilisée, message qui dit le niveau", function()
+  local g = Game("fr")
+  g.level = 20
+  g:addToBags(5527, 4)
+  g:login()
+  g.items[5527].minLevel = 30
+  g:bagsChanged()
+  eq(g:macro("EasyFood"), "/run EasyFoodAPI.Message()")
+  ok(next(g.env.EasyFoodDB.known), "buff toujours connu")
+  g.env.EasyFoodAPI.Message()
+  ok(g:chatWith("il faut être niveau 30") >= 1, "niveau dans le message")
+  eq(g:chatWith("Le texte de l'infobulle a peut-être changé"), 0, "pas de fausse piste")
+end)
+
+test("niveau du personnage illisible : rien n'est écarté", function()
+  for _, unitLevel in ipairs({ function() return 0 end, function() return {} end, false }) do
+    local g = Game("fr")
+    g.env.UnitLevel = unitLevel or nil
+    g.items[117].minLevel = 55
+    g:addToBags(117, 3)
+    g:login()
+    eq(g:macro("Nourriture"), "#showtooltip\n/use item:117")
+  end
+end)
+
 ------------------------------------------------------------ 4. retour de Levie : infobulle lue sans la phrase du buff
 section("Retour de Levie : nourriture à buff lue comme nourriture simple")
 
