@@ -74,7 +74,6 @@ ns.RegisterLocale("en", {
     missingBase     = "you are missing the food for the chosen buff",
     changeBuff      = ". (/easyfood to change buff)",
     reminder        = "REMINDER: ",
-    bankLeft        = " You have %d left in the bank.",
     levelNeeded     = " You have %s, but it requires level %d.",
     noBuffChosen    = "no buff chosen: /easyfood (or the minimap button) to choose one.",
     textChanged     = "(If the food is in your bags anyway: game version %s, interface %s. The tooltip text may have changed.)",

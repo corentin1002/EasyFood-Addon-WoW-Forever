@@ -73,7 +73,6 @@ ns.RegisterLocale("tw", {
     missingBase     = "你缺少所選增益的食物",
     changeBuff      = "。(輸入 /easyfood 更換增益)",
     reminder        = "提醒: ",
-    bankLeft        = " 銀行裡還有 %d 個。",
     levelNeeded     = " 你有%s，但需要等級 %d。",
     noBuffChosen    = "尚未選擇增益: 輸入 /easyfood (或點小地圖按鈕) 來選擇。",
     textChanged     = "(如果背包裡確實有這種食物: 遊戲版本 %s，介面 %s。可能是物品說明的文字變了。)",

@@ -23,17 +23,6 @@ function events.PLAYER_LOGIN()
 end
 
 function events.BAG_UPDATE_DELAYED() ns.RequestUpdate() end
-events.PLAYERBANKSLOTS_CHANGED = events.BAG_UPDATE_DELAYED
--- (PLAYERBANKBAGSLOTS_CHANGED n'existe pas dans WoW Forever : les sacs de banque déclenchent déjà BAG_UPDATE_DELAYED)
-
-function events.BANKFRAME_OPENED()
-  state.bankOpen = true
-  ns.RequestUpdate()
-end
-
-function events.BANKFRAME_CLOSED()
-  state.bankOpen = false
-end
 
 -- une macro a été posée/déplacée, ou la barre a changé de page : on attend que le jeu ait fini sa mise à jour
 function events.ACTIONBAR_SLOT_CHANGED() C_Timer.After(0, ns.RefreshCounts) end

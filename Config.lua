@@ -45,12 +45,9 @@ ns.MACRO_PLACEHOLDER = "/run print('EasyFood')"
 ns.DB_FORMAT = 4 -- 4 : clés des buffs "Augmente aussi votre ... de N" recalculées (voir DB.lua)
 ns.MACRO_MIGRATION = 2 -- 2 : renommage de la macro "BienNourri" (ancien nom de l'addon)
 
--- Sacs et banque
+-- Sacs
 ns.MAX_ACCOUNT     = MAX_ACCOUNT_MACROS or 120
 ns.BAGS_LAST       = NUM_BAG_SLOTS or 4
-ns.BANK_MAIN       = BANK_CONTAINER or -1
-ns.BANK_BAGS_FIRST = ns.BAGS_LAST + 1
-ns.BANK_BAGS_LAST  = ns.BAGS_LAST + (NUM_BANKBAGSLOTS or 7)
 
 -- Catégories d'objets du jeu (GetItemInfo : 12e et 13e valeurs)
 ns.ITEM = { consumable = 0, recipe = 9, potion = 1, foodDrink = 5, bandage = 7 }

@@ -18,7 +18,6 @@ ns.GetSpellDescription = spellText or function() return nil end
 -- État de la session (rien de tout ça n'est sauvegardé)
 ns.state = {
   ready           = false, -- vrai après PLAYER_LOGIN (données sauvegardées prêtes)
-  bankOpen        = false,
   afterCombat     = false, -- une mise à jour attend la fin du combat
   updateDue       = nil,   -- heure de la mise à jour déjà prévue (GetTime)
   updateToken     = 0,     -- numéro de la dernière mise à jour prévue (les plus anciennes sont abandonnées)

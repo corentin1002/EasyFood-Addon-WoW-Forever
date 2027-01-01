@@ -522,23 +522,17 @@ end)
 ------------------------------------------------------------ 3 quater. banque
 section("Banque")
 
-test("banque : compte la nourriture à buff, n'utilise rien, quantité gardée une fois fermée", function()
-  local g = Standard()
+test("banque : jamais lue, même ouverte", function()
+  local g = Game("fr", { db = { counts = { ancien = { bags = 1, bank = 2 } } } })
+  g:addToBags(117, 2)
   g:addToBags(5527, 7, true)
-  g:addToBags(13446, 3, true)     -- potion seulement en banque
+  g:addToBags(13446, 3, true)
   g:login()
-  local key = g.env.EasyFoodDB.buff
-  local function counts() local b, k = g.ns.CountsFor(key) return b .. " " .. k end
-  eq(counts(), "4 0", "banque jamais ouverte")
-  g:openBank(true)
-  eq(counts(), "4 7", "banque ouverte")
-  hasnt(OrderOf(g, "Potion de soins"), "13446", "potion de la banque")
-  g:openBank(false)
-  eq(counts(), "4 7", "banque fermée")
-  g:removeFromBags(5527)          -- retire aussi de la banque simulée, mais le compte est mémorisé
+  g:fire("BANKFRAME_OPENED")
   g:bagsChanged()
-  eq(g:macro("EasyFood"), "/run EasyFoodAPI.Message()")
-  eq(g:chatWith("Il t'en reste 7 en banque"), 1, "rappel")
+  eq(next(g.env.EasyFoodDB.known), nil, "nourriture à buff de la banque")
+  has(g:macro("Potion de soins"), "/run print(", "potion de la banque")
+  eq(g.env.EasyFoodDB.counts, nil, "anciennes quantités effacées de la sauvegarde")
 end)
 
 ------------------------------------------------------------ 3 quinquies. infobulle des macros
@@ -921,7 +915,6 @@ test("format 2 -> 4 : clés longues raccourcies, buffs de même effet fusionnés
   local key = "+5 endurance | +5 % d'expérience | 15 min"
   eq(db.buff, key, "buff choisi gardé")
   ok(db.ids[key][5527] and db.ids[key][3729], "objets des deux anciennes clés")
-  eq(db.counts[key].bank, 8, "quantité en banque")
   eq(next(db.known, next(db.known)), nil, "un seul buff")
   eq(db.minimap.angle, 40, "position de la minimap")
   eq(g:macro("EasyFood"), "#showtooltip\n/use item:5527")

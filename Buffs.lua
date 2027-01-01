@@ -1,4 +1,4 @@
--- EasyFood : buff choisi, quantités, rappels.
+-- EasyFood : buff choisi, rappels.
 local _, ns = ...
 local state, L = ns.state, ns.L
 
@@ -31,22 +31,6 @@ function ns.ChooseDefaultBuff(scan)
     db.buff = bestKey
     db.buffInit = true
   end
-end
-
--- Quantité d'un buff pour ce personnage : sacs (en direct) et banque (mise à jour à chaque visite, puis mémorisée)
-function ns.CountsFor(key)
-  local db = EasyFoodDB
-  if not db or not key then return 0, 0 end
-  local c = db.counts[key] or { bags = 0, bank = 0 }
-  local bags, total = 0, 0
-  for id in pairs(db.ids[key] or {}) do
-    bags = bags + (ns.GetCount(id) or 0)
-    total = total + (ns.GetCount(id, true) or 0)
-  end
-  c.bags = bags
-  if state.bankOpen then c.bank = math.max(0, total - bags) end
-  db.counts[key] = c
-  return c.bags, c.bank
 end
 
 -- Le buff choisi et les nourritures qui le donnent : "+5 Endurance, +5 % d'expérience", "Bisque de tortue..."
@@ -82,8 +66,6 @@ end
 
 local function ReminderText()
   local text = L.reminder .. MissingText()
-  local _, bank = ns.CountsFor(EasyFoodDB.buff)
-  if bank > 0 then text = text .. string.format(L.bankLeft, bank) end
   local high = TooHighFood()
   if high then text = text .. string.format(L.levelNeeded, high.name, high.level) end
   return text

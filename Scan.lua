@@ -1,4 +1,4 @@
--- EasyFood : lecture des sacs (et de la banque quand elle est ouverte).
+-- EasyFood : lecture des sacs.
 local _, ns = ...
 local state = ns.state
 
@@ -87,7 +87,7 @@ local function MergeBuffKey(id, key, label)
     if k ~= best and set[id] then
       set[id] = nil
       if db.buff == k then db.buff = best end
-      if next(set) == nil then db.ids[k], db.known[k], db.counts[k] = nil, nil, nil end
+      if next(set) == nil then db.ids[k], db.known[k] = nil, nil end
     end
   end
   return best, label
@@ -174,17 +174,7 @@ local function SortByChoice(list, orderType)
   end)
 end
 
-local function Containers()
-  local list = {}
-  for b = 0, ns.BAGS_LAST do list[#list + 1] = b end
-  if state.bankOpen then
-    list[#list + 1] = ns.BANK_MAIN
-    for b = ns.BANK_BAGS_FIRST, ns.BANK_BAGS_LAST do list[#list + 1] = b end
-  end
-  return list
-end
-
--- Lit les sacs (et la banque si elle est ouverte). Met aussi à jour la liste des buffs connus.
+-- Lit les sacs. Met aussi à jour la liste des buffs connus.
 function ns.ScanBags()
   local scan = {
     buffLists = {},     -- clé du buff -> nourritures dans les sacs, dans l'ordre des sacs (= ordre d'utilisation)
@@ -195,8 +185,7 @@ function ns.ScanBags()
   }
 
   local seen = {}
-  for _, bag in ipairs(Containers()) do
-    local fromBank = bag == ns.BANK_MAIN or bag > ns.BAGS_LAST
+  for bag = 0, ns.BAGS_LAST do
     for slot = 1, (ns.NumSlots(bag) or 0) do
       local link = ns.ItemLink(bag, slot)
       local name = link and link:match("%[(.-)%]")
@@ -205,7 +194,7 @@ function ns.ScanBags()
         seen[id] = true
         local info = { ns.GetInfo(link) }
         local loaded = info[1] ~= nil
-        if not loaded and not fromBank then
+        if not loaded then
           scan.incomplete = true
           scan.missingIds[id] = true
         end
@@ -216,7 +205,7 @@ function ns.ScanBags()
         -- "Utiliser : ..." manque (ou n'a pas encore de texte), car le jeu charge ce texte à part.
         -- On ne garde pas cette infobulle et on réessaie, pendant DELAY.loadTimeout au plus pour cet objet
         -- (un consommable qui n'a vraiment pas de ligne "Utiliser" ne bloque donc pas les mises à jour suivantes).
-        if loaded and not fromBank and info[12] == ns.ITEM.consumable and not HasUseEffect(lines) then
+        if loaded and info[12] == ns.ITEM.consumable and not HasUseEffect(lines) then
           state.tipCache[id] = nil
           state.firstSeen[id] = state.firstSeen[id] or GetTime()
           if GetTime() - state.firstSeen[id] < ns.DELAY.loadTimeout then scan.incomplete = true end
@@ -232,21 +221,18 @@ function ns.ScanBags()
           state.tipCache[id] = nil
         end
         if item and item.kind == "buff" then
-          -- les nourritures à buff de la banque sont enregistrées (pour les compter), pas utilisées
           key = RegisterBuffFood(id, item.label)
         end
         -- Niveau requis trop haut (eau d'un mage de plus haut niveau...) : l'objet n'est pas utilisable, il ne doit
         -- pas bloquer la macro. Une nourriture à buff reste quand même connue (fenêtre de choix).
-        local tooHigh = (item or key) and not fromBank and ns.TooHighLevel(info[5])
+        local tooHigh = (item or key) and ns.TooHighLevel(info[5])
         if tooHigh then
           scan.tooHigh[id] = { name = name, level = info[5] }
         elseif key then
-          if not fromBank then
-            local list = scan.buffLists[key] or {}
-            scan.buffLists[key] = list
-            list[#list + 1] = { name = name, id = id }
-          end
-        elseif item and not fromBank then
+          local list = scan.buffLists[key] or {}
+          scan.buffLists[key] = list
+          list[#list + 1] = { name = name, id = id }
+        elseif item then
           item.name, item.id = name, id
           item.count = ns.GetCount(id) or 0 -- quantité dans les sacs (sert au tri)
           local list = scan[item.kind]

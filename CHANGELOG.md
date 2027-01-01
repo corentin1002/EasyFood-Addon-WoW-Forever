@@ -7,6 +7,13 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « La bouffe en banque, on s'en fiche un peu » : la banque n'est plus lue
+
+- **Changement** : l'addon ne regarde plus que les sacs. Le rappel ne dit plus « Il t'en reste 7 en banque ».
+- Côté code : événements de la banque, `ns.CountsFor` et constantes de la banque retirés (moins de code à entretenir).
+- Sauvegarde : le champ `counts` (quantités) est effacé tout seul ; rien d'autre ne change.
+- Testé hors du jeu, **pas encore testé en jeu**.
+
 ## 01/01/2027 — « Faudrait refondre la fenêtre pour choisir les buffs, c'est pas ergonomique du tout »
 
 - **Cause** : trois lignes visibles seulement, des cases à cocher avec plusieurs lignes de texte, et surtout une liste

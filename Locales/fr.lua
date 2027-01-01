@@ -76,7 +76,6 @@ ns.RegisterLocale("fr", {
     missingBase     = "il te manque la nourriture du buff choisi",
     changeBuff      = ". (/easyfood pour changer de buff)",
     reminder        = "RAPPEL : ",
-    bankLeft        = " Il t'en reste %d en banque.",
     levelNeeded     = " Tu as « %s », mais il faut être niveau %d.",
     noBuffChosen    = "aucun buff choisi : /easyfood (ou bouton de la minimap) pour le choisir.",
     textChanged     = "(Si tu as pourtant la nourriture dans tes sacs : version du jeu %s, interface %s. Le texte de l'infobulle a peut-être changé.)",

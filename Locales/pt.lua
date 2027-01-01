@@ -68,7 +68,6 @@ ns.RegisterLocale("pt", {
     missingBase     = "está faltando a comida do bônus escolhido",
     changeBuff      = ". (/easyfood para trocar de bônus)",
     reminder        = "LEMBRETE: ",
-    bankLeft        = " Você ainda tem %d no banco.",
     levelNeeded     = " Você tem %s, mas requer o nível %d.",
     noBuffChosen    = "nenhum bônus escolhido: /easyfood (ou o botão do minimapa) para escolher um.",
     textChanged     = "(Se mesmo assim a comida está nas suas bolsas: versão do jogo %s, interface %s. O texto da dica pode ter mudado.)",

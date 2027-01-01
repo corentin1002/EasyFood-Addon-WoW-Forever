@@ -65,10 +65,10 @@ Alcohol, recipes, pet food and items above your level are never used.
 
 ### Your "well fed" buff, your choice
 
-Type `/easyfood` (or left-click the minimap button) to open the buff window. It lists every buff food you have
-seen, with a short summary of the bonus (e.g. "+5 Stamina", duration) and how many you have in your bags and
-in your bank. Tick the buff you want: the **EasyFood** macro will eat the matching food. If you run out, a
-reminder appears in chat and the window opens (you can turn that off in the settings).
+Type `/easyfood` (or left-click the minimap button) to open the buff window. It lists the buff food in your bags, one
+line per buff, with the bonus (e.g. "+5 Stamina"), the duration and how many you have. Click the buff you want: the
+**EasyFood** macro will eat the matching food. If you run out, a reminder appears in chat, and the window opens if your
+bags hold another buff food (you can turn that off in the settings).
 
 ### Settings and commands
 
@@ -89,7 +89,7 @@ something is not recognized in your language, please report it in the comments w
 
 ### Notes
 
-- Only items in your bags are used; items in your bank are only counted.
+- Only items in your bags are used, never those in your bank.
 - The counter on the action button works with the default action bars (not with Bartender or ElvUI).
 - If you already have a general macro with one of these names, EasyFood takes it over; its previous content is
   printed in chat once so you can recreate it under another name.

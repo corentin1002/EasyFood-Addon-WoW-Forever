@@ -76,7 +76,6 @@ ns.RegisterLocale("es", {
     missingBase     = "te falta la comida del bufo elegido",
     changeBuff      = ". (/easyfood para cambiar de bufo)",
     reminder        = "RECORDATORIO: ",
-    bankLeft        = " Te quedan %d en el banco.",
     levelNeeded     = " Tienes %s, pero requiere nivel %d.",
     noBuffChosen    = "ningún bufo elegido: /easyfood (o el botón del minimapa) para elegir uno.",
     textChanged     = "(Si aun así tienes la comida en las bolsas: versión del juego %s, interfaz %s. Puede que el texto de la descripción haya cambiado.)",

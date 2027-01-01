@@ -357,12 +357,6 @@ function W:click(text, n)
   error("bouton introuvable : " .. text)
 end
 
--- Ouvre ou ferme la banque
-function W:openBank(open)
-  self:fire(open and "BANKFRAME_OPENED" or "BANKFRAME_CLOSED")
-  self:advance(0.5)
-end
-
 -- Infobulle d'une de nos macros posée sur la barre d'action : toutes ses lignes, sans les couleurs
 function W:tooltip(name)
   self.actions[1] = name

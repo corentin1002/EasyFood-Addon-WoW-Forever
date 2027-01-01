@@ -57,7 +57,6 @@ function ns.Update()
 
   local db = EasyFoodDB
   ns.ChooseDefaultBuff(scan)
-  for key in pairs(db.known) do ns.CountsFor(key) end
   ns.MigrateMacros()
 
   local buffList = (db.buff and scan.buffLists[db.buff]) or {}

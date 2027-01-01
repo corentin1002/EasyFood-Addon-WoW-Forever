@@ -70,7 +70,6 @@ ns.RegisterLocale("de", {
     missingBase     = "dir fehlt das Essen für den gewählten Buff",
     changeBuff      = ". (/easyfood, um den Buff zu wechseln)",
     reminder        = "ERINNERUNG: ",
-    bankLeft        = " Du hast noch %d in der Bank.",
     levelNeeded     = " Du hast %s, aber dafür brauchst du Stufe %d.",
     noBuffChosen    = "kein Buff gewählt: /easyfood (oder der Minimap-Knopf), um einen zu wählen.",
     textChanged     = "(Falls das Essen doch in deinen Taschen ist: Spielversion %s, Interface %s. Der Tooltip-Text hat sich vielleicht geändert.)",

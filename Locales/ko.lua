@@ -78,7 +78,6 @@ ns.RegisterLocale("ko", {
     missingBase     = "선택한 버프의 음식이 없습니다",
     changeBuff      = ". (/easyfood 로 버프 변경)",
     reminder        = "알림: ",
-    bankLeft        = " 은행에 %d개 남아 있습니다.",
     levelNeeded     = " %s이(가) 있지만 %d 레벨이 필요합니다.",
     noBuffChosen    = "선택한 버프가 없습니다: /easyfood (또는 미니맵 버튼)로 선택하세요.",
     textChanged     = "(그래도 가방에 음식이 있다면: 게임 버전 %s, 인터페이스 %s. 툴팁 문구가 바뀌었을 수 있습니다.)",
