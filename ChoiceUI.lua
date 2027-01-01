@@ -1,5 +1,6 @@
 -- EasyFood : fenêtre de choix du buff (/easyfood, bouton de la minimap, paramètres).
--- Une ligne par buff dont la nourriture est dans les sacs : icône et quantité, bonus, durée et noms des plats.
+-- Une ligne par buff dont la nourriture est dans les sacs : icône et quantité, bonus, puis en petit expérience, durée
+-- et noms des plats.
 -- Un clic sur la ligne choisit le buff, tout de suite. La dernière ligne, "Aucun buff", retire le choix.
 local _, ns = ...
 local state = ns.state
@@ -9,10 +10,18 @@ local ui
 local offset = 0    -- nombre de lignes passées au-dessus de la fenêtre (défilement)
 local entries = {}  -- lignes à afficher : { key, foods } ; la dernière ({} sans key) : aucun buff
 
--- Bonus d'un buff sur une ligne : "+5 Endurance, +5 % d'expérience" ; et sa durée ("15 min"), ou nil
-local function BonusText(key)
+-- Textes d'un buff : titre ("+5 Endurance") et début de la petite ligne ({ "+5 % d'expérience", "15 min" }).
+-- L'expérience va sur la petite ligne : presque tous les plats la donnent, et tout sur la même ligne était trop long
+-- ("+15 % Vitesse de déplacement à Hyjal, +5 % d'expérience"). Seul bonus du buff : elle reste dans le titre.
+local function BuffTexts(key)
   local bonus = ns.ShortBonus(EasyFoodDB.known[key])
-  return table.concat(bonus, ", "), bonus.duration
+  local details = {}
+  if bonus.experience and #bonus > 1 then
+    details[1] = bonus.experience
+    bonus[#bonus] = nil
+  end
+  if bonus.duration then details[#details + 1] = bonus.duration end
+  return table.concat(bonus, ", "), details
 end
 
 -- Buffs utilisables maintenant (dernier scan des sacs), toujours dans le même ordre : une ligne ne change pas de
@@ -29,16 +38,15 @@ end
 local function FillRow(row, entry)
   row.entry = entry
   if entry.key then
-    local bonus, duration = BonusText(entry.key)
-    local details, total = {}, 0
-    if duration then details[1] = duration end
+    local title, details = BuffTexts(entry.key)
+    local total = 0
     for _, it in ipairs(entry.foods) do
       details[#details + 1] = it.name
       total = total + (ns.GetCount(it.id) or 0)
     end
     row.icon:SetTexture(ns.GetIcon(entry.foods[1].id) or ns.ICON.question)
     row.count:SetText(total)
-    row.title:SetText(bonus)
+    row.title:SetText(title)
     row.details:SetText(table.concat(details, "  -  "))
   else
     row.icon:SetTexture(ns.ICON.noBuff)
@@ -211,7 +219,7 @@ local function RefreshUI()
   BuildEntries()
   local buff = EasyFoodDB.buff
   if buff and not (state.scan and state.scan.buffLists[buff]) then
-    ui.hint:SetText(string.format(L.uiMissing, (BonusText(buff))))
+    ui.hint:SetText(string.format(L.uiMissing, (BuffTexts(buff))))
   elseif #entries == 1 then
     ui.hint:SetText(L.uiEmpty)
   else

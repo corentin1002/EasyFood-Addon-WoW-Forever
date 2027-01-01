@@ -77,7 +77,7 @@ ns.ORDER_TYPES = {
 
 -- Fenêtre de choix
 ns.UI = {
-  width     = 400,
+  width     = 440,
   padding   = 20,
   top       = 76,  -- place du titre et de l'explication
   rows      = 8,   -- lignes visibles au maximum (au-delà : défilement)

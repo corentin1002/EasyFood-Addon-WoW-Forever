@@ -7,6 +7,15 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « La ligne dorée est parfois trop longue » (fenêtre de choix)
+
+- **Cause** : le bonus et l'expérience étaient sur la même ligne. Avec un bonus long (« +15 % Vitesse de déplacement à
+  Hyjal, +5 % d'expérience »), le texte doré ne tenait pas et la fin était coupée.
+- **Changement** : la ligne dorée ne montre plus que le bonus ; l'expérience passe sur la petite ligne du dessous, avec la
+  durée et le nom du plat. La fenêtre est un peu plus large (440 au lieu de 400).
+- Côté code : `ns.ShortBonus` donne aussi l'expérience à part (`experience`) ; les clés des buffs ne changent pas.
+- Testé hors du jeu (2 tests ajoutés), **pas encore testé en jeu**.
+
 ## 01/01/2027 — « La bouffe en banque, on s'en fiche un peu » : la banque n'est plus lue
 
 - **Changement** : l'addon ne regarde plus que les sacs. Le rappel ne dit plus « Il t'en reste 7 en banque ».

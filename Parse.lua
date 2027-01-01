@@ -107,7 +107,10 @@ function ns.ShortBonus(label)
   if ContainsAny(low, TXT.experience) then
     for _, pattern in ipairs(List(TXT.xp)) do pct = pct or low:match(pattern) end
   end
-  if pct then out[#out + 1] = string.format(TXT.xpFormat, pct) end
+  if pct then
+    out.experience = string.format(TXT.xpFormat, pct) -- aussi à part : toujours le dernier bonus de la liste
+    out[#out + 1] = out.experience
+  end
   if #out == 0 then
     -- texte inconnu : la phrase après l'introduction, sans le temps de recharge
     local rest = t

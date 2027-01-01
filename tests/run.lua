@@ -618,13 +618,43 @@ test("fenêtre : une ligne par buff présent dans les sacs ; un clic choisit le 
   eq(n, 3, "deux buffs et la ligne « Aucun buff »")
   eq(Chosen(g), KeyOf(g, 5527), "choix par défaut marqué")
   eq(rows[other].count.text, 2, "quantité")
-  has(rows[other].title.text, "+10 Endurance, +5", "bonus sur une ligne")
-  eq(rows[other].details.text, "15 min  -  " .. g.items[6038].name, "durée et plat")
+  eq(rows[other].title.text, "+10 Endurance", "bonus")
+  eq(rows[other].details.text, "+5 % d'expérience  -  15 min  -  " .. g.items[6038].name, "expérience, durée et plat")
   rows[other].scripts.OnClick(rows[other])
   g:advance(0.1)
   eq(Chosen(g), other, "nouveau choix marqué")
   eq(g.env.EasyFoodDB.buff, other, "buff choisi")
   eq(g:macro("EasyFood"), "#showtooltip\n/use item:6038", "macro")
+end)
+
+test("fenêtre : bonus long (vitesse à Hyjal) : l'expérience passe sur la petite ligne", function()
+  local g = Game("fr")
+  local lines = {}
+  for i, l in ipairs(g.items[5527].lines) do lines[i] = l:gsub("bonus de 5 à l.-Endurance", "bonus de 15 %% à la vitesse de déplacement à Hyjal") end
+  g:defineItem(267341, { name = "Plat de Hyjal", sub = g.items[5527].sub, lines = lines })
+  g:addToBags(267341, 4)
+  g:login()
+  g.openChoice()
+  local row = WindowRows(g)[g.env.EasyFoodDB.buff]
+  eq(row.title.text:lower(), "+15 % vitesse de déplacement à hyjal")
+  eq(row.details.text, "+5 % d'expérience  -  15 min  -  Plat de Hyjal")
+end)
+
+test("fenêtre : titre assez court pour tenir sur la ligne, pour tous les plats et toutes les langues", function()
+  for _, lang in ipairs(W.LANGS) do
+    local g = Game(lang)
+    g.ns.UI.rows = 40
+    for id in pairs(g.items) do
+      local item = g:classify(id)
+      if item and item.kind == "buff" then g:addToBags(id, 1) end
+    end
+    g:login()
+    g.openChoice()
+    for key, row in pairs(WindowRows(g)) do
+      local _, letters = row.title.text:gsub("[^\128-\191]", "")
+      ok(letters > 0 and letters <= 45, lang .. " : " .. letters .. " lettres : " .. key)
+    end
+  end
 end)
 
 test("fenêtre : deux plats du même buff sur une seule ligne, quantités ajoutées", function()
