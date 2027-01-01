@@ -7,6 +7,14 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « T'as couvert tous les tests ? »
+
+- **Rien ne change dans l'addon**, seulement les tests hors du jeu (611 → 623).
+- Ajoutés : banque, infobulle et compteur des macros, fenêtre de choix (clic, défilement, décocher), choix allumés dans le
+  tableau des options, chaque type avec son propre ordre, niveau gagné en combat, `/easyfood dump`, sauvegardes au format 2.
+- Aucun bug trouvé. Dix pannes mises exprès dans une copie du code ont toutes été détectées par les tests.
+- Toujours pas testés : l'apparence, le bouton de la minimap et les vraies réactions du jeu.
+
 ## 01/01/2027 — « La priorité qui boucle en cliquant dessus, pas hyper ergonomique et pas très clair »
 
 - **Cause** : un seul bouton par type faisait défiler trois ordres tout faits. On ne voyait pas les autres choix, et la

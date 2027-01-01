@@ -35,7 +35,7 @@ end
 -- Objet "fourre-tout" pour les cadres du jeu : toute méthode inconnue existe et ne fait rien
 local NewFrame
 function NewFrame(game, name)
-  local f = { scripts = {}, events = {}, text = false, checked = false }
+  local f = { scripts = {}, events = {}, text = false, checked = false, font = false, shown = true, tip = {}, updatingBar = false }
   function f:RegisterEvent(e) self.events[e] = true end
   function f:UnregisterEvent(e) self.events[e] = nil end
   function f:SetScript(k, fn) self.scripts[k] = fn end
@@ -47,6 +47,16 @@ function NewFrame(game, name)
   function f:SetText(t) self.text = t end
   function f:SetChecked(c) self.checked = c and true or false end
   function f:GetChecked() return self.checked end
+  function f:SetNormalFontObject(font) self.font = font end
+  function f:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
+  function f:Hide() self.shown = false end
+  function f:SetShown(s) self.shown = s and true or false end
+  function f:IsShown() return self.shown end
+  function f:GetThumbTexture() return NewFrame(game) end
+  -- infobulle : lignes écrites (gauche, et droite séparée par " / ")
+  function f:ClearLines() self.tip = {} end
+  function f:AddLine(t) self.tip[#self.tip + 1] = t end
+  function f:AddDoubleLine(l, r) self.tip[#self.tip + 1] = l .. " / " .. r end
   setmetatable(f, { __index = function() return function() return nil end end })
   game.frames[#game.frames + 1] = f
   return f
@@ -117,7 +127,15 @@ function W.new(opts)
     if opts.verbose then print("    [chat] " .. game.chat[#game.chat]) end
   end
   env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
-  env.hooksecurefunc = function() end
+  -- on garde les fonctions accrochées au jeu, pour pouvoir les appeler dans un test (game.hooks.SetAction)
+  game.hooks = {}
+  env.hooksecurefunc = function(target, name, fn) if type(target) == "table" then game.hooks[name] = fn end end
+  env.UISpecialFrames = {}
+  env.unpack = unpack
+  -- barre d'action : case n -> nom de la macro posée dessus
+  game.actions = {}
+  env.GetActionInfo = function(slot) if game.actions[slot] then return "macro", 0 end end
+  env.GetActionText = function(slot) return game.actions[slot] end
   env.UnitLevel = function() return game.level end
   env.InCombatLockdown = function() return game.combat end
   env.GetTime = function() return game.now end
@@ -244,6 +262,7 @@ function W.new(opts)
   local ns = game.ns
   game.createSettings = ns.CreateSettingsPanel -- la vraie page d'options, pour les tests qui la demandent
   ns.CreateSettingsPanel = function() end
+  game.openChoice = ns.OpenChoiceUI -- la vraie fenêtre de choix, même principe
   ns.CreateMinimapButton = function() end
   ns.OpenChoiceUI = function() game.openedChoice = game.openedChoice + 1 end
   ns.RefreshOpenUI = function() end
@@ -336,6 +355,21 @@ function W:click(text, n)
     end
   end
   error("bouton introuvable : " .. text)
+end
+
+-- Ouvre ou ferme la banque
+function W:openBank(open)
+  self:fire(open and "BANKFRAME_OPENED" or "BANKFRAME_CLOSED")
+  self:advance(0.5)
+end
+
+-- Infobulle d'une de nos macros posée sur la barre d'action : toutes ses lignes, sans les couleurs
+function W:tooltip(name)
+  self.actions[1] = name
+  local tip = self.env.GameTooltip
+  tip.tip = {}
+  self.hooks.SetAction(tip, 1)
+  return (table.concat(tip.tip, "\n"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
 
 -- Contenu d'une macro générale (ou nil)

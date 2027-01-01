@@ -78,7 +78,9 @@ infobulles, macros, horloge, combat, événements. Lua 5.1 comme le jeu → **Lu
 - **Après chaque modification du code : relancer les tests**, et ajouter un test pour chaque bug corrigé.
 - Page d'options : `g.createSettings()` crée la vraie page, `g:click(texte)` clique sur un bouton ou une case (les clics
   sont testés, pas l'apparence).
-- Limites : le reste de l'interface graphique (fenêtre de choix, minimap, infobulles des barres) n'est pas testé ;
+- `g.openChoice(false)` ouvre la vraie fenêtre de choix, `g:tooltip(nom)` donne l'infobulle d'une macro posée sur la barre,
+  `g:openBank(true/false)` ouvre ou ferme la banque.
+- Limites : l'apparence (tailles, positions, textes coupés) et le bouton de la minimap ne sont pas testés ;
   les textes viennent de Wowhead, pas du client (le préfixe « Utilise: » de Wowhead remplace « Utiliser : »).
 
 ## Déployer et tester

@@ -444,6 +444,206 @@ test("page d'options en combat : les macros changent à la fin du combat", funct
   eq(g:macro("Nourriture"), "#showtooltip\n/use item:4599", "après le combat")
 end)
 
+test("chaque type suit sa propre ligne (boisson, potion de mana, bandage)", function()
+  local g = Game("fr")
+  for _, id in ipairs({ 1179, 1251, 2455, 13444 }) do g:addToBags(id, 2) end -- 2455, 13444 : potions de mana
+  -- le même objet en deux fois plus puissant, fabriqué à la main
+  local function stronger(id, newId, name, sub)
+    local lines = {}
+    for i, l in ipairs(g.items[id].lines) do
+      lines[i] = l:gsub("^(Utilise.-)(%d+)", function(before, n) return before .. (tonumber(n) * 2) end)
+    end
+    g:defineItem(newId, { name = name, sub = sub, lines = lines })
+    g:addToBags(newId, 2)
+  end
+  stronger(1179, 91179, "Grand lait glacé", g.items[1179].sub)
+  stronger(1251, 91251, "Grand bandage", g.items[1251].sub)
+  g:login()
+  eq(OrderOf(g, "Boisson"), "1179 91179", "boisson, par défaut")
+  eq(OrderOf(g, "Bandage"), "1251 91251", "bandage, par défaut")
+  SetOrder(g, "drink", { power = "strong" })
+  eq(OrderOf(g, "Boisson"), "91179 1179", "boisson")
+  eq(OrderOf(g, "Bandage"), "1251 91251", "bandage inchangé")
+  SetOrder(g, "band", { power = "strong" })
+  eq(OrderOf(g, "Bandage"), "91251 1251", "bandage")
+  eq(OrderOf(g, "Potion de mana"), "2455 13444", "potion de mana inchangée")
+  SetOrder(g, "mana", { power = "strong" })
+  eq(OrderOf(g, "Potion de mana"), "13444 2455", "potion de mana")
+end)
+
+-- Textes des boutons allumés de la page d'options, dans l'ordre
+local function LitButtons(g)
+  local lit = {}
+  for _, f in ipairs(g.frames) do
+    if f.font == "GameFontHighlightSmall" then lit[#lit + 1] = f.text end
+  end
+  return table.concat(lit, " ")
+end
+
+test("page d'options : un seul choix allumé par réglage, et il suit les clics", function()
+  local g = Game("fr")
+  g:login()
+  g.createSettings()
+  local default = "Puissance Faible Petite"
+  eq(LitButtons(g), table.concat({ default, default, default, default, default }, " "), "par défaut")
+  g:click("Quantité")
+  g:click("Forte")
+  g:click("Grande")
+  eq(LitButtons(g), table.concat({ "Quantité Forte Grande", default, default, default, default }, " "), "1re ligne changée")
+end)
+
+test("page d'options : case du bouton de la minimap", function()
+  local g = Game("fr")
+  g:login()
+  g.createSettings()
+  g:click(g.ns.L.setMinimap)
+  eq(g.env.EasyFoodDB.minimap.hide, true, "décochée")
+  g:click(g.ns.L.setMinimap)
+  eq(g.env.EasyFoodDB.minimap.hide, false, "recochée")
+end)
+
+test("niveau gagné en combat : les macros changent à la fin du combat", function()
+  local g = Game("fr")
+  g.level = 20
+  g.items[4599].minLevel = 21
+  g:addToBags(4599, 2)
+  g:login()
+  has(g:macro("Nourriture"), "/run print(", "niveau 20")
+  g.combat, g.level = true, 21
+  g:fire("PLAYER_LEVEL_UP", 21)
+  g:advance(1)
+  has(g:macro("Nourriture"), "/run print(", "en combat")
+  g.combat = false
+  g:fire("PLAYER_REGEN_ENABLED")
+  g:advance(1)
+  eq(g:macro("Nourriture"), "#showtooltip\n/use item:4599", "après le combat")
+end)
+
+------------------------------------------------------------ 3 quater. banque
+section("Banque")
+
+test("banque : compte la nourriture à buff, n'utilise rien, quantité gardée une fois fermée", function()
+  local g = Standard()
+  g:addToBags(5527, 7, true)
+  g:addToBags(13446, 3, true)     -- potion seulement en banque
+  g:login()
+  local key = g.env.EasyFoodDB.buff
+  local function counts() local b, k = g.ns.CountsFor(key) return b .. " " .. k end
+  eq(counts(), "4 0", "banque jamais ouverte")
+  g:openBank(true)
+  eq(counts(), "4 7", "banque ouverte")
+  hasnt(OrderOf(g, "Potion de soins"), "13446", "potion de la banque")
+  g:openBank(false)
+  eq(counts(), "4 7", "banque fermée")
+  g:removeFromBags(5527)          -- retire aussi de la banque simulée, mais le compte est mémorisé
+  g:bagsChanged()
+  eq(g:macro("EasyFood"), "/run EasyFoodAPI.Message()")
+  eq(g:chatWith("Il t'en reste 7 en banque"), 1, "rappel")
+end)
+
+------------------------------------------------------------ 3 quinquies. infobulle des macros
+section("Infobulle des macros")
+
+test("infobulle : objets dans l'ordre d'utilisation réglé, avec quantité et vie", function()
+  local g = Game("fr")
+  g:addToBags(117, 3)
+  g:addToBags(4599, 1)
+  g:login()
+  local function before(a, b, what)
+    local tip = g:tooltip("Nourriture")
+    local i, j = tip:find(g.items[a].name, 1, true), tip:find(g.items[b].name, 1, true)
+    ok(i and j and i < j, what .. " : " .. tip)
+  end
+  before(117, 4599, "par défaut")
+  has(g:tooltip("Nourriture"), g.items[117].name .. " x3 / ", "quantité")
+  has(g:tooltip("Nourriture"), " vie", "vie rendue")
+  SetOrder(g, "food", { power = "strong" })
+  before(4599, 117, "puissance forte")
+end)
+
+test("infobulle : EasyFood (bonus), macro vide, pas encore chargé, macro du joueur", function()
+  local g = Standard()
+  has(g:tooltip("Nourriture"), "Chargement", "avant le premier scan")
+  g:login()
+  has(g:tooltip("EasyFood"), g.items[5527].name .. " x4", "nourriture à buff")
+  has(g:tooltip("EasyFood"), "Durée : 15 min", "durée")
+  has(g:tooltip("Potion de mana"), "Rien dans tes sacs", "macro vide")
+  eq(g:tooltip("Ma macro"), "", "macro du joueur pas touchée")
+end)
+
+test("compteur sur la case : total de tous les objets de la macro, les autres cases ne bougent pas", function()
+  local g = Game("fr")
+  g:addToBags(117, 3)
+  g:addToBags(4599, 1)
+  local function button(slot, name)
+    local b = g.env.CreateFrame("CheckButton", "ActionButton" .. slot)
+    b.action, b.UpdateCount, b.Count = slot, false, g.env.CreateFrame("Frame")
+    g.actions[slot] = name
+    return b
+  end
+  local food, other = button(1, "Nourriture"), button(2, "Ma macro")
+  g:login()
+  eq(food.Count.text, 4, "total")
+  eq(other.Count.text, false, "macro du joueur")
+  g:addToBags(117, 2)
+  g:bagsChanged()
+  eq(food.Count.text, 6, "après un changement dans les sacs")
+end)
+
+------------------------------------------------------------ 3 sexies. fenêtre de choix
+section("Fenêtre de choix du buff")
+
+test("fenêtre : affiche les buffs connus ; un clic change le buff et la macro", function()
+  local g = Game("fr")
+  g:addToBags(5527, 4)
+  g:addToBags(6038, 2)
+  g:login()
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:5527", "choix par défaut")
+  g.openChoice(false)
+  local rows = {}
+  for _, f in ipairs(g.frames) do if type(f.key) == "string" then rows[f.key] = f end end
+  local other = g.ns.BuffKeyOf(g:classify(6038).label)
+  ok(rows[g.env.EasyFoodDB.buff] and rows[g.env.EasyFoodDB.buff].checked, "buff choisi coché")
+  ok(rows[other] and not rows[other].checked, "autre buff affiché, pas coché")
+  has(rows[other].text and rows[other].text.text, "Sacs : 2", "quantité")
+  rows[other].checked = true
+  rows[other].scripts.OnClick(rows[other])
+  g:advance(0.1)
+  eq(g.env.EasyFoodDB.buff, other, "buff choisi")
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:6038", "macro")
+end)
+
+test("fenêtre : plus de 3 buffs, la molette fait défiler jusqu'au dernier ; décocher = aucun buff", function()
+  local g = Game("fr")
+  for _, id in ipairs({ 5527, 6038, 1082, 16971, 13928 }) do g:addToBags(id, 2) end
+  g:login()
+  g.openChoice(false)
+  local function shown()
+    local keys, n = {}, 0
+    for _, f in ipairs(g.frames) do if type(f.key) == "string" and f.shown then keys[f.key] = f; n = n + 1 end end
+    return keys, n
+  end
+  local seen, total = {}, 0
+  local wheel = g.env.EasyFoodFrame.scripts.OnMouseWheel
+  for _ = 1, 10 do wheel(nil, 1) end        -- tout en haut
+  for _ = 1, 10 do
+    local keys, n = shown()
+    eq(n, 3, "lignes affichées")
+    for k in pairs(keys) do if not seen[k] then seen[k] = true; total = total + 1 end end
+    wheel(nil, -1)
+  end
+  eq(total, 5, "tous les buffs vus en défilant")
+  for _ = 1, 10 do wheel(nil, 1) end
+  local chosen
+  for _ = 1, 10 do chosen = chosen or (shown())[g.env.EasyFoodDB.buff]; if not chosen then wheel(nil, -1) end end
+  chosen.checked = false
+  chosen.scripts.OnClick(chosen)
+  g:advance(0.1)
+  eq(g.env.EasyFoodDB.buff, nil, "aucun buff choisi")
+  g.env.EasyFoodAPI.Message()
+  eq(g:chatWith("aucun buff choisi"), 1, "message de la macro")
+end)
+
 ------------------------------------------------------------ 4. retour de Levie : infobulle lue sans la phrase du buff
 section("Retour de Levie : nourriture à buff lue comme nourriture simple")
 
@@ -648,6 +848,23 @@ test("format 3 -> 4 : l'ancienne clé (phrase entière) des baies est recalculé
   eq(g:macro("EasyFood"), "#showtooltip\n/use item:11950")
 end)
 
+test("format 2 -> 4 : clés longues raccourcies, buffs de même effet fusionnés, position de la minimap reprise", function()
+  local label = Game("fr"):classify(5527).label
+  local a, b = label:lower(), label:lower() .. " (ancien)"
+  local db = { format = 2, known = { [a] = label, [b] = label }, ids = { [a] = { [5527] = true }, [b] = { [3729] = true } },
+    counts = { [a] = { bags = 1, bank = 8 }, [b] = { bags = 2, bank = 3 } }, buff = b, buffInit = true, minimapAngle = 400 }
+  local g = Game("fr", { db = db })
+  g:addToBags(5527, 10)
+  g:login()
+  local key = "+5 endurance | +5 % d'expérience | 15 min"
+  eq(db.buff, key, "buff choisi gardé")
+  ok(db.ids[key][5527] and db.ids[key][3729], "objets des deux anciennes clés")
+  eq(db.counts[key].bank, 8, "quantité en banque")
+  eq(next(db.known, next(db.known)), nil, "un seul buff")
+  eq(db.minimap.angle, 40, "position de la minimap")
+  eq(g:macro("EasyFood"), "#showtooltip\n/use item:5527")
+end)
+
 test("sauvegarde du personnage principal (format 3) relue sans perte", function()
   local key = "+5 endurance | +5 % d'expérience | 15 min"
   local db = { format = 3, known = { [key] = "Si vous passez au moins 10 s à manger..." },
@@ -690,6 +907,17 @@ test("/easyfood maj : diagnostic sans erreur", function()
   g.env.SlashCmdList.EASYFOOD("maj")
   ok(g:chatWith("vérification par le sort de l'objet : active") == 1, "ligne de vérification par le sort")
   eq(g:chatWith("erreur"), 0, "erreurs")
+end)
+
+test("/easyfood dump : affiche la nourriture à buff, pas le reste ; message si rien", function()
+  local g = Standard()
+  g:login()
+  g.env.SlashCmdList.EASYFOOD("dump")
+  eq(g:chatWith("dump : "), 1, "un seul objet")
+  ok(g:chatWith("Si vous passez au moins") >= 1, "texte de l'infobulle")
+  g:removeFromBags(5527)
+  g.env.SlashCmdList.EASYFOOD("dump")
+  eq(g:chatWith("dump : rien à afficher"), 1)
 end)
 
 test("macro EasyFood sans nourriture : message clair", function()
