@@ -65,7 +65,8 @@ function ns.Update()
     if not state.wasMissing then
       state.wasMissing = true
       ns.StartReminder()
-      if db.autoOpen then ns.SafeCall("ChoiceUI", ns.OpenChoiceUI, true) end -- réglable dans les options
+      -- réglable dans les options ; rien à choisir dans les sacs : la fenêtre ne s'ouvre pas pour rien
+      if db.autoOpen and next(scan.buffLists) then ns.SafeCall("ChoiceUI", ns.OpenChoiceUI) end
     end
   else
     state.wasMissing = false

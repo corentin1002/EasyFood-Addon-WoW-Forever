@@ -92,13 +92,11 @@ ns.RegisterLocale("pt", {
     mana            = "mana",
 
     uiTitle         = "EasyFood: escolha seu bônus",
-    uiHint          = "Só uma marcação. A macro \"%s\" vai usar a comida deste bônus.",
-    uiMissing       = "|cffff5555Está faltando a comida do bônus escolhido.|r Escolha outro (aplicado assim que você marcar).",
-    uiEmpty         = "Nenhuma comida com bônus vista até agora. Coloque alguma nas suas bolsas e abra esta janela de novo.",
-    uiCounts        = "Bolsas: %d   Banco: %d",
-    uiNone          = "Nenhuma nas bolsas nem no banco",
-    uiScroll        = "Bônus %d a %d de %d",
-    uiOk            = "OK",
+    uiHint          = "Clique em um bônus: a macro %s vai comer essa comida.",
+    uiMissing       = "|cffff5555Nada mais nas suas bolsas para: %s.|r Você pode escolher outro bônus.",
+    uiEmpty         = "Nenhuma comida com bônus nas suas bolsas.",
+    uiNoBuff        = "Nenhum bônus",
+    uiNoBuffHelp    = "A macro não come nada, sem lembrete",
 
     mmLeft          = "Clique esquerdo: escolher a comida",
     mmRight         = "Clique direito: opções",

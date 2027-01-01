@@ -262,7 +262,7 @@ function W.new(opts)
   local ns = game.ns
   game.createSettings = ns.CreateSettingsPanel -- la vraie page d'options, pour les tests qui la demandent
   ns.CreateSettingsPanel = function() end
-  game.openChoice = ns.OpenChoiceUI -- la vraie fenêtre de choix, même principe
+  game.openChoice, game.refreshChoice = ns.OpenChoiceUI, ns.RefreshOpenUI -- la vraie fenêtre de choix, même principe
   ns.CreateMinimapButton = function() end
   ns.OpenChoiceUI = function() game.openedChoice = game.openedChoice + 1 end
   ns.RefreshOpenUI = function() end

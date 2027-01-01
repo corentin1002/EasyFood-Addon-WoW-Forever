@@ -206,7 +206,7 @@ function ns.CreateSettingsPanel()
   choose:SetSize(220, 24)
   choose:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -16)
   choose:SetText(L.setChoose)
-  choose:SetScript("OnClick", function() ns.SafeCall("ChoiceUI", ns.OpenChoiceUI, false) end)
+  choose:SetScript("OnClick", function() ns.SafeCall("ChoiceUI", ns.OpenChoiceUI) end)
 
   local check = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
   check:SetPoint("TOPLEFT", choose, "BOTTOMLEFT", -4, -8)

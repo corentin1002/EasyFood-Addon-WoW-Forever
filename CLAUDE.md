@@ -78,7 +78,7 @@ infobulles, macros, horloge, combat, événements. Lua 5.1 comme le jeu → **Lu
 - **Après chaque modification du code : relancer les tests**, et ajouter un test pour chaque bug corrigé.
 - Page d'options : `g.createSettings()` crée la vraie page, `g:click(texte)` clique sur un bouton ou une case (les clics
   sont testés, pas l'apparence).
-- `g.openChoice(false)` ouvre la vraie fenêtre de choix, `g:tooltip(nom)` donne l'infobulle d'une macro posée sur la barre,
+- `g.openChoice()` ouvre la vraie fenêtre de choix, `g:tooltip(nom)` donne l'infobulle d'une macro posée sur la barre,
   `g:openBank(true/false)` ouvre ou ferme la banque.
 - Limites : l'apparence (tailles, positions, textes coupés) et le bouton de la minimap ne sont pas testés ;
   les textes viennent de Wowhead, pas du client (le préfixe « Utilise: » de Wowhead remplace « Utiliser : »).
@@ -202,7 +202,7 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 | `Macros.lua` | Création/mise à jour des macros, nettoyage des anciennes | `ns.FindGlobalMacro`, `ns.MigrateMacros`, `ns.SetCurrentLists`, `ns.UpdateMacros` |
 | `Update.lua` | **Seule entrée de mise à jour** (regroupée) | `ns.RequestUpdate`, `ns.Update` |
 | `ActionBar.lua` | Infobulle de nos macros (hook `GameTooltip:SetAction`) et compteur total sur les cases | `ns.RefreshCounts` |
-| `ChoiceUI.lua` | Fenêtre de choix du buff (3 lignes, barre de défilement faite main) | `ns.OpenChoiceUI`, `ns.RefreshOpenUI`, `ns.ToggleChoiceUI` |
+| `ChoiceUI.lua` | Fenêtre de choix du buff : une ligne cliquable par buff **présent dans les sacs** (`scan.buffLists`), plus « Aucun buff » | `ns.OpenChoiceUI`, `ns.RefreshOpenUI`, `ns.ToggleChoiceUI` |
 | `Options.lua` | Bouton de la minimap (déplaçable), page Options > AddOns | `ns.CreateMinimapButton`, `ns.CreateSettingsPanel` |
 | `Commands.lua` | `/easyfood`, diagnostic, dump, **`EasyFoodAPI`** (seul global : `Message` appelé par la macro, `Update` pour un autre addon ou une macro du joueur) | `ns.Diagnostic` |
 | `Events.lua` | Table « événement → fonction », chargé en dernier | — |
@@ -218,7 +218,7 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
             │                       nourritures à buff → RegisterBuffFood (MergeBuffKey) → EasyFoodDB
             ├─ objets pas chargés ? → réessai chaque seconde, 20 s max (ns.DELAY.loadTimeout), puis on fait avec
             ├─ ns.ChooseDefaultBuff, ns.CountsFor, ns.MigrateMacros
-            ├─ nourriture du buff choisi absente → ns.StartReminder + ns.OpenChoiceUI(true) si EasyFoodDB.autoOpen
+            ├─ nourriture du buff choisi absente → ns.StartReminder + ns.OpenChoiceUI si EasyFoodDB.autoOpen et s'il y a un autre buff dans les sacs
             ├─ ns.UpdateMacros      SetMacro compare avec le vrai corps (GetMacroInfo) avant d'éditer
             ├─ ns.RefreshCounts, ns.RefreshOpenUI
             └─ 1re fois de la session : relectures de contrôle à 10 s et 30 s (ns.DELAY.recheck)
@@ -333,6 +333,7 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 - **Macros non modifiables en combat** → `state.afterCombat`, mise à jour à PLAYER_REGEN_ENABLED.
 - Le compteur ne marche que sur les barres d'action du jeu (pas Bartender/ElvUI).
 
+- **Fenêtre de choix : seulement ce qui est dans les sacs** (demandé le 01/01/2027) : ne pas y remettre les buffs épuisés.
 - **Réglages : pas de bouton qui boucle** (refusé par l'utilisateur le 01/01/2027, « pas ergonomique, pas clair ») :
   montrer tous les choix, le choix actif allumé (voir `CreateOptionButton` dans `Options.lua`).
 
@@ -348,7 +349,8 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 - Consommables des champs de bataille : classés comme les autres (choix des auteurs, ne pas les exclure).
 - La nourriture à buff n'est jamais utilisée par la macro Nourriture.
 - Tous les réglages sont par personnage (y compris la position du bouton de la minimap).
-- La fenêtre de choix s'ouvre toute seule s'il manque la nourriture du buff choisi (réglable : case dans les options).
+- La fenêtre de choix s'ouvre toute seule s'il manque la nourriture du buff choisi et qu'un autre buff est dans les
+  sacs (réglable : case dans les options).
 - Banque : elle ne sert qu'à compter les nourritures à buff déjà connues. Découvrir une nourriture à buff rangée
   seulement dans la banque n'a pas d'intérêt pour les auteurs (décidé le 13/12/2026) : ne pas le développer.
 - Macro EasyFood sans nourriture : la piste « le texte du jeu a peut-être changé » n'est affichée qu'une fois

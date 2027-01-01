@@ -18,6 +18,7 @@ ns.ICON = {
   mana     = "INV_Potion_76",
   heal     = "INV_Potion_54",
   question = 134400, -- si le jeu refuse une icône
+  noBuff   = "Interface\\Buttons\\UI-GroupLoot-Pass-Up", -- ligne "Aucun buff" de la fenêtre de choix
 }
 
 -- Délais (secondes)
@@ -79,15 +80,11 @@ ns.ORDER_TYPES = {
 
 -- Fenêtre de choix
 ns.UI = {
-  width      = 420,
-  rows       = 3,    -- buffs affichés en même temps
-  rowX       = 22,
-  rowsTop    = -90,
-  textWidth  = 320,
-  minRowH    = 30,
-  rowPadding = 16,
-  bottom     = 60,   -- place sous la liste (texte de défilement + bouton)
-  barX       = -18,
-  barTop     = -86,
-  barBottom  = 68,
+  width     = 400,
+  padding   = 20,
+  top       = 76,  -- place du titre et de l'explication
+  rows      = 8,   -- lignes visibles au maximum (au-delà : défilement)
+  rowHeight = 42,
+  iconSize  = 32,
+  barWidth  = 20,
 }

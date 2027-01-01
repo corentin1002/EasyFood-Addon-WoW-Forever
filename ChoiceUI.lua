@@ -1,130 +1,180 @@
 -- EasyFood : fenêtre de choix du buff (/easyfood, bouton de la minimap, paramètres).
+-- Une ligne par buff dont la nourriture est dans les sacs : icône et quantité, bonus, durée et noms des plats.
+-- Un clic sur la ligne choisit le buff, tout de suite. La dernière ligne, "Aucun buff", retire le choix.
 local _, ns = ...
 local state = ns.state
 local UI, L = ns.UI, ns.L
 
 local ui
-local offset = 0     -- premier buff affiché
-local keysList = {}  -- tous les buffs connus, triés
+local offset = 0    -- nombre de lignes passées au-dessus de la fenêtre (défilement)
+local entries = {}  -- lignes à afficher : { key, foods } ; la dernière ({} sans key) : aucun buff
 
--- Texte d'un buff : le même résumé court que l'infobulle, puis les quantités
-local function LabelFor(key)
+-- Bonus d'un buff sur une ligne : "+5 Endurance, +5 % d'expérience" ; et sa durée ("15 min"), ou nil
+local function BonusText(key)
   local bonus = ns.ShortBonus(EasyFoodDB.known[key])
-  local label = table.concat(bonus, "\n")
-  if bonus.duration then label = label .. "\n|cffb3b3b3" .. string.format(L.duration, bonus.duration) .. "|r" end
-  local bags, bank = ns.CountsFor(key)
-  if bags + bank > 0 then
-    label = label .. "\n|cffffd100" .. string.format(L.uiCounts, bags, bank) .. "|r"
-  else
-    label = label .. "\n|cffff5555" .. L.uiNone .. "|r"
+  return table.concat(bonus, ", "), bonus.duration
+end
+
+-- Buffs utilisables maintenant (dernier scan des sacs), toujours dans le même ordre : une ligne ne change pas de
+-- place quand on clique dessus
+local function BuildEntries()
+  entries = {}
+  for key, foods in pairs(state.scan and state.scan.buffLists or {}) do
+    entries[#entries + 1] = { key = key, foods = foods }
   end
-  return label
+  table.sort(entries, function(a, b) return a.key < b.key end)
+  entries[#entries + 1] = {}
+end
+
+local function FillRow(row, entry)
+  row.entry = entry
+  if entry.key then
+    local bonus, duration = BonusText(entry.key)
+    local details, total = {}, 0
+    if duration then details[1] = duration end
+    for _, it in ipairs(entry.foods) do
+      details[#details + 1] = it.name
+      total = total + (ns.GetCount(it.id) or 0)
+    end
+    row.icon:SetTexture(ns.GetIcon(entry.foods[1].id) or ns.ICON.question)
+    row.count:SetText(total)
+    row.title:SetText(bonus)
+    row.details:SetText(table.concat(details, "  -  "))
+  else
+    row.icon:SetTexture(ns.ICON.noBuff)
+    row.count:SetText("")
+    row.title:SetText(L.uiNoBuff)
+    row.details:SetText(L.uiNoBuffHelp)
+  end
+  local chosen = EasyFoodDB.buff == entry.key
+  row.chosen:SetShown(chosen)
+  row.check:SetShown(chosen)
 end
 
 local function RenderRows()
-  local n = #keysList
-  local maxOffset = math.max(0, n - UI.rows)
+  local maxOffset = math.max(0, #entries - UI.rows)
   offset = math.max(0, math.min(offset, maxOffset))
-
-  for i = 1, UI.rows do
-    local row = ui.rows[i]
-    local key = keysList[offset + i]
-    row.key = key
-    if key then
-      row.text:SetText(LabelFor(key))
-      row:ClearAllPoints()
-      row:SetPoint("TOPLEFT", ui, "TOPLEFT", UI.rowX, UI.rowsTop - (i - 1) * ui.rowH)
-      row:SetChecked(EasyFoodDB.buff == key)
-      row:Show()
-    else
-      row:Hide()
+  local scrolling = maxOffset > 0
+  for i, row in ipairs(ui.rows) do
+    local entry = entries[offset + i]
+    if entry then
+      row:SetWidth(UI.width - 2 * UI.padding - (scrolling and UI.barWidth or 0))
+      FillRow(row, entry)
     end
+    row:SetShown(entry ~= nil)
   end
-
-  local scrolling = n > UI.rows
   if scrolling then
-    ui.scrollInfo:SetText(string.format(L.uiScroll, offset + 1, math.min(offset + UI.rows, n), n))
-    -- barre de défilement : position du curseur, flèches grisées en haut / en bas de la liste
     ui.updatingBar = true
     ui.bar:SetMinMaxValues(0, maxOffset)
     ui.bar:SetValue(offset)
     ui.updatingBar = false
-    ui.barUp:SetEnabled(offset > 0)
-    ui.barDown:SetEnabled(offset < maxOffset)
   end
-  ui.scrollInfo:SetShown(scrolling)
   ui.bar:SetShown(scrolling)
-  ui.barUp:SetShown(scrolling)
-  ui.barDown:SetShown(scrolling)
-end
-
-local function ScrollBy(delta)
-  offset = offset + delta
-  RenderRows()
 end
 
 local function OnWheel(_, delta)
-  ScrollBy(delta > 0 and -1 or 1)
+  offset = offset + (delta > 0 and -1 or 1)
+  RenderRows()
 end
 
--- Barre de défilement verticale à droite de la liste (flèche haut, curseur à glisser, flèche bas).
--- Construite à la main pour marcher quelle que soit la version de l'interface du jeu.
-local function BuildScrollBar()
-  local function Arrow(dir, step)
-    local b = CreateFrame("Button", nil, ui)
-    b:SetSize(18, 18)
-    local base = "Interface\\Buttons\\UI-ScrollBar-Scroll" .. dir .. "Button-"
-    b:SetNormalTexture(base .. "Up")
-    b:SetPushedTexture(base .. "Down")
-    b:SetDisabledTexture(base .. "Disabled")
-    b:SetHighlightTexture(base .. "Highlight", "ADD")
-    b:SetScript("OnClick", function() ScrollBy(step) end)
-    return b
-  end
-  ui.barUp = Arrow("Up", -1)
-  ui.barUp:SetPoint("TOPRIGHT", ui, "TOPRIGHT", UI.barX, UI.barTop)
-  ui.barDown = Arrow("Down", 1)
-  ui.barDown:SetPoint("BOTTOMRIGHT", ui, "BOTTOMRIGHT", UI.barX, UI.barBottom)
+local function OnRowClick(row)
+  EasyFoodDB.buff = row.entry.key
+  EasyFoodDB.buffInit = true
+  RenderRows()
+  ns.RequestUpdate(0) -- la macro suit tout de suite (ou à la fin du combat)
+end
 
+-- Survol : l'infobulle complète du plat qui sera mangé
+local function OnRowEnter(row)
+  local foods = row.entry and row.entry.foods
+  if not foods then return end
+  GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+  ns.TryQuietly("choice tooltip", function()
+    GameTooltip:SetItemByID(foods[1].id)
+    GameTooltip:Show()
+  end)
+end
+
+local function CreateRow(i)
+  local row = CreateFrame("Button", nil, ui)
+  row:SetHeight(UI.rowHeight - 2)
+  row:SetPoint("TOPLEFT", ui, "TOPLEFT", UI.padding, -UI.top - (i - 1) * UI.rowHeight)
+
+  local bg = row:CreateTexture(nil, "BACKGROUND")
+  bg:SetAllPoints()
+  bg:SetColorTexture(1, 1, 1, 0.05)
+  row.chosen = row:CreateTexture(nil, "BORDER")
+  row.chosen:SetAllPoints()
+  row.chosen:SetColorTexture(0.75, 0.5, 0, 0.45)
+  local hover = row:CreateTexture(nil, "HIGHLIGHT")
+  hover:SetAllPoints()
+  hover:SetColorTexture(1, 1, 1, 0.12)
+
+  row.icon = row:CreateTexture(nil, "ARTWORK")
+  row.icon:SetSize(UI.iconSize, UI.iconSize)
+  row.icon:SetPoint("LEFT", 4, 0)
+  row.count = row:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+  row.count:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", -1, 1)
+
+  row.check = row:CreateTexture(nil, "ARTWORK")
+  row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+  row.check:SetSize(24, 24)
+  row.check:SetPoint("RIGHT", -4, 0)
+
+  -- deux textes sur une seule ligne chacun ; trop longs, ils sont coupés (l'infobulle donne tout)
+  local function Text(font, point, y)
+    local fs = row:CreateFontString(nil, "ARTWORK", font)
+    fs:SetPoint(point .. "LEFT", row.icon, point .. "RIGHT", 8, y)
+    fs:SetPoint("RIGHT", row.check, "LEFT", -4, 0)
+    fs:SetJustifyH("LEFT")
+    fs:SetWordWrap(false)
+    return fs
+  end
+  row.title = Text("GameFontNormal", "TOP", -2)
+  row.details = Text("GameFontHighlightSmall", "BOTTOM", 2)
+
+  row:SetScript("OnClick", OnRowClick)
+  row:SetScript("OnEnter", OnRowEnter)
+  row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  row:EnableMouseWheel(true)
+  row:SetScript("OnMouseWheel", OnWheel)
+  return row
+end
+
+-- Barre de défilement, visible seulement quand il y a trop de buffs. Construite à la main pour marcher quelle
+-- que soit la version de l'interface du jeu.
+local function CreateBar()
   local bar = CreateFrame("Slider", nil, ui)
   bar:SetOrientation("VERTICAL")
-  bar:SetWidth(18)
-  bar:SetPoint("TOP", ui.barUp, "BOTTOM", 0, 0)
-  bar:SetPoint("BOTTOM", ui.barDown, "TOP", 0, 0)
+  bar:SetSize(14, UI.rows * UI.rowHeight - 2)
+  bar:SetPoint("TOPRIGHT", ui, "TOPRIGHT", -UI.padding, -UI.top)
   local track = bar:CreateTexture(nil, "BACKGROUND")
   track:SetAllPoints()
   track:SetColorTexture(0, 0, 0, 0.35)
-  bar:SetThumbTexture("Interface\\Buttons\\UI-ScrollBar-Knob")
-  local thumb = bar:GetThumbTexture()
-  thumb:SetSize(18, 24)
-  thumb:SetTexCoord(0.2, 0.8, 0.125, 0.875)
+  local thumb = bar:CreateTexture(nil, "ARTWORK")
+  thumb:SetColorTexture(0.75, 0.5, 0, 0.9)
+  thumb:SetSize(14, 40)
+  bar:SetThumbTexture(thumb)
   bar:SetValueStep(1)
-  if bar.SetObeyStepOnDrag then bar:SetObeyStepOnDrag(true) end
   bar:EnableMouseWheel(true)
   bar:SetScript("OnMouseWheel", OnWheel)
   bar:SetScript("OnValueChanged", function(_, value)
     if ui.updatingBar then return end -- changement fait par RenderRows lui-même
-    local v = math.floor(value + 0.5)
-    if v ~= offset then
-      offset = v
+    local wanted = math.floor(value + 0.5)
+    if wanted ~= offset then
+      offset = wanted
       RenderRows()
     end
   end)
-  ui.bar = bar
-end
-
-local function OnRowClick(row)
-  EasyFoodDB.buff = row:GetChecked() and row.key or nil
-  EasyFoodDB.buffInit = true
-  for _, r in ipairs(ui.rows) do r:SetChecked(r:IsShown() and r.key == EasyFoodDB.buff) end
-  ns.RequestUpdate(0) -- les macros suivent tout de suite
+  return bar
 end
 
 local function BuildUI()
   ui = CreateFrame("Frame", "EasyFoodFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  ui:SetSize(UI.width, 190)
+  ui:SetSize(UI.width, 200)
   ui:SetPoint("CENTER")
   ui:SetFrameStrata("DIALOG")
+  ui:SetClampedToScreen(true)
   ui:SetMovable(true)
   ui:EnableMouse(true)
   ui:EnableMouseWheel(true)
@@ -138,126 +188,50 @@ local function BuildUI()
     tile = true, tileSize = 32, edgeSize = 32,
     insets = { left = 11, right = 12, top = 12, bottom = 11 },
   })
-  ui.rowH = UI.minRowH + UI.rowPadding
 
-  ui.title = ui:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-  ui.title:SetPoint("TOP", 0, -18)
-  ui.title:SetText(L.uiTitle)
-
+  local title = ui:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+  title:SetPoint("TOP", 0, -18)
+  title:SetText(L.uiTitle)
   ui.hint = ui:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  ui.hint:SetPoint("TOP", ui.title, "BOTTOM", 0, -6)
-  ui.hint:SetWidth(360)
-
+  ui.hint:SetPoint("TOP", title, "BOTTOM", 0, -6)
+  ui.hint:SetWidth(UI.width - 2 * UI.padding)
   local close = CreateFrame("Button", nil, ui, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
 
-  ui.empty = ui:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-  ui.empty:SetPoint("TOP", ui.hint, "BOTTOM", 0, -20)
-  ui.empty:SetWidth(360)
-  ui.empty:SetText(L.uiEmpty)
-
-  -- texte invisible, sert à mesurer la hauteur du texte de chaque buff
-  ui.measure = ui:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-  ui.measure:SetWidth(UI.textWidth)
-  ui.measure:SetJustifyH("LEFT")
-  ui.measure:SetPoint("TOPLEFT", ui, "TOPLEFT", -1000, 0)
-  ui.measure:SetAlpha(0)
-
-  ui.scrollInfo = ui:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  ui.scrollInfo:SetPoint("BOTTOM", ui, "BOTTOM", 0, 52)
-  ui.scrollInfo:SetWidth(380)
-
-  local ok = CreateFrame("Button", nil, ui, "UIPanelButtonTemplate")
-  ok:SetSize(110, 26)
-  ok:SetPoint("BOTTOM", ui, "BOTTOM", 0, 18)
-  ok:SetText(L.uiOk)
-  ok:SetScript("OnClick", function() ui:Hide() end)
-
-  -- UI.rows lignes fixes, réutilisées quand on fait défiler
   ui.rows = {}
-  for i = 1, UI.rows do
-    local row = CreateFrame("CheckButton", nil, ui, "UICheckButtonTemplate")
-    row:EnableMouseWheel(true)
-    row:SetScript("OnMouseWheel", OnWheel)
-    row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.text:SetPoint("TOPLEFT", row, "TOPRIGHT", 2, -4)
-    row.text:SetWidth(UI.textWidth)
-    row.text:SetJustifyH("LEFT")
-    row.text:SetJustifyV("TOP")
-    row:SetScript("OnClick", OnRowClick)
-    ui.rows[i] = row
-  end
-
-  BuildScrollBar()
+  for i = 1, UI.rows do ui.rows[i] = CreateRow(i) end
+  ui.bar = CreateBar()
 
   table.insert(UISpecialFrames, "EasyFoodFrame") -- Échap ferme la fenêtre
   ui:Hide()
 end
 
--- Remplit la fenêtre (sans relire les sacs : la liste des buffs vient du dernier scan)
-local function RefreshUI(missing, goToChosen)
-  local db = EasyFoodDB
-
-  -- buffs dont tu as la nourriture (sacs ou banque) d'abord, puis par texte
-  keysList = {}
-  local have = {}
-  for key in pairs(db.known) do
-    keysList[#keysList + 1] = key
-    local bags, bank = ns.CountsFor(key)
-    have[key] = (bags + bank) > 0
-  end
-  table.sort(keysList, function(a, b)
-    if have[a] ~= have[b] then return have[a] end
-    return db.known[a]:lower() < db.known[b]:lower()
-  end)
-
-  ui.empty:SetShown(#keysList == 0)
-  if missing then
-    ui.hint:SetText(L.uiMissing)
+-- Remplit la fenêtre (sans relire les sacs : les buffs viennent du dernier scan)
+local function RefreshUI()
+  BuildEntries()
+  local buff = EasyFoodDB.buff
+  if buff and not (state.scan and state.scan.buffLists[buff]) then
+    ui.hint:SetText(string.format(L.uiMissing, (BonusText(buff))))
+  elseif #entries == 1 then
+    ui.hint:SetText(L.uiEmpty)
   else
     ui.hint:SetText(string.format(L.uiHint, ns.MACRO.buff))
   end
-
-  -- à l'ouverture, on affiche le buff coché
-  if goToChosen then
-    offset = 0
-    for i, key in ipairs(keysList) do
-      if key == db.buff then
-        offset = i - 1
-        break
-      end
-    end
-  end
-
-  -- hauteur d'une ligne : celle du texte le plus long (rien n'est coupé)
-  local maxH = UI.minRowH
-  for _, key in ipairs(keysList) do
-    ui.measure:SetText(LabelFor(key))
-    maxH = math.max(maxH, ui.measure:GetStringHeight() or 0)
-  end
-  ui.rowH = maxH + UI.rowPadding
-
   RenderRows()
-
-  local shown = math.max(1, math.min(UI.rows, #keysList))
-  ui:SetHeight(-UI.rowsTop + shown * ui.rowH + UI.bottom)
+  ui:SetHeight(UI.top + math.min(UI.rows, #entries) * UI.rowHeight + UI.padding)
 end
 
-function ns.OpenChoiceUI(missing)
+function ns.OpenChoiceUI()
   if not EasyFoodDB then return end
   if not ui then BuildUI() end
-  if ui:IsShown() then
-    -- déjà ouverte (par exemple tu viens de cocher un buff) : mise à jour sans faire sauter la liste
-    RefreshUI(missing, false)
-    return
-  end
-  RefreshUI(missing, true)
+  if not ui:IsShown() then offset = 0 end
+  RefreshUI()
   ui:Show()
 end
 
--- Après chaque mise à jour des macros : si la fenêtre est ouverte, ses quantités restent justes
+-- Après chaque mise à jour des macros : si la fenêtre est ouverte, elle suit les sacs
 function ns.RefreshOpenUI()
-  if ui and ui:IsShown() then RefreshUI(state.wasMissing, false) end
+  if ui and ui:IsShown() then RefreshUI() end
 end
 
 -- Ouvre la fenêtre de choix, ou la ferme si elle est déjà ouverte
@@ -265,6 +239,6 @@ function ns.ToggleChoiceUI()
   if ui and ui:IsShown() then
     ui:Hide()
   else
-    ns.SafeCall("ChoiceUI", ns.OpenChoiceUI, false)
+    ns.SafeCall("ChoiceUI", ns.OpenChoiceUI)
   end
 end

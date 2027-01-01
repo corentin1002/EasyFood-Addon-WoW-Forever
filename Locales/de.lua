@@ -94,13 +94,11 @@ ns.RegisterLocale("de", {
     mana            = "Mana",
 
     uiTitle         = "EasyFood: wähle deinen Buff",
-    uiHint          = "Nur ein Häkchen. Das Makro \"%s\" benutzt das Essen dieses Buffs.",
-    uiMissing       = "|cffff5555Dir fehlt das Essen für den gewählten Buff.|r Wähle einen anderen (gilt sofort beim Anhaken).",
-    uiEmpty         = "Noch kein Buff-Essen gesehen. Leg welches in deine Taschen und öffne dieses Fenster erneut.",
-    uiCounts        = "Taschen: %d   Bank: %d",
-    uiNone          = "Keins in Taschen oder Bank",
-    uiScroll        = "Buffs %d bis %d von %d",
-    uiOk            = "OK",
+    uiHint          = "Klicke auf einen Buff: Das Makro %s isst dann dieses Essen.",
+    uiMissing       = "|cffff5555Nichts mehr in deinen Taschen für: %s.|r Du kannst einen anderen Buff wählen.",
+    uiEmpty         = "Kein Buff-Essen in deinen Taschen.",
+    uiNoBuff        = "Kein Buff",
+    uiNoBuffHelp    = "Das Makro isst nichts, keine Erinnerung",
 
     mmLeft          = "Linksklick: Essen wählen",
     mmRight         = "Rechtsklick: Einstellungen",

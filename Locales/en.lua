@@ -99,13 +99,11 @@ ns.RegisterLocale("en", {
     mana            = "mana",
 
     uiTitle         = "EasyFood: choose your buff",
-    uiHint          = "One check only. The \"%s\" macro will use the food for this buff.",
-    uiMissing       = "|cffff5555You are missing the food for the chosen buff.|r Pick another one (applied as soon as you check it).",
-    uiEmpty         = "No buff food seen yet. Put some in your bags and reopen this window.",
-    uiCounts        = "Bags: %d   Bank: %d",
-    uiNone          = "None in your bags or bank",
-    uiScroll        = "Buffs %d to %d of %d",
-    uiOk            = "OK",
+    uiHint          = "Click a buff: the %s macro will eat that food.",
+    uiMissing       = "|cffff5555Nothing left in your bags for: %s.|r You can choose another buff.",
+    uiEmpty         = "No buff food in your bags.",
+    uiNoBuff        = "No buff",
+    uiNoBuffHelp    = "The macro eats nothing, and no reminder",
 
     mmLeft          = "Left-click: choose the food",
     mmRight         = "Right-click: settings",

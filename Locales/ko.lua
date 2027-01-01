@@ -103,13 +103,11 @@ ns.RegisterLocale("ko", {
     mana            = "마나",
 
     uiTitle         = "EasyFood: 버프 선택",
-    uiHint          = "하나만 선택하세요. \"%s\" 매크로가 이 버프의 음식을 사용합니다.",
-    uiMissing       = "|cffff5555선택한 버프의 음식이 없습니다.|r 다른 버프를 고르세요 (선택하면 바로 적용됩니다).",
-    uiEmpty         = "아직 버프 음식을 본 적이 없습니다. 가방에 넣은 뒤 이 창을 다시 여세요.",
-    uiCounts        = "가방: %d   은행: %d",
-    uiNone          = "가방과 은행에 없음",
-    uiScroll        = "버프 %d-%d / %d",
-    uiOk            = "확인",
+    uiHint          = "버프를 클릭하세요: %s 매크로가 그 음식을 먹습니다.",
+    uiMissing       = "|cffff5555가방에 남은 음식이 없습니다: %s.|r 다른 버프를 고를 수 있습니다.",
+    uiEmpty         = "가방에 버프 음식이 없습니다.",
+    uiNoBuff        = "버프 없음",
+    uiNoBuffHelp    = "매크로가 아무것도 먹지 않고 알림도 없습니다",
 
     mmLeft          = "왼쪽 클릭: 음식 선택",
     mmRight         = "오른쪽 클릭: 설정",

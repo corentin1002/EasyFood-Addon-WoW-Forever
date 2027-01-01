@@ -101,13 +101,11 @@ ns.RegisterLocale("fr", {
     mana            = "mana",
 
     uiTitle         = "EasyFood : choisis ton buff",
-    uiHint          = "Une seule coche. La macro \"%s\" utilisera la nourriture de ce buff.",
-    uiMissing       = "|cffff5555Il te manque la nourriture du buff choisi.|r Choisis-en un autre (appliqué dès que tu coches).",
-    uiEmpty         = "Aucune nourriture à buff vue pour l'instant. Mets-en dans tes sacs et rouvre cette fenêtre.",
-    uiCounts        = "Sacs : %d   Banque : %d",
-    uiNone          = "Aucun dans tes sacs ni en banque",
-    uiScroll        = "Buffs %d à %d sur %d",
-    uiOk            = "Valider",
+    uiHint          = "Clique sur un buff : la macro %s mangera cette nourriture.",
+    uiMissing       = "|cffff5555Plus rien dans tes sacs pour : %s.|r Tu peux choisir un autre buff.",
+    uiEmpty         = "Aucune nourriture à buff dans tes sacs.",
+    uiNoBuff        = "Aucun buff",
+    uiNoBuffHelp    = "La macro ne mange rien, et pas de rappel",
 
     mmLeft          = "Clic gauche : choisir la nourriture",
     mmRight         = "Clic droit : paramètres",

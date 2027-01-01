@@ -7,6 +7,21 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « Faudrait refondre la fenêtre pour choisir les buffs, c'est pas ergonomique du tout »
+
+- **Cause** : trois lignes visibles seulement, des cases à cocher avec plusieurs lignes de texte, et surtout une liste
+  pleine de buffs dont tu n'as plus la nourriture (« celle qu'on a plus, on s'en fiche un peu »).
+- **Changement** : la fenêtre `/easyfood` est refaite :
+  - elle montre **seulement les buffs dont la nourriture est dans tes sacs** et utilisable à ton niveau ;
+  - une ligne par buff : icône avec la quantité, bonus, durée et noms des plats ; l'infobulle du plat au survol ;
+  - **un clic n'importe où sur la ligne** choisit le buff, tout de suite ; le choix est en doré avec une coche ;
+  - dernière ligne « Aucun buff » pour ne rien manger (avant : décocher) ; plus de bouton « Valider » ;
+  - 8 lignes visibles, la barre de défilement n'apparaît qu'au-delà ; les lignes ne changent pas de place au clic.
+- Buff choisi dont tu n'as plus la nourriture : il est annoncé en rouge en haut de la fenêtre.
+- La fenêtre ne s'ouvre plus toute seule quand il n'y a aucun autre buff à choisir dans tes sacs (le rappel reste).
+- Côté code : `ChoiceUI.lua` réécrit, `ns.UI` simplifié, `ns.OpenChoiceUI()` sans paramètre. Textes refaits dans les 8 langues.
+- Sauvegarde : pas de changement, le buff choisi est gardé. Testé hors du jeu, **pas encore testé en jeu**.
+
 ## 01/01/2027 — « T'as couvert tous les tests ? »
 
 - **Rien ne change dans l'addon**, seulement les tests hors du jeu (611 → 623).

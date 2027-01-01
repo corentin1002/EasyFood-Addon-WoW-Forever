@@ -98,13 +98,11 @@ ns.RegisterLocale("tw", {
     mana            = "法力",
 
     uiTitle         = "EasyFood: 選擇增益",
-    uiHint          = "只能勾選一個。巨集「%s」會使用這個增益的食物。",
-    uiMissing       = "|cffff5555你缺少所選增益的食物。|r 請選擇另一個 (勾選後立即生效)。",
-    uiEmpty         = "還沒有看過增益食物。放進背包後再打開這個視窗。",
-    uiCounts        = "背包: %d   銀行: %d",
-    uiNone          = "背包和銀行裡都沒有",
-    uiScroll        = "增益 %d-%d / 共 %d",
-    uiOk            = "確定",
+    uiHint          = "點擊一個增益：巨集 %s 會吃該食物。",
+    uiMissing       = "|cffff5555背包裡已沒有此增益的食物：%s。|r 你可以選擇其他增益。",
+    uiEmpty         = "背包裡沒有增益食物。",
+    uiNoBuff        = "無增益",
+    uiNoBuffHelp    = "巨集不吃任何東西，也不提醒",
 
     mmLeft          = "左鍵: 選擇食物",
     mmRight         = "右鍵: 設定",

@@ -100,13 +100,11 @@ ns.RegisterLocale("es", {
     mana            = "maná",
 
     uiTitle         = "EasyFood: elige tu bufo",
-    uiHint          = "Una sola casilla. La macro \"%s\" usará la comida de este bufo.",
-    uiMissing       = "|cffff5555Te falta la comida del bufo elegido.|r Elige otro (se aplica en cuanto lo marcas).",
-    uiEmpty         = "Todavía no se ha visto comida con bufo. Pon alguna en tus bolsas y vuelve a abrir esta ventana.",
-    uiCounts        = "Bolsas: %d   Banco: %d",
-    uiNone          = "Nada en tus bolsas ni en el banco",
-    uiScroll        = "Bufos %d a %d de %d",
-    uiOk            = "Aceptar",
+    uiHint          = "Haz clic en un bufo: la macro %s comerá esa comida.",
+    uiMissing       = "|cffff5555No queda nada en tus bolsas para: %s.|r Puedes elegir otro bufo.",
+    uiEmpty         = "No hay comida con bufo en tus bolsas.",
+    uiNoBuff        = "Ningún bufo",
+    uiNoBuffHelp    = "La macro no come nada y no hay recordatorio",
 
     mmLeft          = "Clic izquierdo: elegir la comida",
     mmRight         = "Clic derecho: opciones",

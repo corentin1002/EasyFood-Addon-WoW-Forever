@@ -593,55 +593,117 @@ end)
 ------------------------------------------------------------ 3 sexies. fenêtre de choix
 section("Fenêtre de choix du buff")
 
-test("fenêtre : affiche les buffs connus ; un clic change le buff et la macro", function()
+-- Lignes visibles de la vraie fenêtre : clé du buff (ou "aucun") -> ligne, et leur nombre
+local function WindowRows(g)
+  local rows, n = {}, 0
+  for _, f in ipairs(g.env.EasyFoodFrame.rows) do
+    if f.shown then rows[f.entry.key or "aucun"] = f; n = n + 1 end
+  end
+  return rows, n
+end
+-- Les seules lignes marquées comme choisies
+local function Chosen(g)
+  local out = {}
+  for key, row in pairs(WindowRows(g)) do
+    eq(row.chosen.shown, row.check.shown, "fond et coche ensemble")
+    if row.chosen.shown then out[#out + 1] = key end
+  end
+  return table.concat(out, " ; ")
+end
+local function KeyOf(g, id) return g.ns.BuffKeyOf(g:classify(id).label) end
+
+test("fenêtre : une ligne par buff présent dans les sacs ; un clic choisit le buff et change la macro", function()
   local g = Game("fr")
   g:addToBags(5527, 4)
   g:addToBags(6038, 2)
   g:login()
   eq(g:macro("EasyFood"), "#showtooltip\n/use item:5527", "choix par défaut")
-  g.openChoice(false)
-  local rows = {}
-  for _, f in ipairs(g.frames) do if type(f.key) == "string" then rows[f.key] = f end end
-  local other = g.ns.BuffKeyOf(g:classify(6038).label)
-  ok(rows[g.env.EasyFoodDB.buff] and rows[g.env.EasyFoodDB.buff].checked, "buff choisi coché")
-  ok(rows[other] and not rows[other].checked, "autre buff affiché, pas coché")
-  has(rows[other].text and rows[other].text.text, "Sacs : 2", "quantité")
-  rows[other].checked = true
+  g.openChoice()
+  local rows, n = WindowRows(g)
+  local other = KeyOf(g, 6038)
+  eq(n, 3, "deux buffs et la ligne « Aucun buff »")
+  eq(Chosen(g), KeyOf(g, 5527), "choix par défaut marqué")
+  eq(rows[other].count.text, 2, "quantité")
+  has(rows[other].title.text, "+10 Endurance, +5", "bonus sur une ligne")
+  eq(rows[other].details.text, "15 min  -  " .. g.items[6038].name, "durée et plat")
   rows[other].scripts.OnClick(rows[other])
   g:advance(0.1)
+  eq(Chosen(g), other, "nouveau choix marqué")
   eq(g.env.EasyFoodDB.buff, other, "buff choisi")
   eq(g:macro("EasyFood"), "#showtooltip\n/use item:6038", "macro")
 end)
 
-test("fenêtre : plus de 3 buffs, la molette fait défiler jusqu'au dernier ; décocher = aucun buff", function()
+test("fenêtre : deux plats du même buff sur une seule ligne, quantités ajoutées", function()
   local g = Game("fr")
-  for _, id in ipairs({ 5527, 6038, 1082, 16971, 13928 }) do g:addToBags(id, 2) end
+  g:addToBags(5527, 4)
+  g:defineItem(95527, { name = "Autre plat", sub = g.items[5527].sub, lines = g.items[5527].lines })
+  g:addToBags(95527, 3)
   g:login()
-  g.openChoice(false)
-  local function shown()
-    local keys, n = {}, 0
-    for _, f in ipairs(g.frames) do if type(f.key) == "string" and f.shown then keys[f.key] = f; n = n + 1 end end
-    return keys, n
-  end
-  local seen, total = {}, 0
-  local wheel = g.env.EasyFoodFrame.scripts.OnMouseWheel
-  for _ = 1, 10 do wheel(nil, 1) end        -- tout en haut
-  for _ = 1, 10 do
-    local keys, n = shown()
-    eq(n, 3, "lignes affichées")
-    for k in pairs(keys) do if not seen[k] then seen[k] = true; total = total + 1 end end
-    wheel(nil, -1)
-  end
-  eq(total, 5, "tous les buffs vus en défilant")
-  for _ = 1, 10 do wheel(nil, 1) end
-  local chosen
-  for _ = 1, 10 do chosen = chosen or (shown())[g.env.EasyFoodDB.buff]; if not chosen then wheel(nil, -1) end end
-  chosen.checked = false
-  chosen.scripts.OnClick(chosen)
+  g.openChoice()
+  local rows, n = WindowRows(g)
+  eq(n, 2)
+  eq(rows[KeyOf(g, 5527)].count.text, 7)
+  has(rows[KeyOf(g, 5527)].details.text, g.items[5527].name .. "  -  Autre plat")
+end)
+
+test("fenêtre : ligne « Aucun buff » : plus de macro ni de rappel", function()
+  local g = Standard()
+  g:login()
+  g.openChoice()
+  local none = WindowRows(g).aucun
+  none.scripts.OnClick(none)
   g:advance(0.1)
   eq(g.env.EasyFoodDB.buff, nil, "aucun buff choisi")
+  eq(Chosen(g), "aucun", "ligne marquée")
   g.env.EasyFoodAPI.Message()
   eq(g:chatWith("aucun buff choisi"), 1, "message de la macro")
+  g:removeFromBags(5527)
+  g:bagsChanged()
+  eq(g:chatWith("RAPPEL"), 0, "pas de rappel")
+  local g2 = Game("fr", { db = g.env.EasyFoodDB })
+  g2:addToBags(5527, 2)
+  g2:login()
+  eq(g2.env.EasyFoodDB.buff, nil, "choix gardé à la reconnexion")
+end)
+
+test("fenêtre : nourriture épuisée ou trop haut niveau : pas de ligne ; le buff choisi manquant est annoncé", function()
+  local g = Game("fr")
+  g.level = 20
+  g.items[1082].minLevel = 30
+  g:addToBags(5527, 4)
+  g:addToBags(6038, 2)
+  g:addToBags(1082, 2)
+  g:login()
+  g.ns.RefreshOpenUI = g.refreshChoice   -- la vraie fenêtre suit les sacs
+  g.openChoice()
+  local _, n = WindowRows(g)
+  eq(n, 3, "1082 trop haut niveau")
+  local chosen = g.env.EasyFoodDB.buff
+  g:removeFromBags(next(g.env.EasyFoodDB.ids[chosen]))
+  g:bagsChanged()
+  local rows
+  rows, n = WindowRows(g)
+  eq(n, 2, "ligne retirée")
+  eq(rows[chosen], nil)
+  has(g.env.EasyFoodFrame.hint.text, "Plus rien dans tes sacs pour : +5 Endurance", "annonce")
+  eq(g.openedChoice, 1, "ouverte toute seule : il reste un autre buff à choisir")
+end)
+
+test("fenêtre : plus de buffs que de lignes, la molette va jusqu'au bout", function()
+  local g = Game("fr")
+  g.ns.UI.rows = 3
+  for _, id in ipairs({ 5527, 6038, 1082, 16971, 13928 }) do g:addToBags(id, 2) end
+  g:login()
+  g.openChoice()
+  local seen, total = {}, 0
+  local wheel = g.env.EasyFoodFrame.scripts.OnMouseWheel
+  for _ = 1, 10 do
+    local rows, n = WindowRows(g)
+    eq(n, 3, "lignes affichées")
+    for k in pairs(rows) do if not seen[k] then seen[k] = true; total = total + 1 end end
+    wheel(nil, -1)
+  end
+  eq(total, 6, "5 buffs et « Aucun buff »")
 end)
 
 ------------------------------------------------------------ 4. retour de Levie : infobulle lue sans la phrase du buff
@@ -926,13 +988,14 @@ test("macro EasyFood sans nourriture : message clair", function()
   g:removeFromBags(5527)
   g:bagsChanged()
   eq(g:macro("EasyFood"), "/run EasyFoodAPI.Message()")
-  eq(g.openedChoice, 1, "fenêtre de choix ouverte une fois")
+  eq(g.openedChoice, 0, "aucun autre buff à choisir : la fenêtre ne s'ouvre pas")
   g.env.EasyFoodAPI.Message()
   ok(g:chatWith("il te manque la nourriture du buff choisi") >= 1, "message")
 end)
 
 test("option « ouvrir la fenêtre » décochée : message dans le chat, pas de fenêtre", function()
   local g = Standard()
+  g:addToBags(6038, 2)            -- un autre buff à choisir : sans l'option, la fenêtre s'ouvrirait
   g:login()
   g.createSettings()
   g:click(g.ns.L.setAutoOpen)
@@ -943,6 +1006,7 @@ test("option « ouvrir la fenêtre » décochée : message dans le chat, pas de 
   eq(g:chatWith("RAPPEL"), 1, "message dans le chat")
   -- réglage gardé à la reconnexion
   local g2 = Game("fr", { db = g.env.EasyFoodDB })
+  g2:addToBags(6038, 2)
   g2:login()
   eq(g2.openedChoice, 0, "fenêtre après reconnexion")
 end)
