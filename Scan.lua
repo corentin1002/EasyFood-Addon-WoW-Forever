@@ -151,11 +151,14 @@ end
 
 -- Ordre d'utilisation d'un type d'objet, d'après le réglage du joueur (EasyFoodDB.order, règles dans Config.lua) :
 --   1. si la case est cochée : objets invoqués (nourriture, boisson) ou pierre de soins (potions de soins)
---   2. les règles de l'ordre choisi (par défaut : le moins puissant, puis celui dont on a le moins)
+--   2. la puissance puis la quantité, ou l'inverse, chacune dans le sens choisi (par défaut : le moins puissant,
+--      puis celui dont on a le moins)
 --   3. puis le niveau requis le plus bas, puis le numéro d'objet (pour un ordre toujours identique)
 local function SortByChoice(list, orderType)
   local choice = EasyFoodDB.order[orderType.kind]
-  local rules = ns.ORDER_RULES[choice.by]
+  local power = { field = "amount", desc = choice.power == "strong" }
+  local count = { field = "count", desc = choice.count == "many" }
+  local rules = choice.first == "count" and { count, power } or { power, count }
   local special = choice.special and orderType.special
   table.sort(list, function(a, b)
     if special and a[special] ~= b[special] then return a[special] end

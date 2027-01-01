@@ -51,8 +51,8 @@ By default:
 - The Healthstone comes before healing potions.
 
 Prefer another order? In the settings, choose it **for each type** (food, drink, mana potions, healing potions,
-bandages): weakest to strongest, strongest to weakest, or fewest in bags first. You can also turn off the priority given
-to conjured items and to the Healthstone.
+bandages): what decides first, **power** or **quantity**, then weakest or strongest, fewest or most. You can also turn off
+the priority given to conjured items and to the Healthstone.
 
 Alcohol, recipes, pet food and items above your level are never used.
 

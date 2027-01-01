@@ -7,6 +7,22 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « La priorité qui boucle en cliquant dessus, pas hyper ergonomique et pas très clair »
+
+- **Cause** : un seul bouton par type faisait défiler trois ordres tout faits. On ne voyait pas les autres choix, et la
+  puissance et la quantité étaient mélangées.
+- **Changement** : dans les options, « Ordre d'utilisation » est maintenant un tableau, une ligne par type. Tous les choix
+  sont visibles et le choix actif est allumé :
+  - **Priorité** : Puissance ou Quantité (ce qui décide en premier ; l'autre départage en cas d'égalité) ;
+  - **Puissance** : Faible ou Forte d'abord ;
+  - **Quantité** : Petite ou Grande d'abord (« Grande » est nouveau) ;
+  - **Avant tout** : case « Invoqué » (nourriture, boisson) ou « Pierre de soins » (potions de soins).
+- Réglages par défaut : les mêmes qu'avant (puissance faible, puis petite quantité ; invoqué et pierre de soins avant tout).
+- Côté code : `ns.ORDER_CHOICES` remplace `ns.ORDER_RULES` / `ns.ORDER_NAMES` (`Config.lua`) ; tableau dans `Options.lua`.
+- Sauvegarde : `order` contient maintenant `first`, `power`, `count`, `special`. L'ancien réglage (jamais publié) n'est pas
+  repris : à refaire si tu l'avais changé.
+- Testé hors du jeu, **pas encore testé en jeu** (apparence du tableau à vérifier).
+
 ## 01/01/2027 — Pouvoir couper l'ouverture automatique de la fenêtre de choix
 
 - **Changement** : nouvelle case dans Options > AddOns > EasyFood : « Ouvrir la fenêtre de choix quand il manque la

@@ -174,7 +174,7 @@ Dans le workflow, ne jamais créer de variable nommée `ZIP` (la commande `zip` 
 | Bandage | bandages, sur la cible amie sinon sur soi | moins puissant → plus puissant ; à égalité, le moins nombreux |
 
 L'ordre ci-dessus est celui **par défaut** : pour les cinq types (pas EasyFood), il se règle dans la page d'options
-(`EasyFoodDB.order`, règles dans `Config.lua` : `ns.ORDER_RULES`, `ns.ORDER_TYPES`, tri `SortByChoice` dans `Scan.lua`).
+(`EasyFoodDB.order`, règles dans `Config.lua` : `ns.ORDER_CHOICES`, `ns.ORDER_TYPES`, tri `SortByChoice` dans `Scan.lua`).
 
 Corps des macros : `#showtooltip` + `/use item:<id>` (par numéro, pas par nom). Sans objet : `/run print('...')`,
 ou `/run EasyFoodAPI.Message()` pour EasyFood. Au survol, l'infobulle liste les objets dans l'ordre
@@ -191,7 +191,7 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 |---|---|---|
 | `Locale.lua` | Gestion des langues : registre, choix d'après `GetLocale()`, repli sur l'anglais pour un texte manquant, lecture/écriture des nombres selon la langue. **Explique comment ajouter une langue.** | `ns.RegisterLocale`, `ns.SelectLocale`, `ns.TXT.normalize/toNumber/formatNumber` |
 | `Locales\fr.lua`, `en.lua`, `de.lua`, `es.lua`, `pt.lua`, `ru.lua`, `ko.lua`, `tw.lua` | Une langue par fichier : `clients` (codes GetLocale), `MACRO` (noms des macros, 16 octets max), `TXT` (mots et motifs cherchés dans les infobulles ; chaque réglage peut être une liste de formulations), `L` (tous les textes affichés). En tête de chaque fichier : exemples des vrais textes du jeu | — |
-| `Config.lua` | Appelle `ns.SelectLocale()`, puis les réglages : icônes, délais, versions de données, constantes sacs/banque, catégories d'objets, dimensions de la fenêtre | `ns.MACRO_ORDER`, `ns.ICON`, `ns.DELAY` (dont `recheck`), `ns.MIN_EFFECT_LEN`, `ns.DEFAULT_XP_PERCENT`, `ns.MACRO_PLACEHOLDER`, `ns.DB_FORMAT`, `ns.MACRO_MIGRATION`, `ns.ITEM`, `ns.ORDER_NAMES/ORDER_RULES/DEFAULT_ORDER/ORDER_TYPES`, `ns.UI` |
+| `Config.lua` | Appelle `ns.SelectLocale()`, puis les réglages : icônes, délais, versions de données, constantes sacs/banque, catégories d'objets, dimensions de la fenêtre | `ns.MACRO_ORDER`, `ns.ICON`, `ns.DELAY` (dont `recheck`), `ns.MIN_EFFECT_LEN`, `ns.DEFAULT_XP_PERCENT`, `ns.MACRO_PLACEHOLDER`, `ns.DB_FORMAT`, `ns.MACRO_MIGRATION`, `ns.ITEM`, `ns.ORDER_CHOICES`, `ns.ORDER_TYPES`, `ns.UI` |
 | `Core.lua` | État de session, commandes du jeu selon la version, outils | `ns.state`, `ns.GetCount/GetInfo/GetIcon/NumSlots/ItemLink`, `ns.GetItemSpell/GetSpellDescription` + `ns.HAS_SPELL_TEXT`, `ns.Print`, `ns.WarnOnce`, `ns.SafeCall`, `ns.TryQuietly`, `ns.TryGet`, `ns.AsList`, `ns.ContainsAny`, `ns.Trim`, `ns.Joined`, `ns.TooHighLevel`, `ns.InfoVersion` |
 | `Parse.lua` | Lecture du texte des infobulles, d'après `ns.TXT`. **Fonctions pures** (ne modifient rien). `what` = `"life"`, `"mana"` ou `"bandage"` | `ns.Gains`, `ns.Mentions`, `ns.AmountText`, `ns.ShortBonus`, `ns.BuffKeyOf`, `ns.ClassifyItem` |
 | `DB.lua` | Sauvegarde `EasyFoodDB` et ses migrations | `ns.InitDB` |
@@ -243,7 +243,7 @@ dans `scan.tooHigh`, jamais dans les listes des macros ; une nourriture à buff 
 | `counts[clé]` | `{ bags, bank }` (banque mise à jour seulement quand elle est ouverte) |
 | `buff`, `buffInit` | clé du buff choisi ; choix déjà fait |
 | `minimap` | `{ angle, hide }` (la v24 de l'auteur utilisait `minimapAngle` : repris par `InitDB`) |
-| `order[type]` | `{ by, special }` : ordre d'utilisation (`"weak"`, `"strong"`, `"few"`) et case « invoqué / pierre de soins d'abord » ; rempli par `InitDB` |
+| `order[type]` | `{ first, power, count, special }` : ordre d'utilisation. `first` = critère qui décide en premier (`"power"` / `"count"`), `power` = `"weak"` / `"strong"`, `count` = `"few"` / `"many"`, `special` = invoqué / pierre de soins avant tout ; rempli par `InitDB` |
 | `autoOpen` | ouvrir la fenêtre de choix quand la nourriture du buff choisi manque (oui par défaut, case dans les options) |
 | `macroMigration` | nettoyage des anciennes macros (Mange, Boit, macros de perso) fait |
 | `macroIcons` | nom de la macro → dernière icône posée par l'addon (= `state.lastIcon`) : une macro déjà à jour n'est pas réécrite à la connexion ; `/easyfood maj` l'efface pour tout réécrire |
@@ -330,6 +330,9 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   « vie pleine » quand elle ne bouge plus (refusé : « bricolage »).
 - **Macros non modifiables en combat** → `state.afterCombat`, mise à jour à PLAYER_REGEN_ENABLED.
 - Le compteur ne marche que sur les barres d'action du jeu (pas Bartender/ElvUI).
+
+- **Réglages : pas de bouton qui boucle** (refusé par l'utilisateur le 01/01/2027, « pas ergonomique, pas clair ») :
+  montrer tous les choix, le choix actif allumé (voir `CreateOptionButton` dans `Options.lua`).
 
 ## Limites connues (choix de conception, à ne changer que sur demande)
 

@@ -92,57 +92,94 @@ end
 -- Page dans les paramètres du jeu (Options > AddOns > EasyFood)
 ------------------------------------------------------------
 
--- Une ligne de l'ordre d'utilisation : nom de la macro, bouton qui passe à l'ordre suivant, et case
--- "invoqué d'abord" / "pierre de soins d'abord" quand le type en a une. Renvoie la ligne et sa mise à jour.
--- (Un bouton plutôt qu'un menu déroulant : il marche dans toutes les versions de l'interface du jeu.)
-local ORDER_TEXT = { weak = "orderWeak", strong = "orderStrong", few = "orderFew" }
+------------------------------------------------------------
+-- Ordre d'utilisation : un tableau, une ligne par type d'objet. Tous les choix sont visibles, le choix actif est
+-- allumé. Boutons dessinés à la main pour marcher quelle que soit la version de l'interface du jeu.
+------------------------------------------------------------
+local ORDER_X = 105       -- début des colonnes, après le nom de la macro
+local ORDER_GAP = 10      -- entre deux colonnes
+local ORDER_ROW_H = 24
 
-local function NextOrder(by)
-  for i, name in ipairs(ns.ORDER_NAMES) do
-    if name == by then return ns.ORDER_NAMES[i % #ns.ORDER_NAMES + 1] end
-  end
-  return ns.DEFAULT_ORDER
+local function SmallText(parent, font, x, width, text)
+  local fs = parent:CreateFontString(nil, "ARTWORK", font)
+  fs:SetPoint("LEFT", parent, "LEFT", x, 0)
+  if width then fs:SetWidth(width) end
+  fs:SetText(text)
+  return fs
 end
 
-local function CreateOrderRow(parent, orderType)
+-- Bouton d'un choix ; renvoie la fonction qui l'allume ou l'éteint
+local function CreateOptionButton(row, x, width, text, onClick)
+  local b = CreateFrame("Button", nil, row)
+  b:SetSize(width - 2, 20)
+  b:SetPoint("LEFT", row, "LEFT", x, 0)
+  local bg = b:CreateTexture(nil, "BACKGROUND")
+  bg:SetAllPoints()
+  local hover = b:CreateTexture(nil, "HIGHLIGHT")
+  hover:SetAllPoints()
+  hover:SetColorTexture(1, 1, 1, 0.12)
+  b:SetNormalFontObject("GameFontDisableSmall")
+  b:SetText(text)
+  b:SetScript("OnClick", onClick)
+  return function(on)
+    if on then bg:SetColorTexture(0.75, 0.5, 0, 0.9) else bg:SetColorTexture(0.2, 0.2, 0.2, 0.6) end
+    b:SetNormalFontObject(on and "GameFontHighlightSmall" or "GameFontDisableSmall")
+  end
+end
+
+-- Titres des colonnes
+local function CreateOrderHeader(parent)
   local L = ns.L
   local row = CreateFrame("Frame", nil, parent)
-  row:SetSize(600, 26)
+  row:SetSize(620, 16)
+  local x = ORDER_X
+  for _, choice in ipairs(ns.ORDER_CHOICES) do
+    SmallText(row, "GameFontNormalSmall", x, #choice * choice.width, L[choice.text])
+    x = x + #choice * choice.width + ORDER_GAP
+  end
+  SmallText(row, "GameFontNormalSmall", x + 4, nil, L.orderSpecial)
+  return row
+end
 
-  local name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  name:SetPoint("LEFT", 0, 0)
-  name:SetWidth(120)
-  name:SetJustifyH("LEFT")
-  name:SetText(orderType.macro)
+-- Une ligne : nom de la macro, les choix, et la case "invoqué" / "pierre de soins". Renvoie la ligne et sa mise à jour.
+local function CreateOrderRow(parent, orderType)
+  local L = ns.L
+  local kind = orderType.kind
+  local row = CreateFrame("Frame", nil, parent)
+  row:SetSize(620, ORDER_ROW_H)
+  SmallText(row, "GameFontHighlight", 0, ORDER_X - 5, orderType.macro):SetJustifyH("LEFT")
 
-  local button = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-  button:SetSize(250, 22)
-  button:SetPoint("LEFT", 125, 0)
-
+  local lights = {} -- { champ, valeur, fonction qui allume }
   local check
+  local function Refresh()
+    local order = EasyFoodDB.order[kind]
+    for _, l in ipairs(lights) do l.light(order[l.field] == l.value) end
+    if check then check:SetChecked(order.special) end
+  end
+
+  local x = ORDER_X
+  for _, choice in ipairs(ns.ORDER_CHOICES) do
+    for _, option in ipairs(choice) do
+      local light = CreateOptionButton(row, x, choice.width, L[option.text], function()
+        EasyFoodDB.order[kind][choice.field] = option.value
+        Refresh()
+        ns.RequestUpdate(0) -- les macros suivent tout de suite (ou à la fin du combat)
+      end)
+      lights[#lights + 1] = { field = choice.field, value = option.value, light = light }
+      x = x + choice.width
+    end
+    x = x + ORDER_GAP
+  end
+
   if orderType.special then
     check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
-    check:SetSize(26, 26)
-    check:SetPoint("LEFT", button, "RIGHT", 8, 0)
+    check:SetSize(24, 24)
+    check:SetPoint("LEFT", row, "LEFT", x, 0)
     local label = check:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    label:SetPoint("LEFT", check, "RIGHT", 2, 0)
+    label:SetPoint("LEFT", check, "RIGHT", 0, 0)
     label:SetText(L[orderType.specialText])
-  end
-
-  local function Refresh()
-    local choice = EasyFoodDB.order[orderType.kind]
-    button:SetText(L[ORDER_TEXT[choice.by]])
-    if check then check:SetChecked(choice.special) end
-  end
-  button:SetScript("OnClick", function()
-    local choice = EasyFoodDB.order[orderType.kind]
-    choice.by = NextOrder(choice.by)
-    Refresh()
-    ns.RequestUpdate(0) -- les macros suivent tout de suite (ou à la fin du combat)
-  end)
-  if check then
     check:SetScript("OnClick", function(self)
-      EasyFoodDB.order[orderType.kind].special = self:GetChecked() and true or false
+      EasyFoodDB.order[kind].special = self:GetChecked() and true or false
       ns.RequestUpdate(0)
     end)
   end
@@ -201,10 +238,11 @@ function ns.CreateSettingsPanel()
   orderHint:SetJustifyH("LEFT")
   orderHint:SetText(string.format(L.setOrderHint, ns.MACRO.foodDrink, ns.MACRO.food, ns.MACRO.drink))
   local orderRefresh = {}
-  local above = orderHint
+  local above = CreateOrderHeader(p)
+  above:SetPoint("TOPLEFT", orderHint, "BOTTOMLEFT", 0, -8)
   for i, orderType in ipairs(ns.ORDER_TYPES) do
     local row, refreshRow = CreateOrderRow(p, orderType)
-    row:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -6 or -2)
+    row:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -2)
     orderRefresh[i] = refreshRow
     above = row
   end

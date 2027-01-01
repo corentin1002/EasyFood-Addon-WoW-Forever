@@ -332,77 +332,100 @@ end)
 ------------------------------------------------------------ 3 ter. ordre d'utilisation réglable
 section("Ordre d'utilisation réglable par type")
 
--- Change un réglage comme la page d'options
-local function SetOrder(g, kind, by, special)
-  local o = g.env.EasyFoodDB.order[kind]
-  o.by = by
-  if special ~= nil then o.special = special end
+-- Change des réglages comme la page d'options : SetOrder(g, "food", { power = "strong", special = false })
+local function SetOrder(g, kind, changes)
+  for field, value in pairs(changes) do g.env.EasyFoodDB.order[kind][field] = value end
   g.ns.RequestUpdate(0)
   g:advance(0.1)
 end
 
-test("nourriture : du plus puissant au moins puissant, invoqué d'abord ou non", function()
+-- Ordre complet d'une macro (numéros d'objets), d'après la liste de son infobulle
+local function OrderOf(g, name)
+  local ids = {}
+  for _, it in ipairs(g.ns.state.current[name]) do ids[#ids + 1] = it.id end
+  return table.concat(ids, " ")
+end
+
+test("puissance et quantité : toutes les combinaisons", function()
+  local g = Game("fr")
+  g:addToBags(118, 5)      -- potion mineure (80)
+  g:addToBags(929, 2)      -- potion de soins (moyenne)
+  g:addToBags(13446, 9)    -- potion majeure (1400)
+  g:login()
+  local function order(first, power, count)
+    SetOrder(g, "heal", { first = first, power = power, count = count })
+    return OrderOf(g, "Potion de soins")
+  end
+  eq(OrderOf(g, "Potion de soins"), "118 929 13446", "par défaut")
+  eq(order("power", "weak", "many"), "118 929 13446", "puissance, faible")
+  eq(order("power", "strong", "few"), "13446 929 118", "puissance, forte")
+  eq(order("count", "weak", "few"), "929 118 13446", "quantité, petite")
+  eq(order("count", "weak", "many"), "13446 118 929", "quantité, grande")
+end)
+
+test("le 2e critère départage les égalités", function()
+  local g = Game("fr")
+  g:addToBags(118, 3)
+  g:addToBags(13446, 3)    -- même quantité, plus puissante
+  g:defineItem(99118, { name = "Autre potion de soins", sub = 1, lines = g.items[118].lines })
+  g:addToBags(99118, 7)    -- même puissance que 118, plus nombreuse
+  g:login()
+  eq(OrderOf(g, "Potion de soins"), "118 99118 13446", "à puissance égale : la plus petite quantité")
+  SetOrder(g, "heal", { count = "many" })
+  eq(OrderOf(g, "Potion de soins"), "99118 118 13446", "à puissance égale : la plus grande quantité")
+  SetOrder(g, "heal", { first = "count", count = "few", power = "strong" })
+  eq(OrderOf(g, "Potion de soins"), "13446 118 99118", "à quantité égale : la plus puissante")
+end)
+
+test("invoqué et pierre de soins avant tout, ou non ; les autres types ne changent pas", function()
   local g = Standard()
   g:login()
-  SetOrder(g, "food", "strong")
+  SetOrder(g, "food", { power = "strong" })
   eq(g:macro("Nourriture"), "#showtooltip\n/use item:1113", "invoqué toujours d'abord")
-  SetOrder(g, "food", "strong", false)
+  SetOrder(g, "food", { special = false })
   eq(g:macro("Nourriture"), "#showtooltip\n/use item:4599", "le plus puissant")
   eq(g:macro("Mange et boit"), "#showtooltip\n/use item:4599\n/use item:1179", "Mange et boit suit")
-  eq(g:macro("Potion de soins"), "#showtooltip\n/use item:5512", "les autres types ne changent pas")
-end)
-
-test("ce dont tu as le moins d'abord", function()
-  local g = Game("fr")
-  g:addToBags(117, 3)    -- 59 PV
-  g:addToBags(4599, 1)   -- 1338 PV
-  g:login()
-  eq(g:macro("Nourriture"), "#showtooltip\n/use item:117", "par défaut")
-  SetOrder(g, "food", "few")
-  eq(g:macro("Nourriture"), "#showtooltip\n/use item:4599")
-end)
-
-test("potions de soins : la plus puissante d'abord, pierre de soins d'abord ou non", function()
-  local g = Game("fr")
-  g:addToBags(118, 2)
-  g:addToBags(13446, 2)
-  g:addToBags(5512, 1)
-  g:login()
-  SetOrder(g, "heal", "strong")
   eq(g:macro("Potion de soins"), "#showtooltip\n/use item:5512", "pierre d'abord")
-  SetOrder(g, "heal", "strong", false)
-  eq(g:macro("Potion de soins"), "#showtooltip\n/use item:13446", "sans priorité à la pierre")
+  SetOrder(g, "heal", { special = false })
+  eq(g:macro("Potion de soins"), "#showtooltip\n/use item:118", "sans priorité à la pierre")
 end)
 
-test("réglage gardé à la reconnexion ; valeur inconnue remplacée par l'ordre par défaut", function()
-  local g = Game("fr", { db = { order = { food = { by = "strong", special = false }, heal = { by = "xxx" } } } })
+test("réglage gardé à la reconnexion ; valeur inconnue ou ancienne remplacée par défaut", function()
+  local g = Game("fr", { db = { order = { food = { power = "strong", special = false },
+    heal = { by = "strong", first = "xxx" } } } })
   g:addToBags(117, 3)
   g:addToBags(4599, 1)
   g:login()
+  local order = g.env.EasyFoodDB.order
   eq(g:macro("Nourriture"), "#showtooltip\n/use item:4599")
-  eq(g.env.EasyFoodDB.order.food.special, false, "case décochée gardée")
-  eq(g.env.EasyFoodDB.order.heal.by, "weak")
-  eq(g.env.EasyFoodDB.order.heal.special, true, "case cochée par défaut")
-  eq(g.env.EasyFoodDB.order.band.by, "weak")
+  eq(order.food.special, false, "case décochée gardée")
+  eq(order.heal.first .. " " .. order.heal.power .. " " .. order.heal.count, "power weak few")
+  eq(order.heal.special, true, "case cochée par défaut")
+  eq(order.band.first, "power")
 end)
 
-test("page d'options : les clics changent l'ordre et les macros, dans toutes les langues", function()
+test("page d'options : chaque bouton règle son type, dans toutes les langues", function()
   for _, lang in ipairs(W.LANGS) do
     local g = Game(lang)
     g:addToBags(117, 3)
-    g:addToBags(4599, 3)
-    g:addToBags(1113, 2)
+    g:addToBags(4599, 5)
+    g:addToBags(1113, 4)
     g:login()
     g.createSettings()
-    local L, food = g.ns.L, g.ns.MACRO.food
-    g:click(L.firstConjured)       -- 1re case : nourriture
+    local L, food, order = g.ns.L, g.ns.MACRO.food, g.env.EasyFoodDB.order
+    g:click(L.firstConjured)       -- 1re ligne : nourriture
     eq(g:macro(food), "#showtooltip\n/use item:117", lang .. " : invoqué décoché")
-    g:click(L.orderWeak)           -- 1er bouton : nourriture
-    eq(g:macro(food), "#showtooltip\n/use item:4599", lang .. " : le plus puissant")
-    eq(g.env.EasyFoodDB.order.food.by, "strong", lang)
     g:click(L.orderStrong)
-    g:click(L.orderFew)
-    eq(g.env.EasyFoodDB.order.food.by, "weak", lang .. " : retour au premier ordre")
+    eq(g:macro(food), "#showtooltip\n/use item:4599", lang .. " : puissance forte")
+    g:click(L.orderStrong)
+    eq(order.food.power, "strong", lang .. " : un 2e clic ne change rien")
+    g:click(L.orderCount)
+    eq(g:macro(food), "#showtooltip\n/use item:117", lang .. " : priorité à la quantité")
+    g:click(L.orderMany)
+    eq(g:macro(food), "#showtooltip\n/use item:4599", lang .. " : grande quantité")
+    g:click(L.orderStrong, 4)      -- 4e ligne : potions de soins
+    eq(order.heal.power, "strong", lang .. " : ligne des potions de soins")
+    eq(order.mana.power, "weak", lang .. " : ligne des potions de mana inchangée")
   end
 end)
 
@@ -413,7 +436,7 @@ test("page d'options en combat : les macros changent à la fin du combat", funct
   g:login()
   g.createSettings()
   g.combat = true
-  g:click(g.ns.L.orderWeak)
+  g:click(g.ns.L.orderStrong)
   eq(g:macro("Nourriture"), "#showtooltip\n/use item:117", "en combat")
   g.combat = false
   g:fire("PLAYER_REGEN_ENABLED")

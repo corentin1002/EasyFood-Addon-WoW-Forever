@@ -321,12 +321,14 @@ function W:bagsChanged()
   self:advance(0.5)
 end
 
--- Clique sur le premier bouton (ou case) de la page d'options qui porte ce texte
+-- Clique sur le n-ième bouton (ou case) de la page d'options qui porte ce texte (le 1er si n est absent)
 -- (texte d'une case : celui écrit juste après elle, comme dans Options.lua)
-function W:click(text)
+function W:click(text, n)
+  n = n or 1
   for i, f in ipairs(self.frames) do
     local label = f.text or (self.frames[i + 1] and self.frames[i + 1].text)
-    if f.scripts.OnClick and label == text then
+    if f.scripts.OnClick and label == text then n = n - 1 end
+    if f.scripts.OnClick and label == text and n == 0 then
       if not f.text then f.checked = not f.checked end
       f.scripts.OnClick(f, "LeftButton")
       self:advance(0.1)

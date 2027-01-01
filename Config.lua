@@ -55,15 +55,18 @@ ns.BANK_BAGS_LAST  = ns.BAGS_LAST + (NUM_BANKBAGSLOTS or 7)
 ns.ITEM = { consumable = 0, recipe = 9, potion = 1, foodDrink = 5, bandage = 7 }
 
 -- Ordre d'utilisation, réglable pour chaque type d'objet (page d'options ; sauvegardé dans EasyFoodDB.order).
--- Chaque ordre est une liste de règles essayées l'une après l'autre ; desc : du plus grand au plus petit.
--- amount : vie ou mana rendus ; count : quantité dans les sacs. L'ordre des noms est celui du bouton.
-ns.ORDER_NAMES = { "weak", "strong", "few" }
-ns.ORDER_RULES = {
-  weak   = { { field = "amount" }, { field = "count" } },
-  strong = { { field = "amount", desc = true }, { field = "count" } },
-  few    = { { field = "count" }, { field = "amount" } },
+-- Trois choix par type ; le premier nom de chaque liste est le réglage par défaut. text : son nom dans ns.L.
+--   first : le critère qui décide en premier (l'autre départage en cas d'égalité)
+--   power : vie ou mana rendus, du plus faible au plus fort ou l'inverse
+--   count : quantité dans les sacs, de la plus petite à la plus grande ou l'inverse
+ns.ORDER_CHOICES = {
+  { field = "first", text = "orderFirst", width = 72,
+    { value = "power", text = "orderPower" }, { value = "count", text = "orderCount" } },
+  { field = "power", text = "orderPower", width = 58,
+    { value = "weak", text = "orderWeak" }, { value = "strong", text = "orderStrong" } },
+  { field = "count", text = "orderCount", width = 58,
+    { value = "few", text = "orderFew" }, { value = "many", text = "orderMany" } },
 }
-ns.DEFAULT_ORDER = "weak"
 -- Types réglables (kind : voir ns.ClassifyItem). special : objets qui peuvent passer avant tous les autres
 -- (case à cocher, cochée par défaut) ; specialText : son texte dans ns.L
 ns.ORDER_TYPES = {

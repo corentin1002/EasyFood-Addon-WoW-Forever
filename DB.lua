@@ -4,7 +4,7 @@
 --   counts  : clé du buff -> { bags = n, bank = n }  (la banque n'est lue que quand elle est ouverte)
 --   buff    : clé du buff choisi ; buffInit : le choix a été fait (par toi ou par défaut)
 --   minimap : { angle, hide } ; macroMigration : nettoyage des anciennes macros fait
---   order   : type d'objet -> { by = "weak"|"strong"|"few", special = true|false } (ordre d'utilisation)
+--   order   : type d'objet -> { first, power, count, special } : ordre d'utilisation (voir ns.ORDER_CHOICES)
 --   autoOpen : ouvrir la fenêtre de choix quand la nourriture du buff choisi manque (oui par défaut)
 --   macroIcons : nom de la macro -> dernière icône posée par l'addon
 local _, ns = ...
@@ -55,7 +55,11 @@ local function FillOrder(db)
   for _, t in ipairs(ns.ORDER_TYPES) do
     local o = db.order[t.kind] or {}
     db.order[t.kind] = o
-    if not ns.ORDER_RULES[o.by] then o.by = ns.DEFAULT_ORDER end
+    for _, choice in ipairs(ns.ORDER_CHOICES) do
+      local known = false
+      for _, option in ipairs(choice) do known = known or o[choice.field] == option.value end
+      if not known then o[choice.field] = choice[1].value end
+    end
     if t.special and o.special == nil then o.special = true end
   end
 end
