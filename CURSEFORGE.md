@@ -43,11 +43,18 @@ combat, as the game requires).
 
 ### Which item is used first?
 
+By default:
+
 - **Conjured** food and drink (from a mage) first.
 - Then the **weakest** item, so your best food and potions are kept for when you really need them.
 - When two items restore the same amount, the one you have **fewest** of, to free up bag space.
-- The Healthstone always comes before healing potions.
-- Alcohol, recipes and pet food are never used.
+- The Healthstone comes before healing potions.
+
+Prefer another order? In the settings, choose it **for each type** (food, drink, mana potions, healing potions,
+bandages): weakest to strongest, strongest to weakest, or fewest in bags first. You can also turn off the priority given
+to conjured items and to the Healthstone.
+
+Alcohol, recipes, pet food and items above your level are never used.
 
 ### Know what you are about to use
 
@@ -65,8 +72,8 @@ reminder appears in chat.
 
 ### Settings and commands
 
-- **Options > AddOns > EasyFood** (or right-click the minimap button): choose the buff food, show or hide the
-  minimap button, update the macros, list of commands.
+- **Options > AddOns > EasyFood** (or right-click the minimap button): choose the buff food, the order of use
+  for each type, show or hide the minimap button, update the macros, list of commands.
 - `/easyfood` — open or close the buff window.
 - `/easyfood update` — rescan your bags, rewrite all the macros and print what was found.
 - `/easyfood dump` — print the full tooltip text of buff foods and of items whose health or mana could not be

@@ -33,14 +33,20 @@ local function TocFiles()
 end
 
 -- Objet "fourre-tout" pour les cadres du jeu : toute méthode inconnue existe et ne fait rien
-local function NewFrame(game, name)
-  local f = { scripts = {}, events = {} }
+local NewFrame
+function NewFrame(game, name)
+  local f = { scripts = {}, events = {}, text = false, checked = false }
   function f:RegisterEvent(e) self.events[e] = true end
   function f:UnregisterEvent(e) self.events[e] = nil end
   function f:SetScript(k, fn) self.scripts[k] = fn end
   function f:GetScript(k) return self.scripts[k] end
   function f:NumLines() return 0 end
   function f:GetName() return name end
+  function f:CreateFontString() return NewFrame(game) end
+  function f:CreateTexture() return NewFrame(game) end
+  function f:SetText(t) self.text = t end
+  function f:SetChecked(c) self.checked = c and true or false end
+  function f:GetChecked() return self.checked end
   setmetatable(f, { __index = function() return function() return nil end end })
   game.frames[#game.frames + 1] = f
   return f
@@ -236,6 +242,7 @@ function W.new(opts)
   end
   -- interface graphique : pas testée ici (cadres, minimap, page d'options)
   local ns = game.ns
+  game.createSettings = ns.CreateSettingsPanel -- la vraie page d'options, pour les tests qui la demandent
   ns.CreateSettingsPanel = function() end
   ns.CreateMinimapButton = function() end
   ns.OpenChoiceUI = function() game.openedChoice = game.openedChoice + 1 end
@@ -312,6 +319,21 @@ end
 function W:bagsChanged()
   self:fire("BAG_UPDATE_DELAYED")
   self:advance(0.5)
+end
+
+-- Clique sur le premier bouton (ou case) de la page d'options qui porte ce texte
+-- (texte d'une case : celui écrit juste après elle, comme dans Options.lua)
+function W:click(text)
+  for i, f in ipairs(self.frames) do
+    local label = f.text or (self.frames[i + 1] and self.frames[i + 1].text)
+    if f.scripts.OnClick and label == text then
+      if not f.text then f.checked = not f.checked end
+      f.scripts.OnClick(f, "LeftButton")
+      self:advance(0.1)
+      return
+    end
+  end
+  error("bouton introuvable : " .. text)
 end
 
 -- Contenu d'une macro générale (ou nil)

@@ -19,6 +19,9 @@ no item names to type, nothing to configure.
 | **Healing Potion** | the warlock **healthstone** first, then healing potions, weakest first |
 | **Bandage** | bandages, on your friendly target or on yourself |
 
+That is the default order: for each type, you can switch to strongest first or fewest first in the settings, and choose
+whether conjured items and the healthstone come first. Items above your level are ignored.
+
 Drag the macros onto your action bar once; they update themselves whenever your bags change.
 Hover a macro to see the items it will use, in order, with how many you have and what they restore.
 The number on the button is the total of all those items.

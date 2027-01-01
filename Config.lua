@@ -54,6 +54,26 @@ ns.BANK_BAGS_LAST  = ns.BAGS_LAST + (NUM_BANKBAGSLOTS or 7)
 -- Catégories d'objets du jeu (GetItemInfo : 12e et 13e valeurs)
 ns.ITEM = { consumable = 0, recipe = 9, potion = 1, foodDrink = 5, bandage = 7 }
 
+-- Ordre d'utilisation, réglable pour chaque type d'objet (page d'options ; sauvegardé dans EasyFoodDB.order).
+-- Chaque ordre est une liste de règles essayées l'une après l'autre ; desc : du plus grand au plus petit.
+-- amount : vie ou mana rendus ; count : quantité dans les sacs. L'ordre des noms est celui du bouton.
+ns.ORDER_NAMES = { "weak", "strong", "few" }
+ns.ORDER_RULES = {
+  weak   = { { field = "amount" }, { field = "count" } },
+  strong = { { field = "amount", desc = true }, { field = "count" } },
+  few    = { { field = "count" }, { field = "amount" } },
+}
+ns.DEFAULT_ORDER = "weak"
+-- Types réglables (kind : voir ns.ClassifyItem). special : objets qui peuvent passer avant tous les autres
+-- (case à cocher, cochée par défaut) ; specialText : son texte dans ns.L
+ns.ORDER_TYPES = {
+  { kind = "food",  macro = ns.MACRO.food,    special = "conjured",    specialText = "firstConjured" },
+  { kind = "drink", macro = ns.MACRO.drink,   special = "conjured",    specialText = "firstConjured" },
+  { kind = "mana",  macro = ns.MACRO.mana },
+  { kind = "heal",  macro = ns.MACRO.heal,    special = "healthstone", specialText = "firstHealthstone" },
+  { kind = "band",  macro = ns.MACRO.bandage },
+}
+
 -- Fenêtre de choix
 ns.UI = {
   width      = 420,

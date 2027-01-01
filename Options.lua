@@ -91,6 +91,64 @@ end
 ------------------------------------------------------------
 -- Page dans les paramètres du jeu (Options > AddOns > EasyFood)
 ------------------------------------------------------------
+
+-- Une ligne de l'ordre d'utilisation : nom de la macro, bouton qui passe à l'ordre suivant, et case
+-- "invoqué d'abord" / "pierre de soins d'abord" quand le type en a une. Renvoie la ligne et sa mise à jour.
+-- (Un bouton plutôt qu'un menu déroulant : il marche dans toutes les versions de l'interface du jeu.)
+local ORDER_TEXT = { weak = "orderWeak", strong = "orderStrong", few = "orderFew" }
+
+local function NextOrder(by)
+  for i, name in ipairs(ns.ORDER_NAMES) do
+    if name == by then return ns.ORDER_NAMES[i % #ns.ORDER_NAMES + 1] end
+  end
+  return ns.DEFAULT_ORDER
+end
+
+local function CreateOrderRow(parent, orderType)
+  local L = ns.L
+  local row = CreateFrame("Frame", nil, parent)
+  row:SetSize(600, 26)
+
+  local name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  name:SetPoint("LEFT", 0, 0)
+  name:SetWidth(120)
+  name:SetJustifyH("LEFT")
+  name:SetText(orderType.macro)
+
+  local button = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+  button:SetSize(250, 22)
+  button:SetPoint("LEFT", 125, 0)
+
+  local check
+  if orderType.special then
+    check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
+    check:SetSize(26, 26)
+    check:SetPoint("LEFT", button, "RIGHT", 8, 0)
+    local label = check:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    label:SetPoint("LEFT", check, "RIGHT", 2, 0)
+    label:SetText(L[orderType.specialText])
+  end
+
+  local function Refresh()
+    local choice = EasyFoodDB.order[orderType.kind]
+    button:SetText(L[ORDER_TEXT[choice.by]])
+    if check then check:SetChecked(choice.special) end
+  end
+  button:SetScript("OnClick", function()
+    local choice = EasyFoodDB.order[orderType.kind]
+    choice.by = NextOrder(choice.by)
+    Refresh()
+    ns.RequestUpdate(0) -- les macros suivent tout de suite (ou à la fin du combat)
+  end)
+  if check then
+    check:SetScript("OnClick", function(self)
+      EasyFoodDB.order[orderType.kind].special = self:GetChecked() and true or false
+      ns.RequestUpdate(0)
+    end)
+  end
+  return row, Refresh
+end
+
 function ns.CreateSettingsPanel()
   if settingsPanel then return end
   local L = ns.L
@@ -114,7 +172,7 @@ function ns.CreateSettingsPanel()
   choose:SetScript("OnClick", function() ns.SafeCall("ChoiceUI", ns.OpenChoiceUI, false) end)
 
   local check = CreateFrame("CheckButton", nil, p, "UICheckButtonTemplate")
-  check:SetPoint("TOPLEFT", choose, "BOTTOMLEFT", -4, -12)
+  check:SetPoint("TOPLEFT", choose, "BOTTOMLEFT", -4, -8)
   local label = check:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   label:SetPoint("LEFT", check, "RIGHT", 2, 0)
   label:SetText(L.setMinimap)
@@ -122,13 +180,31 @@ function ns.CreateSettingsPanel()
 
   local refresh = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
   refresh:SetSize(220, 24)
-  refresh:SetPoint("TOPLEFT", check, "BOTTOMLEFT", 4, -12)
+  refresh:SetPoint("LEFT", choose, "RIGHT", 12, 0)
   refresh:SetText(L.setRefresh)
   refresh:SetScript("OnClick", function() ns.SafeCall("Diagnostic", ns.Diagnostic) end)
 
+  -- Ordre d'utilisation, un réglage par type d'objet
+  local orderTitle = p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  orderTitle:SetPoint("TOPLEFT", check, "BOTTOMLEFT", 4, -12)
+  orderTitle:SetText(L.setOrder)
+  local orderHint = p:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  orderHint:SetPoint("TOPLEFT", orderTitle, "BOTTOMLEFT", 0, -6)
+  orderHint:SetWidth(560)
+  orderHint:SetJustifyH("LEFT")
+  orderHint:SetText(string.format(L.setOrderHint, ns.MACRO.foodDrink, ns.MACRO.food, ns.MACRO.drink))
+  local orderRefresh = {}
+  local above = orderHint
+  for i, orderType in ipairs(ns.ORDER_TYPES) do
+    local row, refreshRow = CreateOrderRow(p, orderType)
+    row:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, i == 1 and -6 or -2)
+    orderRefresh[i] = refreshRow
+    above = row
+  end
+
   -- Commandes disponibles (à garder à jour avec Commands.lua)
   local cmdTitle = p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-  cmdTitle:SetPoint("TOPLEFT", refresh, "BOTTOMLEFT", 0, -20)
+  cmdTitle:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -14)
   cmdTitle:SetText(L.setCommands)
 
   local commands = {
@@ -148,7 +224,12 @@ function ns.CreateSettingsPanel()
   help:SetSpacing(4)
   help:SetText(table.concat(lines, "\n"))
 
-  p:SetScript("OnShow", function() check:SetChecked(not EasyFoodDB.minimap.hide) end)
+  local function RefreshPanel()
+    check:SetChecked(not EasyFoodDB.minimap.hide)
+    for _, refreshRow in ipairs(orderRefresh) do refreshRow() end
+  end
+  p:SetScript("OnShow", RefreshPanel)
+  RefreshPanel()
 
   if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
     settingsCategory = Settings.RegisterCanvasLayoutCategory(p, "EasyFood")

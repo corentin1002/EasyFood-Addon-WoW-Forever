@@ -149,27 +149,26 @@ end
 -- Scan
 ------------------------------------------------------------
 
--- Ordre d'utilisation, à puissance égale : la plus petite quantité d'abord (pour libérer de la place dans les sacs)
---   1. le moins puissant (vie ou mana rendus)
---   2. à puissance égale, celui dont on a le moins
+-- Ordre d'utilisation d'un type d'objet, d'après le réglage du joueur (EasyFoodDB.order, règles dans Config.lua) :
+--   1. si la case est cochée : objets invoqués (nourriture, boisson) ou pierre de soins (potions de soins)
+--   2. les règles de l'ordre choisi (par défaut : le moins puissant, puis celui dont on a le moins)
 --   3. puis le niveau requis le plus bas, puis le numéro d'objet (pour un ordre toujours identique)
-local function ByPower(a, b)
-  if a.amount ~= b.amount then return a.amount < b.amount end
-  if a.count ~= b.count then return a.count < b.count end
-  if a.level ~= b.level then return a.level < b.level end
-  return a.id < b.id
-end
-
--- Potions de soins : la pierre de soins du démoniste d'abord, puis même ordre que ByPower
-local function ByHealthstoneThenPower(a, b)
-  if a.healthstone ~= b.healthstone then return a.healthstone end
-  return ByPower(a, b)
-end
-
--- Nourriture et boisson : objets invoqués (mage) d'abord, puis même ordre que ByPower
-local function ByConjuredThenPower(a, b)
-  if a.conjured ~= b.conjured then return a.conjured end
-  return ByPower(a, b)
+local function SortByChoice(list, orderType)
+  local choice = EasyFoodDB.order[orderType.kind]
+  local rules = ns.ORDER_RULES[choice.by]
+  local special = choice.special and orderType.special
+  table.sort(list, function(a, b)
+    if special and a[special] ~= b[special] then return a[special] end
+    for _, r in ipairs(rules) do
+      local x, y = a[r.field], b[r.field]
+      if x ~= y then
+        if r.desc then return x > y end
+        return x < y
+      end
+    end
+    if a.level ~= b.level then return a.level < b.level end
+    return a.id < b.id
+  end)
 end
 
 local function Containers()
@@ -254,10 +253,6 @@ function ns.ScanBags()
     end
   end
 
-  table.sort(scan.food, ByConjuredThenPower)
-  table.sort(scan.drink, ByConjuredThenPower)
-  table.sort(scan.mana, ByPower)
-  table.sort(scan.heal, ByHealthstoneThenPower)
-  table.sort(scan.band, ByPower)
+  for _, t in ipairs(ns.ORDER_TYPES) do SortByChoice(scan[t.kind], t) end
   return scan
 end

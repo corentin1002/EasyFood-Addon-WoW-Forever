@@ -4,6 +4,7 @@
 --   counts  : clé du buff -> { bags = n, bank = n }  (la banque n'est lue que quand elle est ouverte)
 --   buff    : clé du buff choisi ; buffInit : le choix a été fait (par toi ou par défaut)
 --   minimap : { angle, hide } ; macroMigration : nettoyage des anciennes macros fait
+--   order   : type d'objet -> { by = "weak"|"strong"|"few", special = true|false } (ordre d'utilisation)
 --   macroIcons : nom de la macro -> dernière icône posée par l'addon
 local _, ns = ...
 
@@ -47,6 +48,17 @@ local function MigrateUnreadKeys(db)
   end
 end
 
+-- Ordre d'utilisation : valeurs par défaut pour ce qui manque (ou n'existe plus)
+local function FillOrder(db)
+  db.order = db.order or {}
+  for _, t in ipairs(ns.ORDER_TYPES) do
+    local o = db.order[t.kind] or {}
+    db.order[t.kind] = o
+    if not ns.ORDER_RULES[o.by] then o.by = ns.DEFAULT_ORDER end
+    if t.special and o.special == nil then o.special = true end
+  end
+end
+
 function ns.InitDB()
   EasyFoodDB = EasyFoodDB or {}
   local db = EasyFoodDB
@@ -67,6 +79,7 @@ function ns.InitDB()
   -- pas réécrite (le jeu ne relit pas l'icône de façon fiable, voir SetMacro dans Macros.lua)
   db.macroIcons = db.macroIcons or {}
   ns.state.lastIcon = db.macroIcons
+  FillOrder(db)
   if (db.format or 0) < 3 then MigrateToShortKeys(db) end
   if (db.format or 0) < 4 then MigrateUnreadKeys(db) end
   db.format = ns.DB_FORMAT

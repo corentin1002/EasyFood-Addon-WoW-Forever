@@ -7,6 +7,22 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « Il faudrait un ordre de priorité par type, qu'on puisse configurer dans les réglages »
+
+- **Changement** : dans Options > AddOns > EasyFood, nouvelle partie « Ordre d'utilisation ». Pour chaque type
+  (nourriture, boisson, potion de mana, potion de soins, bandage), un bouton change l'ordre :
+  - du moins puissant au plus puissant (comme avant, réglage par défaut) ;
+  - du plus puissant au moins puissant ;
+  - ce dont tu as le moins d'abord.
+- Une case par type garde ou retire la priorité : « Invoqué (mage) d'abord » (nourriture, boisson) et « Pierre de soins
+  d'abord » (potions de soins). Cochées par défaut, comme avant.
+- « Mange et boit » suit l'ordre de Nourriture et de Boisson. La macro EasyFood ne change pas (ordre des sacs).
+- Page d'options : « Choisir la nourriture » et « Mettre à jour les macros » sont maintenant côte à côte.
+- Côté code : règles dans `Config.lua` (`ns.ORDER_RULES`, `ns.ORDER_TYPES`), un seul tri dans `Scan.lua`
+  (`SortByChoice`). Textes ajoutés dans les 8 fichiers de langue (traductions sans relecture d'un natif).
+- Sauvegarde : nouveau champ `order`, rempli tout seul ; rien d'autre ne change.
+- Testé hors du jeu (6 tests ajoutés, clics sur la page d'options compris), **pas encore testé en jeu**.
+
 ## 01/01/2027 — Les objets de trop haut niveau sont ignorés
 
 - **Constaté en relisant le code** (pas en jeu) : l'addon ne regardait pas le niveau requis. Une eau ou une pierre de
