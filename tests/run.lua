@@ -643,21 +643,40 @@ test("fenêtre : bonus long (vitesse à Hyjal) : l'expérience garde sa colonne"
   eq(row.details.text, "15 min  -  Plat de Hyjal")
 end)
 
-test("fenêtre : bonus et expérience assez courts pour tenir côte à côte, pour tous les plats et toutes les langues", function()
+test("fenêtre : la largeur suit le texte le plus long, tout tient, pour tous les plats et toutes les langues", function()
   for _, lang in ipairs(W.LANGS) do
     local g = Game(lang)
-    g.ns.UI.rows = 40
+    local UI = g.ns.UI
     for id in pairs(g.items) do
       local item = g:classify(id)
       if item and item.kind == "buff" then g:addToBags(id, 1) end
     end
     g:login()
     g.openChoice()
+    local window = g.env.EasyFoodFrame
+    ok(window.width >= UI.minWidth and window.width < UI.maxWidth, lang .. " : largeur " .. window.width)
+    if lang == "fr" then ok(window.width > UI.minWidth, "élargie en français") end
     for key, row in pairs(WindowRows(g)) do
-      local _, letters = (row.title.text .. row.experience.text):gsub("[^\128-\191]", "")
-      ok(row.title.text ~= "" and letters <= 55, lang .. " : " .. letters .. " lettres : " .. key)
+      local room = row.width - UI.iconSize - 12 - UI.checkWidth
+      local top = row.title:GetStringWidth()
+      if row.experience.text ~= "" then top = top + UI.textGap + row.experience:GetStringWidth() end
+      ok(row.title.text ~= "" and top <= room, lang .. " : bonus coupé : " .. key)
+      ok(row.details:GetStringWidth() <= room, lang .. " : détails coupés : " .. key)
     end
   end
+end)
+
+test("fenêtre : largeur minimum quand tout est court, maximum quand c'est vraiment trop long", function()
+  local g = Game("fr")
+  g:login()
+  g.openChoice()
+  eq(g.env.EasyFoodFrame.width, math.max(g.ns.UI.minWidth, 7 * 40 + 122), "« Aucun buff » seul")
+  g = Game("fr")
+  g:defineItem(95527, { name = ("Plat au nom interminable "):rep(10), sub = g.items[5527].sub, lines = g.items[5527].lines })
+  g:addToBags(95527, 1)
+  g:login()
+  g.openChoice()
+  eq(g.env.EasyFoodFrame.width, g.ns.UI.maxWidth)
 end)
 
 test("fenêtre : deux plats du même buff sur une seule ligne, quantités ajoutées", function()

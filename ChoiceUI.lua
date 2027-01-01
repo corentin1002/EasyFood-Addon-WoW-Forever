@@ -33,31 +33,57 @@ local function BuildEntries()
   entries[#entries + 1] = {}
 end
 
+-- Les trois textes d'une ligne : bonus, expérience, détails (durée et noms des plats)
+local function RowTexts(entry)
+  if not entry.key then return L.uiNoBuff, "", L.uiNoBuffHelp end
+  local title, experience, duration = BuffTexts(entry.key)
+  local details = { duration }
+  for _, it in ipairs(entry.foods) do details[#details + 1] = it.name end
+  return title, experience, table.concat(details, "  -  ")
+end
+
+-- Largeur d'un texte, mesurée par le jeu dans un texte invisible (donc jamais coupé)
+local function Measure(measure, text)
+  measure:SetText(text)
+  return measure:GetStringWidth() or 0
+end
+
+-- Largeur de la fenêtre : la ligne la plus longue doit tenir en entier (toutes les lignes comptent, même celles qu'il
+-- faut faire défiler : la largeur ne change pas avec la molette)
+local function FitWidth()
+  local widest = 0
+  for _, entry in ipairs(entries) do
+    local title, experience, details = RowTexts(entry)
+    local top = Measure(ui.measureBig, title)
+    if experience ~= "" then top = top + UI.textGap + Measure(ui.measureBig, experience) end
+    widest = math.max(widest, top, Measure(ui.measureSmall, details))
+  end
+  local bar = #entries > UI.rows and UI.barWidth or 0
+  local around = 2 * UI.padding + bar + UI.iconSize + 12 + UI.checkWidth
+  -- 4 de marge : les mesures du jeu sont arrondies
+  ui.width = math.max(UI.minWidth, math.min(UI.maxWidth, math.ceil(widest) + around + 4))
+  ui.rowWidth = ui.width - 2 * UI.padding - bar
+  ui:SetWidth(ui.width)
+end
+
 local function FillRow(row, entry)
   row.entry = entry
-  local experience = ""
+  local title, experience, details = RowTexts(entry)
+  row.title:SetText(title)
+  row.experience:SetText(experience)
+  row.details:SetText(details)
   if entry.key then
-    local title, duration
-    title, experience, duration = BuffTexts(entry.key)
-    local details, total = { duration }, 0
-    for _, it in ipairs(entry.foods) do
-      details[#details + 1] = it.name
-      total = total + (ns.GetCount(it.id) or 0)
-    end
+    local total = 0
+    for _, it in ipairs(entry.foods) do total = total + (ns.GetCount(it.id) or 0) end
     row.icon:SetTexture(ns.GetIcon(entry.foods[1].id) or ns.ICON.question)
     row.count:SetText(total)
-    row.title:SetText(title)
-    row.details:SetText(table.concat(details, "  -  "))
   else
     row.icon:SetTexture(ns.ICON.noBuff)
     row.count:SetText("")
-    row.title:SetText(L.uiNoBuff)
-    row.details:SetText(L.uiNoBuffHelp)
   end
-  row.experience:SetText(experience)
   -- le bonus s'arrête avant l'expérience ; sans expérience, il prend toute la largeur
   if experience ~= "" then
-    row.title:SetPoint("TOPRIGHT", row.experience, "TOPLEFT", -8, 0)
+    row.title:SetPoint("TOPRIGHT", row.experience, "TOPLEFT", -UI.textGap, 0)
   else
     row.title:SetPoint("TOPRIGHT", row, "TOPRIGHT", -UI.checkWidth, -UI.textY)
   end
@@ -73,7 +99,7 @@ local function RenderRows()
   for i, row in ipairs(ui.rows) do
     local entry = entries[offset + i]
     if entry then
-      row:SetWidth(UI.width - 2 * UI.padding - (scrolling and UI.barWidth or 0))
+      row:SetWidth(ui.rowWidth)
       FillRow(row, entry)
     end
     row:SetShown(entry ~= nil)
@@ -191,7 +217,7 @@ end
 
 local function BuildUI()
   ui = CreateFrame("Frame", "EasyFoodFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  ui:SetSize(UI.width, 200)
+  ui:SetSize(UI.minWidth, 200)
   ui:SetPoint("CENTER")
   ui:SetFrameStrata("DIALOG")
   ui:SetClampedToScreen(true)
@@ -214,7 +240,14 @@ local function BuildUI()
   title:SetText(L.uiTitle)
   ui.hint = ui:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   ui.hint:SetPoint("TOP", title, "BOTTOM", 0, -6)
-  ui.hint:SetWidth(UI.width - 2 * UI.padding)
+  ui.hint:SetWidth(UI.minWidth - 2 * UI.padding)
+  -- textes invisibles, un par taille de texte des lignes (voir FitWidth)
+  ui.measureBig = ui:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  ui.measureSmall = ui:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  for _, measure in ipairs({ ui.measureBig, ui.measureSmall }) do
+    measure:SetPoint("TOPLEFT")
+    measure:SetAlpha(0)
+  end
   local close = CreateFrame("Button", nil, ui, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -6, -6)
 
@@ -237,6 +270,7 @@ local function RefreshUI()
   else
     ui.hint:SetText(string.format(L.uiHint, ns.MACRO.buff))
   end
+  FitWidth()
   RenderRows()
   ui:SetHeight(UI.top + math.min(UI.rows, #entries) * UI.rowHeight + UI.padding)
 end

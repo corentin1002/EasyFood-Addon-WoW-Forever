@@ -35,7 +35,7 @@ end
 -- Objet "fourre-tout" pour les cadres du jeu : toute méthode inconnue existe et ne fait rien
 local NewFrame
 function NewFrame(game, name)
-  local f = { scripts = {}, events = {}, text = false, checked = false, font = false, shown = true, tip = {}, updatingBar = false }
+  local f = { scripts = {}, events = {}, text = false, checked = false, font = false, shown = true, width = 0, tip = {}, updatingBar = false }
   function f:RegisterEvent(e) self.events[e] = true end
   function f:UnregisterEvent(e) self.events[e] = nil end
   function f:SetScript(k, fn) self.scripts[k] = fn end
@@ -45,6 +45,9 @@ function NewFrame(game, name)
   function f:CreateFontString() return NewFrame(game) end
   function f:CreateTexture() return NewFrame(game) end
   function f:SetText(t) self.text = t end
+  -- largeur d'un texte : 7 points par lettre (le jeu mesure vraiment ; ici, assez pour tester le calcul)
+  function f:GetStringWidth() return 7 * select(2, tostring(self.text or ""):gsub("[^\128-\191]", "")) end
+  function f:SetWidth(w) self.width = w end
   function f:SetChecked(c) self.checked = c and true or false end
   function f:GetChecked() return self.checked end
   function f:SetNormalFontObject(font) self.font = font end

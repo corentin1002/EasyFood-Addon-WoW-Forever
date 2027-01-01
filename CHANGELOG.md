@@ -7,6 +7,13 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 01/01/2027 — « Adapter la largeur de la fenêtre si jamais ça tient pas ? »
+
+- **Changement** : la fenêtre de choix mesure ses textes et prend la largeur de la ligne la plus longue (400 au minimum,
+  720 au maximum ; au-delà, le texte est encore coupé). Marche aussi avec plusieurs plats pour le même buff.
+- Côté code : `FitWidth` dans `ChoiceUI.lua`, limites dans `ns.UI`.
+- Testé hors du jeu (dans les 9 langues), **pas encore testé en jeu**.
+
 ## 01/01/2027 — « La ligne dorée est parfois trop longue » (fenêtre de choix)
 
 - **Cause** : le bonus et l'expérience étaient sur la même ligne. Avec un bonus long (« +15 % Vitesse de déplacement à
