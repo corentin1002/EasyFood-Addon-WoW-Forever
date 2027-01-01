@@ -7,6 +7,32 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 30/12/2026 — « Si on a plus de 80 % de vie ou de mana, le clic pour boire et manger ne doit pas faire l'action en trop » : impossible, essai retiré
+
+**Rien ne change dans l'addon** : « Mange et boit » mange et boit à chaque clic, comme dans la 1.1.0.
+
+- **Cause** : WoW Forever verrouille la vie et le mana pour les addons. Un addon peut les afficher, mais pas les
+  comparer à 80 %. Vérifié en jeu le 30/12/2026 avec `issecretvalue` : « vie true, mana true » (`true` = verrouillé).
+  Aucune condition de macro ne teste la vie ou le mana non plus.
+- **Et les addons qui affichent la vie, comme Grid2 ?** Lu dans son code : il passe la valeur verrouillée au jeu, qui
+  dessine la barre et choisit la couleur. Grid2 ne sait pas lui-même combien il reste de vie.
+- **Un bouton de l'addon à la place des macros** : même blocage, il recevrait la même valeur verrouillée.
+- **Relire ce qui est affiché pour faire le calcul** : verrouillé aussi. Vérifié en jeu avec la longueur d'une barre de
+  vie (« barre true »).
+- **Essayé le 29/12/2026, puis retiré** : ne pas boire au-dessus d'un seuil de mana réglable dans les options, et deviner
+  « vie pleine » quand elle ne remonte plus (« c'est du bricolage »). Jamais publié.
+- Sauvegarde : le format ne change pas. Un réglage `fullPercent` peut rester dans celle de la machine d'essai : l'addon
+  ne le lit plus.
+
+## 13/12/2026 — « go » : version 1.1.0 publiée par l'Action
+
+- **Version 1.1.0** publiée (commit « EasyFood 1.1.0 », étiquette git `v1.1.0`) : première version envoyée par
+  l'Action de publication, qui a fonctionné du premier coup (tests verts, version de jeu 1.60.1 trouvée).
+- Release GitHub « EasyFood 1.1.0 » avec `EasyFood-v1.1.0.zip` (25 fichiers dans `EasyFood/`, dont les 3 nouvelles
+  langues) ; fichier CurseForge « EasyFood 1.1.0 », type Release, n° 10271603.
+- Contenu : les entrées du 13/12/2026 ci-dessous (nouvelles langues, message de la macro EasyFood, macros non
+  réécrites à la connexion, potion espagnole). **Pas encore testé en jeu.**
+
 ## 13/12/2026 — « Mets en place la publication automatique d'EasyFood sur GitHub et CurseForge, comme pour TankTrail »
 
 Rien ne change dans l'addon lui-même (ni le jeu, ni la sauvegarde). Pas encore essayé : la première version
@@ -26,7 +52,7 @@ publiée par ce moyen le dira.
 - Pas le BigWigs Packager : il nommerait le fichier « v1.1.0 » sur CurseForge. `.pkgmeta` n'est donc plus utilisé
   (gardé pour mémoire) ; `tools\package.ps1` reste la solution de secours.
 - `CLAUDE.md` : procédure « Publier une version » réécrite.
-- **Version 1.1.0 préparée, pas encore publiée** : `## Version: 1.1.0` dans le `.toc` et entrée `## 1.1.0` de
+- **Version 1.1.0 préparée** (publiée ensuite, voir l'entrée au-dessus) : `## Version: 1.1.0` dans le `.toc` et entrée `## 1.1.0` de
   `CHANGELOG-EN.md` (nouvelles langues, message de la macro EasyFood, macros non réécrites à la connexion,
   potion espagnole). L'étiquette `v1.1.0` sera poussée sur demande, après le test en jeu.
 

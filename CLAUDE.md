@@ -98,7 +98,7 @@ la cause, ce qui a été changé (en français, avec la date).
 
 Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0` ;
 1.0.1 au 01/12/2026 : correctifs, `v1.0.1` ; 1.0.2 au 09/12/2026 : correctif, `v1.0.2` ; ces trois-là envoyées à
-la main sur CurseForge, les suivantes par l'Action de publication).
+la main sur CurseForge ; 1.1.0 au 13/12/2026 : nouvelles langues, `v1.1.0`, première version publiée par l'Action).
 L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
 
 ## Publier une version (packager l'addon)
@@ -312,6 +312,13 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   sans rêve (« le buveur ») deviendrait une boisson.
 - L'infobulle d'une **recette** contient celle du plat → exclure les recettes.
 - **Alcool** classé « nourriture & boissons » mais ne rend rien → exclu.
+- **Vie et mana verrouillés pour les addons (« valeurs secrètes »)** : règles de Midnight, reprises par WoW Forever.
+  Vérifié en jeu le 30/12/2026 : `issecretvalue` répond `true` pour `UnitHealth("player")` et `UnitPower("player", 0)`.
+  Un addon peut les faire afficher par le jeu (barre, couleur : c'est ce que fait Grid2), mais les comparer fait une
+  erreur, et aucune condition de macro ne les teste. **« Ne pas manger / boire au-dessus de X % » n'est pas faisable, ne
+  pas réessayer**, ni avec un bouton de l'addon à la place des macros (même valeur verrouillée), ni en relisant ce qui est
+  affiché (longueur d'une barre : verrouillée aussi, vérifié en jeu le 30/12/2026), ni en devinant
+  « vie pleine » quand elle ne bouge plus (refusé : « bricolage »).
 - **Macros non modifiables en combat** → `state.afterCombat`, mise à jour à PLAYER_REGEN_ENABLED.
 - Le compteur ne marche que sur les barres d'action du jeu (pas Bartender/ElvUI).
 
