@@ -619,7 +619,9 @@ test("fenêtre : une ligne par buff présent dans les sacs ; un clic choisit le 
   eq(Chosen(g), KeyOf(g, 5527), "choix par défaut marqué")
   eq(rows[other].count.text, 2, "quantité")
   eq(rows[other].title.text, "+10 Endurance", "bonus")
-  eq(rows[other].details.text, "+5 % d'expérience  -  15 min  -  " .. g.items[6038].name, "expérience, durée et plat")
+  eq(rows[other].experience.text, "+5 % d'expérience", "expérience")
+  eq(rows[other].details.text, "15 min  -  " .. g.items[6038].name, "durée et plat")
+  eq(rows.aucun.experience.text, "", "pas d'expérience sur « Aucun buff »")
   rows[other].scripts.OnClick(rows[other])
   g:advance(0.1)
   eq(Chosen(g), other, "nouveau choix marqué")
@@ -627,7 +629,7 @@ test("fenêtre : une ligne par buff présent dans les sacs ; un clic choisit le 
   eq(g:macro("EasyFood"), "#showtooltip\n/use item:6038", "macro")
 end)
 
-test("fenêtre : bonus long (vitesse à Hyjal) : l'expérience passe sur la petite ligne", function()
+test("fenêtre : bonus long (vitesse à Hyjal) : l'expérience garde sa colonne", function()
   local g = Game("fr")
   local lines = {}
   for i, l in ipairs(g.items[5527].lines) do lines[i] = l:gsub("bonus de 5 à l.-Endurance", "bonus de 15 %% à la vitesse de déplacement à Hyjal") end
@@ -637,10 +639,11 @@ test("fenêtre : bonus long (vitesse à Hyjal) : l'expérience passe sur la peti
   g.openChoice()
   local row = WindowRows(g)[g.env.EasyFoodDB.buff]
   eq(row.title.text:lower(), "+15 % vitesse de déplacement à hyjal")
-  eq(row.details.text, "+5 % d'expérience  -  15 min  -  Plat de Hyjal")
+  eq(row.experience.text, "+5 % d'expérience")
+  eq(row.details.text, "15 min  -  Plat de Hyjal")
 end)
 
-test("fenêtre : titre assez court pour tenir sur la ligne, pour tous les plats et toutes les langues", function()
+test("fenêtre : bonus et expérience assez courts pour tenir côte à côte, pour tous les plats et toutes les langues", function()
   for _, lang in ipairs(W.LANGS) do
     local g = Game(lang)
     g.ns.UI.rows = 40
@@ -651,8 +654,8 @@ test("fenêtre : titre assez court pour tenir sur la ligne, pour tous les plats 
     g:login()
     g.openChoice()
     for key, row in pairs(WindowRows(g)) do
-      local _, letters = row.title.text:gsub("[^\128-\191]", "")
-      ok(letters > 0 and letters <= 45, lang .. " : " .. letters .. " lettres : " .. key)
+      local _, letters = (row.title.text .. row.experience.text):gsub("[^\128-\191]", "")
+      ok(row.title.text ~= "" and letters <= 55, lang .. " : " .. letters .. " lettres : " .. key)
     end
   end
 end)

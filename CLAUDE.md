@@ -331,6 +331,7 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
 - Le compteur ne marche que sur les barres d'action du jeu (pas Bartender/ElvUI).
 
 - **Fenêtre de choix : seulement ce qui est dans les sacs** (demandé le 01/01/2027) : ne pas y remettre les buffs épuisés.
+  L'expérience doit rester **aussi visible que le bonus** (en petit : refusé), dans sa colonne à droite.
 - **Réglages : pas de bouton qui boucle** (refusé par l'utilisateur le 01/01/2027, « pas ergonomique, pas clair ») :
   montrer tous les choix, le choix actif allumé (voir `CreateOptionButton` dans `Options.lua`).
 

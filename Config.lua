@@ -77,11 +77,13 @@ ns.ORDER_TYPES = {
 
 -- Fenêtre de choix
 ns.UI = {
-  width     = 440,
+  width     = 500,
   padding   = 20,
   top       = 76,  -- place du titre et de l'explication
   rows      = 8,   -- lignes visibles au maximum (au-delà : défilement)
   rowHeight = 42,
   iconSize  = 32,
+  checkWidth = 34, -- place de la coche, à droite de la ligne
+  textY     = 6,   -- marge au-dessus du bonus et sous les détails
   barWidth  = 20,
 }

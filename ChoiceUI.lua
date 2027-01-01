@@ -1,6 +1,6 @@
 -- EasyFood : fenêtre de choix du buff (/easyfood, bouton de la minimap, paramètres).
--- Une ligne par buff dont la nourriture est dans les sacs : icône et quantité, bonus, puis en petit expérience, durée
--- et noms des plats.
+-- Une ligne par buff dont la nourriture est dans les sacs : icône et quantité, bonus à gauche, expérience à droite (même
+-- taille), puis en petit la durée et les noms des plats.
 -- Un clic sur la ligne choisit le buff, tout de suite. La dernière ligne, "Aucun buff", retire le choix.
 local _, ns = ...
 local state = ns.state
@@ -10,18 +10,16 @@ local ui
 local offset = 0    -- nombre de lignes passées au-dessus de la fenêtre (défilement)
 local entries = {}  -- lignes à afficher : { key, foods } ; la dernière ({} sans key) : aucun buff
 
--- Textes d'un buff : titre ("+5 Endurance") et début de la petite ligne ({ "+5 % d'expérience", "15 min" }).
--- L'expérience va sur la petite ligne : presque tous les plats la donnent, et tout sur la même ligne était trop long
--- ("+15 % Vitesse de déplacement à Hyjal, +5 % d'expérience"). Seul bonus du buff : elle reste dans le titre.
+-- Textes d'un buff : bonus ("+5 Endurance"), expérience ("+5 % d'expérience", ou "") et durée ("15 min", ou nil).
+-- L'expérience a sa propre colonne : à la suite du bonus, le texte était trop long ; en petit, elle ne se voyait pas.
 local function BuffTexts(key)
   local bonus = ns.ShortBonus(EasyFoodDB.known[key])
-  local details = {}
-  if bonus.experience and #bonus > 1 then
-    details[1] = bonus.experience
+  local experience = ""
+  if bonus.experience and #bonus > 1 then -- seul bonus du buff : elle reste à gauche
+    experience = bonus.experience
     bonus[#bonus] = nil
   end
-  if bonus.duration then details[#details + 1] = bonus.duration end
-  return table.concat(bonus, ", "), details
+  return table.concat(bonus, ", "), experience, bonus.duration
 end
 
 -- Buffs utilisables maintenant (dernier scan des sacs), toujours dans le même ordre : une ligne ne change pas de
@@ -37,9 +35,11 @@ end
 
 local function FillRow(row, entry)
   row.entry = entry
+  local experience = ""
   if entry.key then
-    local title, details = BuffTexts(entry.key)
-    local total = 0
+    local title, duration
+    title, experience, duration = BuffTexts(entry.key)
+    local details, total = { duration }, 0
     for _, it in ipairs(entry.foods) do
       details[#details + 1] = it.name
       total = total + (ns.GetCount(it.id) or 0)
@@ -53,6 +53,13 @@ local function FillRow(row, entry)
     row.count:SetText("")
     row.title:SetText(L.uiNoBuff)
     row.details:SetText(L.uiNoBuffHelp)
+  end
+  row.experience:SetText(experience)
+  -- le bonus s'arrête avant l'expérience ; sans expérience, il prend toute la largeur
+  if experience ~= "" then
+    row.title:SetPoint("TOPRIGHT", row.experience, "TOPLEFT", -8, 0)
+  else
+    row.title:SetPoint("TOPRIGHT", row, "TOPRIGHT", -UI.checkWidth, -UI.textY)
   end
   local chosen = EasyFoodDB.buff == entry.key
   row.chosen:SetShown(chosen)
@@ -129,17 +136,22 @@ local function CreateRow(i)
   row.check:SetSize(24, 24)
   row.check:SetPoint("RIGHT", -4, 0)
 
-  -- deux textes sur une seule ligne chacun ; trop longs, ils sont coupés (l'infobulle donne tout)
-  local function Text(font, point, y)
+  -- Textes sur une seule ligne chacun ; trop longs, ils sont coupés (l'infobulle donne tout).
+  -- En haut : le bonus à gauche, l'expérience à droite, de la même taille. En bas, en petit : durée et plats.
+  local function Text(font, justify)
     local fs = row:CreateFontString(nil, "ARTWORK", font)
-    fs:SetPoint(point .. "LEFT", row.icon, point .. "RIGHT", 8, y)
-    fs:SetPoint("RIGHT", row.check, "LEFT", -4, 0)
-    fs:SetJustifyH("LEFT")
+    fs:SetJustifyH(justify)
     fs:SetWordWrap(false)
     return fs
   end
-  row.title = Text("GameFontNormal", "TOP", -2)
-  row.details = Text("GameFontHighlightSmall", "BOTTOM", 2)
+  row.experience = Text("GameFontNormal", "RIGHT")
+  row.experience:SetPoint("TOPRIGHT", row, "TOPRIGHT", -UI.checkWidth, -UI.textY)
+  row.experience:SetTextColor(0.25, 1, 0.25)
+  row.title = Text("GameFontNormal", "LEFT")
+  row.title:SetPoint("TOPLEFT", row, "TOPLEFT", UI.iconSize + 12, -UI.textY) -- son bord droit : voir FillRow
+  row.details = Text("GameFontHighlightSmall", "LEFT")
+  row.details:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", UI.iconSize + 12, UI.textY)
+  row.details:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -UI.checkWidth, UI.textY)
 
   row:SetScript("OnClick", OnRowClick)
   row:SetScript("OnEnter", OnRowEnter)
@@ -219,7 +231,7 @@ local function RefreshUI()
   BuildEntries()
   local buff = EasyFoodDB.buff
   if buff and not (state.scan and state.scan.buffLists[buff]) then
-    ui.hint:SetText(string.format(L.uiMissing, (BuffTexts(buff))))
+    ui.hint:SetText(string.format(L.uiMissing, table.concat(ns.ShortBonus(EasyFoodDB.known[buff]), ", ")))
   elseif #entries == 1 then
     ui.hint:SetText(L.uiEmpty)
   else
