@@ -174,6 +174,16 @@ local function SortByChoice(list, orderType)
   end)
 end
 
+-- Retient le sort d'une nourriture ou d'une boisson : le buff "en train de manger" porte le même numéro, ce qui dit
+-- si c'est une nourriture simple ou à buff (voir ns.ReadMeal). En cas de doute (même sort), "buff" l'emporte.
+local function RememberMealSpell(id, kind)
+  if kind ~= "food" and kind ~= "drink" and kind ~= "buff" then return end
+  ns.TryQuietly("RememberMealSpell", function()
+    local _, spellID = ns.GetItemSpell(id)
+    if spellID and state.mealSpells[spellID] ~= "buff" then state.mealSpells[spellID] = kind end
+  end)
+end
+
 -- Lit les sacs. Met aussi à jour la liste des buffs connus.
 function ns.ScanBags()
   local scan = {
@@ -223,6 +233,7 @@ function ns.ScanBags()
         if item and item.kind == "buff" then
           key = RegisterBuffFood(id, item.label)
         end
+        RememberMealSpell(id, key and "buff" or (item and item.kind))
         -- Niveau requis trop haut (eau d'un mage de plus haut niveau...) : l'objet n'est pas utilisable, il ne doit
         -- pas bloquer la macro. Une nourriture à buff reste quand même connue (fenêtre de choix).
         local tooHigh = (item or key) and ns.TooHighLevel(info[5])

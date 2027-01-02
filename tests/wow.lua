@@ -22,6 +22,12 @@ local SELL = { fr = "Prix de vente", en = "Sell Price", de = "Verkaufspreis", es
   mx = "Precio de venta", pt = "Preço de venda", ru = "Цена продажи", ko = "판매 가격", tw = "售價" }
 W.LANGS = { "fr", "en", "de", "es", "mx", "pt", "ru", "ko", "tw" }
 
+-- Nom des buffs "en train de manger" (sort 433) et "en train de boire" (sort 430), relevés sur Wowhead (WoW Forever)
+W.EAT = { fr = "Nourriture", en = "Food", de = "Essen", es = "Comida", mx = "Comida", pt = "Comida", ru = "Пища",
+  ko = "음식", tw = "進食" }
+W.DRINK = { fr = "Boisson", en = "Drink", de = "Trinken", es = "Beber", mx = "Beber", pt = "Bebida", ru = "Питье",
+  ko = "음료", tw = "喝水" }
+
 -- Fichiers du jeu, dans l'ordre du .toc
 local function TocFiles()
   local files = {}
@@ -37,6 +43,7 @@ local NewFrame
 function NewFrame(game, name)
   local f = { scripts = {}, events = {}, text = false, checked = false, font = false, shown = true, width = 0, tip = {}, updatingBar = false }
   function f:RegisterEvent(e) self.events[e] = true end
+  function f:RegisterUnitEvent(e, unit) self.events[e] = unit end
   function f:UnregisterEvent(e) self.events[e] = nil end
   function f:SetScript(k, fn) self.scripts[k] = fn end
   function f:GetScript(k) return self.scripts[k] end
@@ -79,6 +86,8 @@ function W.new(opts)
     char = {},          -- macros de personnage
     combat = false,
     level = 60,         -- niveau du personnage (UnitLevel)
+    buffs = {},         -- buffs du personnage : { name, spellId, duration }
+    alerts = {},        -- messages au milieu de l'écran (UIErrorsFrame)
     edits = 0,          -- nombre de EditMacro/CreateMacro réussis
     openedChoice = 0,   -- nombre d'ouvertures automatiques de la fenêtre de choix
   }
@@ -140,6 +149,17 @@ function W.new(opts)
   env.GetActionInfo = function(slot) if game.actions[slot] then return "macro", 0 end end
   env.GetActionText = function(slot) return game.actions[slot] end
   env.UnitLevel = function() return game.level end
+  env.UIErrorsFrame = { AddMessage = function(_, t) game.alerts[#game.alerts + 1] = t end }
+  -- buffs du personnage ; une valeur { secret = true } est verrouillée par le jeu
+  env.issecretvalue = function(v) return type(v) == "table" and v.secret == true end
+  if spellApi == "classic" then
+    env.UnitBuff = function(_, i)
+      local b = game.buffs[i]
+      if b then return b.name, 1, 0, nil, b.duration, 0, nil, nil, nil, b.spellId end
+    end
+  else
+    env.C_UnitAuras = { GetAuraDataByIndex = function(_, i) return game.buffs[i] end }
+  end
   env.InCombatLockdown = function() return game.combat end
   env.GetTime = function() return game.now end
   env.CreateFrame = function(_, name) local f = NewFrame(game, name); if name then env[name] = f end; return f end
@@ -209,11 +229,12 @@ function W.new(opts)
     local it = game.items[spellID - 900000]
     return it and (it.spellText or it.spell) or ""
   end
+  local function SpellName(id) return (id == 433 and W.EAT[game.lang]) or (id == 430 and W.DRINK[game.lang]) or nil end
   if spellApi == "classic" then
-    env.GetItemSpell, env.GetSpellDescription = ItemSpell, SpellText
+    env.GetItemSpell, env.GetSpellDescription, env.GetSpellInfo = ItemSpell, SpellText, SpellName
   elseif spellApi == "forever" then
     env.C_Item = { GetItemSpell = ItemSpell }
-    env.C_Spell = { GetSpellDescription = SpellText }
+    env.C_Spell = { GetSpellDescription = SpellText, GetSpellName = SpellName }
   end
 
   ------------------------------------------------------------ macros
@@ -322,6 +343,16 @@ function W:removeFromBags(id)
   for _, slots in pairs(self.bags) do
     for slot, s in pairs(slots) do if s.id == id then slots[slot] = nil end end
   end
+end
+
+-- Le personnage se met à manger ou à boire cet objet (name : nom du buff), ou arrête tout (sans argument)
+function W:meal(name, id, duration)
+  if name then
+    self.buffs[#self.buffs + 1] = { name = name, spellId = id and 900000 + id or 1, duration = duration or 30 }
+  else
+    self.buffs = {}
+  end
+  self:fire("UNIT_AURA", "player")
 end
 
 -- Objet de test fabriqué à la main (ex. recette)

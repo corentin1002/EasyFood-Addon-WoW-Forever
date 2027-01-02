@@ -58,6 +58,7 @@ Alcohol, recipes, pet food and items above your level are never used.
 
 ### Know what you are about to use
 
+- **No wasted food**: while you are already eating or drinking, clicking again does not use a second item.
 - **Hover a macro** to see the list of items it will use, in order, with how many you have and how much
   health or mana each one restores.
 - The **number on the button** is the total of all those items, so you know at a glance how much food or how

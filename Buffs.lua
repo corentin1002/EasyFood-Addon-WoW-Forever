@@ -2,6 +2,59 @@
 local _, ns = ...
 local state, L = ns.state, ns.L
 
+------------------------------------------------------------
+-- Repas en cours
+------------------------------------------------------------
+
+-- Lit les buffs du personnage. Un buff illisible (verrouillé par le jeu) est compté dans hidden et ignoré : dans le
+-- doute, les macros marchent comme d'habitude.
+local function CurrentMeal()
+  local MEAL = ns.MEAL
+  local eatName, drinkName = ns.SpellName(MEAL.eatSpell), ns.SpellName(MEAL.drinkSpell)
+  local meal = { eating = false, buffFood = false, drinking = false, hidden = 0 }
+  for i = 1, MEAL.maxBuffs do
+    local buff = ns.PlayerBuff(i)
+    if not buff then break end
+    local name, id, duration = buff.name, buff.spellId, buff.duration
+    if ns.IsSecret(name) or ns.IsSecret(id) or ns.IsSecret(duration) then
+      meal.hidden = meal.hidden + 1
+    elseif name and duration and duration > 0 and duration <= MEAL.maxLength then
+      local kind = id and state.mealSpells[id]
+      if name == drinkName or kind == "drink" then meal.drinking = true end
+      if name == eatName or kind == "food" or kind == "buff" then
+        meal.eating = true
+        -- nourriture inconnue (ex. la dernière, mangée juste avant un /reload) : traitée comme une nourriture à buff,
+        -- pour ne pas en gâcher une deuxième
+        if kind ~= "food" then meal.buffFood = true end
+      end
+    end
+  end
+  return meal
+end
+
+-- Met à jour state.meal ; renvoie vrai si quelque chose a changé
+function ns.ReadMeal()
+  local old = state.meal
+  local meal = ns.TryGet("ReadMeal", CurrentMeal) or {}
+  state.meal = meal
+  return (old.eating or false) ~= (meal.eating or false) or (old.buffFood or false) ~= (meal.buffFood or false)
+    or (old.drinking or false) ~= (meal.drinking or false)
+end
+
+-- Appelée par nos macros pendant un repas : message au milieu de l'écran, comme ceux du jeu (pas dans le chat, pour
+-- ne pas le remplir)
+function ns.Busy()
+  if UIErrorsFrame and UIErrorsFrame.AddMessage then
+    UIErrorsFrame:AddMessage(L.busy, 1, 0.82, 0)
+  else
+    ns.Print(L.busy)
+  end
+end
+
+------------------------------------------------------------
+-- Buff choisi
+------------------------------------------------------------
+
 -- Pourcentage d'expérience donné par un buff (nombre), ou nil. Le texte est normalisé : en français,
 -- "5 %" a une espace insécable que le motif ne reconnaîtrait pas.
 local function XpPercent(label)

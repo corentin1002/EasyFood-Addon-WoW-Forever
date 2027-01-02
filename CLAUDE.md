@@ -175,6 +175,9 @@ Dans le workflow, ne jamais créer de variable nommée `ZIP` (la commande `zip` 
 | Potion de mana / Potion de soins | potions (+ pierre de soins du démoniste pour Potion de soins) | Potion de soins : pierre de soins d'abord ; puis moins puissante → plus puissante ; à égalité, la moins nombreuse |
 | Bandage | bandages, sur la cible amie sinon sur soi | moins puissant → plus puissant ; à égalité, le moins nombreux |
 
+Pendant un repas (buff « Nourriture » ou « Boisson » du personnage, `ns.ReadMeal`), la macro du même genre n'utilise rien :
+`#showtooltip item:<id>` + `/run EasyFoodAPI.Busy()` (message à l'écran). EasyFood attend seulement pendant une nourriture à buff.
+
 L'ordre ci-dessus est celui **par défaut** : pour les cinq types (pas EasyFood), il se règle dans la page d'options
 (`EasyFoodDB.order`, règles dans `Config.lua` : `ns.ORDER_CHOICES`, `ns.ORDER_TYPES`, tri `SortByChoice` dans `Scan.lua`).
 
@@ -198,13 +201,13 @@ faits plus tard, à l'exécution, peuvent viser n'importe quel fichier via `ns.`
 | `Parse.lua` | Lecture du texte des infobulles, d'après `ns.TXT`. **Fonctions pures** (ne modifient rien). `what` = `"life"`, `"mana"` ou `"bandage"` | `ns.Gains`, `ns.Mentions`, `ns.AmountText`, `ns.ShortBonus`, `ns.BuffKeyOf`, `ns.ClassifyItem` |
 | `DB.lua` | Sauvegarde `EasyFoodDB` et ses migrations | `ns.InitDB` |
 | `Scan.lua` | Lecture des sacs, cache des infobulles, enregistrement des buffs connus | `ns.TooltipLines`, `ns.ScanBags` (locales : `MergeBuffKey`, `KnownBuffKey`, `CheckHiddenBuff`, `SortByChoice`) |
-| `Buffs.lua` | Buff par défaut, rappels, message de la macro EasyFood | `ns.ChooseDefaultBuff`, `ns.StartReminder`, `ns.StopReminder`, `ns.Message` |
+| `Buffs.lua` | Repas en cours, buff par défaut, rappels, message de la macro EasyFood | `ns.ReadMeal`, `ns.Busy`, `ns.ChooseDefaultBuff`, `ns.StartReminder`, `ns.StopReminder`, `ns.Message` |
 | `Macros.lua` | Création/mise à jour des macros, nettoyage des anciennes | `ns.FindGlobalMacro`, `ns.MigrateMacros`, `ns.SetCurrentLists`, `ns.UpdateMacros` |
-| `Update.lua` | **Seule entrée de mise à jour** (regroupée) | `ns.RequestUpdate`, `ns.Update` |
+| `Update.lua` | **Seule entrée de mise à jour** (regroupée) | `ns.RequestUpdate`, `ns.Update`, `ns.RefreshMeal` (début ou fin d'un repas : réécrit les macros tout de suite, sans relire les sacs) |
 | `ActionBar.lua` | Infobulle de nos macros (hook `GameTooltip:SetAction`) et compteur total sur les cases | `ns.RefreshCounts` |
 | `ChoiceUI.lua` | Fenêtre de choix du buff : une ligne cliquable par buff **présent dans les sacs** (`scan.buffLists`), plus « Aucun buff » | `ns.OpenChoiceUI`, `ns.RefreshOpenUI`, `ns.ToggleChoiceUI` |
 | `Options.lua` | Bouton de la minimap (déplaçable), page Options > AddOns | `ns.CreateMinimapButton`, `ns.CreateSettingsPanel` |
-| `Commands.lua` | `/easyfood`, diagnostic, dump, **`EasyFoodAPI`** (seul global : `Message` appelé par la macro, `Update` pour un autre addon ou une macro du joueur) | `ns.Diagnostic` |
+| `Commands.lua` | `/easyfood`, diagnostic, dump, **`EasyFoodAPI`** (seul global : `Message` et `Busy` appelés par les macros, `Update` pour un autre addon ou une macro du joueur) | `ns.Diagnostic` |
 | `Events.lua` | Table « événement → fonction », chargé en dernier | — |
 
 ### Déroulement d'une mise à jour
@@ -328,6 +331,9 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   pas réessayer**, ni avec un bouton de l'addon à la place des macros (même valeur verrouillée), ni en relisant ce qui est
   affiché (longueur d'une barre : verrouillée aussi, vérifié en jeu le 30/12/2026), ni en devinant
   « vie pleine » quand elle ne bouge plus (refusé : « bricolage »).
+- **Buffs du personnage** : une valeur peut être verrouillée (« secrète ») → `ns.IsSecret` avant toute comparaison, et dans
+  le doute les macros marchent normalement. Lisibles hors combat d'après ConjureMage, **à vérifier en jeu**. Le nom des
+  buffs manger / boire vient du jeu (`ns.MEAL`, sorts 433 et 430), jamais des fichiers de langue.
 - **Macros non modifiables en combat** → `state.afterCombat`, mise à jour à PLAYER_REGEN_ENABLED.
 - Le compteur ne marche que sur les barres d'action du jeu (pas Bartender/ElvUI).
 

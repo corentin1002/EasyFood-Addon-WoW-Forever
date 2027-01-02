@@ -41,17 +41,28 @@ function events.PLAYER_LEVEL_UP(level)
   ns.RequestUpdate()
 end
 
+-- un buff apparaît ou disparaît : peut-être le début ou la fin d'un repas
+function events.UNIT_AURA() ns.RefreshMeal() end
+
 function events.PLAYER_REGEN_ENABLED()
+  ns.RefreshMeal() -- repas interrompu par le combat
   if state.afterCombat then
     state.afterCombat = false
     ns.RequestUpdate()
   end
 end
 
+-- événements envoyés pour tout le monde (groupe, monstres...) : on ne demande que ceux du personnage
+local PLAYER_ONLY = { UNIT_AURA = true }
+
 local frame = CreateFrame("Frame")
 for event in pairs(events) do
   -- un événement qui n'existe pas dans cette version du jeu ne doit pas empêcher l'addon de se charger
-  ns.TryQuietly("event " .. event, frame.RegisterEvent, frame, event)
+  if PLAYER_ONLY[event] then
+    ns.TryQuietly("event " .. event, frame.RegisterUnitEvent, frame, event, "player")
+  else
+    ns.TryQuietly("event " .. event, frame.RegisterEvent, frame, event)
+  end
 end
 frame:SetScript("OnEvent", function(_, event, ...)
   ns.SafeCall(event, events[event], ...)

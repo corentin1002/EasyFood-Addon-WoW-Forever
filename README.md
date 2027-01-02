@@ -22,6 +22,8 @@ no item names to type, nothing to configure.
 That is the default order: for each type, the settings let you choose what decides first (power or quantity), weakest or
 strongest, fewest or most, and whether conjured items and the healthstone come before all. Items above your level are ignored.
 
+While you are already eating or drinking, clicking the macro again does not use a second item.
+
 Drag the macros onto your action bar once; they update themselves whenever your bags change.
 Hover a macro to see the items it will use, in order, with how many you have and what they restore.
 The number on the button is the total of all those items.

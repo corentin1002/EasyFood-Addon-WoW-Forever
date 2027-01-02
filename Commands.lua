@@ -32,6 +32,11 @@ function ns.Diagnostic()
     print(string.format(L.diagMana, names(scan.mana)))
     print(string.format(L.diagHeal, names(scan.heal)))
     print(string.format(L.diagBand, names(scan.band)))
+    local meal = {}
+    if state.meal.eating then meal[#meal + 1] = ns.MACRO.food end
+    if state.meal.drinking then meal[#meal + 1] = ns.MACRO.drink end
+    print(string.format(L.diagMeal, #meal > 0 and table.concat(meal, ", ") or L.none))
+    if (state.meal.hidden or 0) > 0 then print(string.format(L.diagMealHidden, state.meal.hidden)) end
     for _, it in pairs(scan.tooHigh) do print(string.format(L.diagTooHigh, it.name, it.level)) end
   end
   for _, n in ipairs(ns.MACRO_ORDER) do
@@ -84,8 +89,10 @@ SlashCmdList["EASYFOOD"] = function(msg)
   end
 end
 
--- Seule chose visible des autres addons et des macros : la macro EasyFood appelle EasyFoodAPI.Message()
+-- Seule chose visible des autres addons et des macros : la macro EasyFood appelle EasyFoodAPI.Message(), et les macros
+-- de nourriture et de boisson appellent EasyFoodAPI.Busy() pendant un repas
 EasyFoodAPI = {
   Message = function() ns.Message() end,
+  Busy = function() ns.Busy() end,
   Update = function() ns.RequestUpdate(0) end,
 }

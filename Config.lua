@@ -35,6 +35,15 @@ ns.DELAY = {
 -- Ligne "Utiliser :" suivie d'au moins ce nombre d'octets de texte = effet de l'objet chargé
 ns.MIN_EFFECT_LEN = 6
 
+-- "Déjà en train de manger / boire" (voir ns.ReadMeal dans Buffs.lua). Le jeu donne le nom de ces deux sorts dans la
+-- langue du client : c'est aussi le nom du buff affiché pendant qu'on mange ou qu'on boit.
+ns.MEAL = {
+  eatSpell   = 433, -- "Nourriture"
+  drinkSpell = 430, -- "Boisson"
+  maxLength  = 60,  -- secondes : un buff plus long n'est pas un repas en cours (ex. "bien nourri", 15 min)
+  maxBuffs   = 40,
+}
+
 -- Buff choisi tout seul au premier lancement : celui qui donne ce pourcentage d'expérience
 ns.DEFAULT_XP_PERCENT = 5
 

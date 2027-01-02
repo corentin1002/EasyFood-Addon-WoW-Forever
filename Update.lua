@@ -72,6 +72,7 @@ function ns.Update()
     ns.StopReminder()
   end
 
+  ns.ReadMeal()
   ns.UpdateMacros(scan, buffList)
   ns.RefreshCounts()
   ns.RefreshOpenUI() -- fenêtre de choix ouverte : quantités et message "il te manque" à jour
@@ -83,5 +84,20 @@ function ns.Update()
     for _, delay in ipairs(ns.DELAY.recheck) do
       C_Timer.After(delay, function() ns.RequestUpdate() end)
     end
+  end
+end
+
+-- Un buff du personnage a changé : si un repas commence ou se termine, les macros sont réécrites tout de suite, d'après
+-- le dernier scan (sans relire les sacs ni attendre le délai habituel : un 2e clic peut arriver vite).
+-- En combat, rien : on ne peut ni modifier les macros, ni manger. Rappelée à la fin du combat.
+function ns.RefreshMeal()
+  if not state.ready or InCombatLockdown() then return end
+  if not ns.ReadMeal() then return end
+  if state.scan and not state.waitingForItems then
+    ns.UpdateMacros(state.scan, state.current[ns.MACRO.buff] or {})
+  end
+  -- sécurité : si le jeu n'annonçait pas la fin du repas, les macros ne restent pas bloquées
+  if state.meal.eating or state.meal.drinking then
+    C_Timer.After(ns.MEAL.maxLength + 1, function() ns.SafeCall("RefreshMeal", ns.RefreshMeal) end)
   end
 end

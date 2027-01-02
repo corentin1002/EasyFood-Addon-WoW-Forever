@@ -7,6 +7,21 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 02/01/2027 — « Pas mal ça de vérifier qu'on est déjà en train de manger / boire, on peut l'intégrer ? »
+
+- Idée venue de l'addon ConjureMage, envoyé par Levie.
+- **Changement** : un 2e clic pendant un repas ne gâche plus rien. Un message s'affiche au milieu de l'écran (« Tu es déjà
+  en train de manger ou de boire. »), et la macro redevient normale dès que le repas s'arrête.
+  - Nourriture attend si tu manges, Boisson attend si tu bois ;
+  - Mange et boit ne lance que ce qui n'est pas déjà en cours ;
+  - EasyFood attend pendant une nourriture à buff, mais reste utilisable pendant une nourriture simple.
+- En combat, rien ne change : on ne peut ni manger ni boire, et les macros sont rétablies à la fin du combat.
+- Si le jeu verrouille ces buffs pour les addons, les macros marchent comme avant ; `/easyfood maj` le dit.
+- Limite : deux clics presque en même temps (avant que le jeu affiche le buff) peuvent encore utiliser deux objets.
+- Côté code : `ns.ReadMeal` et `ns.Busy` (`Buffs.lua`), `ns.RefreshMeal` (`Update.lua`), événement `UNIT_AURA`, réglages
+  `ns.MEAL`. Le nom des buffs est demandé au jeu (sorts 433 et 430) : rien à traduire. Sauvegarde : pas de changement.
+- Testé hors du jeu (9 tests ajoutés, dans les 9 langues), **pas encore testé en jeu**.
+
 ## 01/01/2027 — « Ça a l'air bien, on peut faire une release » : version 1.2.0 publiée
 
 - **Version 1.2.0** (étiquette git `v1.2.0`), envoyée sur GitHub et CurseForge par l'Action de publication.

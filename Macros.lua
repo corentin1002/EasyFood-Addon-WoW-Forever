@@ -114,21 +114,32 @@ local function EmptyBody(msg)
   return "/run print('" .. msg:gsub("'", " ") .. "')"
 end
 
+-- Corps d'une macro pendant un repas : elle n'utilise rien (un 2e clic gâcherait l'objet), elle dit pourquoi
+local function BusyBody(id) return "#showtooltip item:" .. id .. "\n/run EasyFoodAPI.Busy()" end
+
 -- Une macro : utilise le premier objet de sa liste. iconFromItem : prend l'icône de l'objet utilisé.
-local function UpdateMacro(name, icon, list, emptyMsg, useLine, iconFromItem)
+-- busy : un repas du même genre est en cours.
+local function UpdateMacro(name, icon, list, emptyMsg, useLine, iconFromItem, busy)
   local first = list[1]
-  local body = first and ("#showtooltip\n" .. useLine(first.id)) or EmptyBody(emptyMsg)
+  local body = EmptyBody(emptyMsg)
+  if first then body = busy and BusyBody(first.id) or ("#showtooltip\n" .. useLine(first.id)) end
   if iconFromItem and first then icon = ns.GetIcon(first.id) or icon end
   SetMacro(name, icon, body)
 end
 
 -- "Mange et boit" (idée de l'auteur d'origine) : la première nourriture ET la première boisson en un clic,
--- dans le même ordre que les macros Nourriture et Boisson.
+-- dans le même ordre que les macros Nourriture et Boisson. Pendant un repas : seulement ce qui n'est pas en cours.
 local function UpdateFoodAndDrink(scan)
+  local food, drink, meal = scan.food[1], scan.drink[1], state.meal
   local lines = {}
-  if scan.food[1] then lines[#lines + 1] = UseItem(scan.food[1].id) end
-  if scan.drink[1] then lines[#lines + 1] = UseItem(scan.drink[1].id) end
-  local body = #lines > 0 and ("#showtooltip\n" .. table.concat(lines, "\n")) or EmptyBody(ns.L.emptyFoodDrink)
+  if food and not meal.eating then lines[#lines + 1] = UseItem(food.id) end
+  if drink and not meal.drinking then lines[#lines + 1] = UseItem(drink.id) end
+  local body = EmptyBody(ns.L.emptyFoodDrink)
+  if #lines > 0 then
+    body = "#showtooltip\n" .. table.concat(lines, "\n")
+  elseif food or drink then
+    body = BusyBody((food or drink).id)
+  end
   SetMacro(MACRO.foodDrink, ICON.foodDrink, body)
 end
 
@@ -156,12 +167,15 @@ function ns.UpdateMacros(scan, buffList)
   ns.SetCurrentLists(scan, buffList)
 
   -- EasyFood : la nourriture du buff choisi (sinon un message qui dit ce qui manque)
-  local first = buffList[1]
-  SetMacro(MACRO.buff, ICON.buff, first and ("#showtooltip\n" .. UseItem(first.id)) or "/run EasyFoodAPI.Message()")
+  -- pendant une nourriture simple elle reste utilisable ; pendant une nourriture à buff, non (gâchis)
+  local first, meal = buffList[1], state.meal
+  local body = "/run EasyFoodAPI.Message()"
+  if first then body = meal.buffFood and BusyBody(first.id) or ("#showtooltip\n" .. UseItem(first.id)) end
+  SetMacro(MACRO.buff, ICON.buff, body)
 
   local L = ns.L
-  UpdateMacro(MACRO.food, ICON.food, scan.food, L.emptyFood, UseItem)
-  UpdateMacro(MACRO.drink, ICON.drink, scan.drink, L.emptyDrink, UseItem)
+  UpdateMacro(MACRO.food, ICON.food, scan.food, L.emptyFood, UseItem, false, meal.eating)
+  UpdateMacro(MACRO.drink, ICON.drink, scan.drink, L.emptyDrink, UseItem, false, meal.drinking)
   UpdateFoodAndDrink(scan)
   UpdateMacro(MACRO.mana, ICON.mana, scan.mana, L.emptyMana, UseItem, true)
   UpdateMacro(MACRO.heal, ICON.heal, scan.heal, L.emptyHeal, UseItem, true)

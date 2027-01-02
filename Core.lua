@@ -15,6 +15,26 @@ ns.HAS_SPELL_TEXT = (itemSpell and spellText) and true or false
 ns.GetItemSpell = itemSpell or function() return nil end
 ns.GetSpellDescription = spellText or function() return nil end
 
+-- Nom d'un sort dans la langue du jeu
+ns.SpellName = (C_Spell and C_Spell.GetSpellName) or GetSpellInfo or function() return nil end
+
+-- Un buff du personnage : { name, duration, spellId }, ou nil s'il n'y en a plus
+if C_UnitAuras and C_UnitAuras.GetAuraDataByIndex then
+  function ns.PlayerBuff(i) return C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL") end
+elseif UnitBuff then
+  function ns.PlayerBuff(i)
+    local name, _, _, _, duration, _, _, _, _, spellId = UnitBuff("player", i)
+    return name and { name = name, duration = duration, spellId = spellId } or nil
+  end
+else
+  function ns.PlayerBuff() return nil end
+end
+
+-- Valeur verrouillée par le jeu pour les addons ("valeur secrète") : la comparer ferait une erreur
+function ns.IsSecret(v)
+  return issecretvalue ~= nil and issecretvalue(v)
+end
+
 -- État de la session (rien de tout ça n'est sauvegardé)
 ns.state = {
   ready           = false, -- vrai après PLAYER_LOGIN (données sauvegardées prêtes)
@@ -35,6 +55,8 @@ ns.state = {
   recheckPlanned  = false, -- relectures de contrôle déjà programmées pour cette session
   tipCache        = {},    -- infobulles déjà lues, par numéro d'objet
   firstSeen       = {},    -- numéro d'objet -> quand on a vu son infobulle sans effet chargé pour la 1re fois
+  meal            = {},    -- repas en cours : { eating, buffFood, drinking, hidden } (voir ns.ReadMeal)
+  mealSpells      = {},    -- sort d'un objet déjà vu dans les sacs -> "food", "drink" ou "buff"
   wasMissing      = false, -- la nourriture du buff choisi manquait au dernier passage
   reminderTicker  = nil,
 }

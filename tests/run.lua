@@ -868,6 +868,136 @@ test("en combat : rien n'est modifié, mise à jour à la fin du combat", functi
   eq(g:macro("Boisson"), "#showtooltip\n/use item:1179")
 end)
 
+------------------------------------------------------------ 6 bis. repas en cours
+section("Déjà en train de manger ou de boire")
+
+local EAT, DRINK = W.EAT.fr, W.DRINK.fr
+local function Waits(g, name, id) eq(g:macro(name), "#showtooltip item:" .. id .. "\n/run EasyFoodAPI.Busy()", name .. " attend") end
+local function Uses(g, name, id) eq(g:macro(name), "#showtooltip\n/use item:" .. id, name .. " utilisable") end
+
+test("repas : manger bloque Nourriture, boire bloque Boisson, Mange et boit lance ce qui manque", function()
+  local g = Standard()
+  g:login()
+  g:meal(EAT, 1113) -- sans avancer l'horloge : la macro change tout de suite
+  Waits(g, "Nourriture", 1113)
+  Uses(g, "Boisson", 1179)
+  Uses(g, "Mange et boit", 1179)
+  Uses(g, "EasyFood", 5527) -- nourriture simple : on peut passer à la nourriture à buff
+  g:meal(DRINK, 1179)
+  Waits(g, "Boisson", 1179)
+  Waits(g, "Mange et boit", 1113)
+  eq(g:macro("Potion de soins"), "#showtooltip\n/use item:5512", "les potions ne changent pas")
+  eq(g:macro("Bandage"), "#showtooltip\n/use [@target,help,nodead][@player] item:1251", "ni les bandages")
+  g:bagsChanged() -- l'objet mangé quitte le sac pendant le repas
+  Waits(g, "Nourriture", 1113)
+  g:meal()
+  Uses(g, "Nourriture", 1113)
+  Uses(g, "Boisson", 1179)
+  eq(g:macro("Mange et boit"), "#showtooltip\n/use item:1113\n/use item:1179")
+  eq(g:chatWith("erreur"), 0, "erreurs")
+end)
+
+test("repas : une nourriture à buff bloque EasyFood et Nourriture", function()
+  local g = Standard()
+  g:login()
+  g:meal(EAT, 5527)
+  Waits(g, "EasyFood", 5527)
+  Waits(g, "Nourriture", 1113)
+  g:meal()
+  g:meal("Autre nom", 5527) -- reconnue par le numéro du sort, même si le buff a un autre nom
+  Waits(g, "EasyFood", 5527)
+  g:meal()
+  g:meal(EAT) -- nourriture jamais vue dans les sacs : dans le doute, EasyFood attend aussi
+  Waits(g, "EasyFood", 5527)
+end)
+
+test("repas : message à l'écran, pas dans le chat", function()
+  local g = Standard()
+  g:login()
+  local before = #g.chat
+  g.env.EasyFoodAPI.Busy()
+  eq(g.alerts[1], g.ns.L.busy)
+  eq(#g.chat, before, "rien dans le chat")
+end)
+
+test("repas : buff long (bien nourri), sans fin ou sans rapport : rien ne change", function()
+  local g = Standard()
+  g:login()
+  local edits = g.edits
+  g:meal(EAT, 5527, 900)
+  g:meal(EAT, 5527, 0)
+  g:meal("Intelligence des arcanes")
+  Uses(g, "Nourriture", 1113)
+  Uses(g, "EasyFood", 5527)
+  eq(g.edits, edits, "aucune macro réécrite")
+end)
+
+test("repas : buff verrouillé par le jeu : pas d'erreur, macros normales, les autres buffs sont lus", function()
+  local g = Standard()
+  g:login()
+  g.buffs = { { name = { secret = true }, spellId = { secret = true }, duration = { secret = true } } }
+  g:fire("UNIT_AURA", "player")
+  Uses(g, "Nourriture", 1113)
+  g:meal(DRINK, 1179)
+  Waits(g, "Boisson", 1179)
+  g.env.SlashCmdList.EASYFOOD("maj")
+  eq(g:chatWith("nourriture ou boisson en cours : Boisson"), 1, "diagnostic")
+  eq(g:chatWith("buffs illisibles (verrouillés par le jeu) : 1"), 1, "diagnostic, buff verrouillé")
+  eq(g:chatWith("erreur"), 0, "erreurs")
+end)
+
+test("repas interrompu par un combat : macros rétablies à la fin du combat", function()
+  local g = Standard()
+  g:login()
+  g:meal(EAT, 1113)
+  g.combat = true
+  local edits = g.edits
+  g:meal()
+  eq(g.edits, edits, "rien de modifié en combat")
+  g.combat = false
+  g:fire("PLAYER_REGEN_ENABLED")
+  Uses(g, "Nourriture", 1113)
+end)
+
+test("repas : fin jamais annoncée par le jeu : débloqué tout seul", function()
+  local g = Standard()
+  g:login()
+  g:advance(40) -- après les relectures de contrôle du lancement, qui corrigeraient aussi
+  g:meal(EAT, 1113)
+  g.buffs = {}
+  g:advance(g.ns.MEAL.maxLength + 2)
+  Uses(g, "Nourriture", 1113)
+end)
+
+test("repas déjà en cours à la connexion (/reload) ; dernière nourriture mangée : message habituel", function()
+  local g = Standard()
+  g.buffs = { { name = EAT, spellId = 901113, duration = 30 } }
+  g:login()
+  Waits(g, "Nourriture", 1113)
+  for _, id in ipairs({ 117, 4599, 1113 }) do g:removeFromBags(id) end
+  g:bagsChanged()
+  has(g:macro("Nourriture"), g.ns.L.emptyFood)
+end)
+
+test("repas reconnu dans toutes les langues et avec les anciennes commandes du jeu", function()
+  for _, lang in ipairs(W.LANGS) do
+    for _, api in ipairs({ "forever", "classic" }) do
+      local g = Game(lang, { spellApi = api })
+      local M = g.ns.MACRO
+      g:addToBags(117, 2)
+      g:addToBags(1179, 2)
+      g:login()
+      g:meal(W.EAT[lang])
+      Waits(g, M.food, 117)
+      Uses(g, M.drink, 1179)
+      g:meal()
+      g:meal(W.DRINK[lang])
+      Uses(g, M.food, 117)
+      Waits(g, M.drink, 1179)
+    end
+  end
+end)
+
 ------------------------------------------------------------ 7. macros existantes et nettoyage
 section("Macros déjà existantes")
 
