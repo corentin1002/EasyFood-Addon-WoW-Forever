@@ -1,5 +1,15 @@
 # EasyFood — Changelog
 
+## 1.3.0 — no more wasted food or drinks
+
+### Added
+- **Clicking again while you are already eating or drinking no longer uses a second item.** A short message appears on
+  screen instead, and the macro is ready again as soon as you stop. It works in every supported language.
+  - **Food** waits while you are eating, **Drink** waits while you are drinking.
+  - **Eat & Drink** only uses what is not already in progress.
+  - **EasyFood** waits while you are eating a buff food, but can still be used while you are eating plain food.
+- `/easyfood update` now also shows whether you are eating or drinking.
+
 ## 1.2.0 — new buff window, and your own order of use
 
 ### Added

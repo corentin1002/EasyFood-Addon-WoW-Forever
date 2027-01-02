@@ -102,7 +102,8 @@ la cause, ce qui a été changé (en français, avec la date).
 Version : `## Version:` du `.toc` (1.0.0 au 30/11/2026 : première version publique, étiquette git `v1.0.0` ;
 1.0.1 au 01/12/2026 : correctifs, `v1.0.1` ; 1.0.2 au 09/12/2026 : correctif, `v1.0.2` ; ces trois-là envoyées à
 la main sur CurseForge ; 1.1.0 au 13/12/2026 : nouvelles langues, `v1.1.0`, première version publiée par l'Action ;
-1.2.0 au 01/01/2027 : fenêtre de choix refaite, ordre d'utilisation réglable, `v1.2.0`).
+1.2.0 au 01/01/2027 : fenêtre de choix refaite, ordre d'utilisation réglable, `v1.2.0` ;
+1.3.0 au 02/01/2027 : repas en cours détecté, `v1.3.0`).
 L'augmenter à chaque publication, avec une entrée dans `CHANGELOG-EN.md` et une étiquette `v<version>`.
 
 ## Publier une version (packager l'addon)
@@ -332,7 +333,7 @@ buff choisi). Changer le nettoyage des macros → incrémenter `ns.MACRO_MIGRATI
   affiché (longueur d'une barre : verrouillée aussi, vérifié en jeu le 30/12/2026), ni en devinant
   « vie pleine » quand elle ne bouge plus (refusé : « bricolage »).
 - **Buffs du personnage** : une valeur peut être verrouillée (« secrète ») → `ns.IsSecret` avant toute comparaison, et dans
-  le doute les macros marchent normalement. Lisibles hors combat d'après ConjureMage, **à vérifier en jeu**. Le nom des
+  le doute les macros marchent normalement. Lisibles hors combat (vérifié en jeu le 02/01/2027). Le nom des
   buffs manger / boire vient du jeu (`ns.MEAL`, sorts 433 et 430), jamais des fichiers de langue.
 - **Macros non modifiables en combat** → `state.afterCombat`, mise à jour à PLAYER_REGEN_ENABLED.
 - Le compteur ne marche que sur les barres d'action du jeu (pas Bartender/ElvUI).

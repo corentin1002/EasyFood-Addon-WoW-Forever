@@ -7,6 +7,11 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 
 ---
 
+## 02/01/2027 — « Ça marche en jeu, on peut faire la release 1.3.0 » : version 1.3.0 publiée
+
+- **Version 1.3.0** (étiquette git `v1.3.0`), envoyée sur GitHub et CurseForge par l'Action de publication.
+- Contenu : l'entrée du 02/01/2027 ci-dessous (un 2e clic pendant un repas ne gâche plus rien).
+
 ## 02/01/2027 — « Pas mal ça de vérifier qu'on est déjà en train de manger / boire, on peut l'intégrer ? »
 
 - Idée venue de l'addon ConjureMage, envoyé par Levie.
@@ -20,7 +25,7 @@ Code) à partir de la version d'origine ; elles ont été testées en jeu au fur
 - Limite : deux clics presque en même temps (avant que le jeu affiche le buff) peuvent encore utiliser deux objets.
 - Côté code : `ns.ReadMeal` et `ns.Busy` (`Buffs.lua`), `ns.RefreshMeal` (`Update.lua`), événement `UNIT_AURA`, réglages
   `ns.MEAL`. Le nom des buffs est demandé au jeu (sorts 433 et 430) : rien à traduire. Sauvegarde : pas de changement.
-- Testé hors du jeu (9 tests ajoutés, dans les 9 langues), **pas encore testé en jeu**.
+- Testé hors du jeu (9 tests ajoutés, dans les 9 langues), confirmé en jeu le 02/01/2027 (« ça marche en jeu »).
 
 ## 01/01/2027 — « Ça a l'air bien, on peut faire une release » : version 1.2.0 publiée
 
